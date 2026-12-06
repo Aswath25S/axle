@@ -9,7 +9,12 @@
     "preview": "astro preview --port 4321",
     "check": "astro check",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "feedback:open": "node $HOME/.feedback-agent/bin/feedback.mjs open",
+    "feedback:show": "node $HOME/.feedback-agent/bin/feedback.mjs show",
+    "feedback:kind": "node $HOME/.feedback-agent/bin/feedback.mjs kind",
+    "feedback:done": "node $HOME/.feedback-agent/bin/feedback.mjs done",
+    "feedback:prune": "node $HOME/.feedback-agent/bin/feedback.mjs prune"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

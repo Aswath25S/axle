@@ -32,6 +32,33 @@ To view the site on your phone on the same Wi-Fi:
 1. Run `npm run dev -- --host`.
 2. Open the "Network" URL it prints.
 
+### The feedback loop: one iteration, fast (feedback-agent)
+feedback-agent is installed and runs on `npm run dev` only. It is never in the build, and Vercel doesn't need it.
+
+1. Run `cd site && npm run dev` and open http://localhost:4321 (on your phone, add `-- --host`).
+2. To leave a note on part of a page:
+   1. Press **Feedback** (bottom right).
+   2. Click the part of the page you mean.
+   3. Write what should change.
+   4. Press **Save** (or ⌘ + Enter).
+3. For a note about the whole page, press **Notes** → **Note on whole page**.
+4. Leave as many notes as you like across pages. They're saved in `feedback/notes.json`, with a readable copy in `feedback/FEEDBACK.md`. That folder is git-ignored.
+5. In Claude Code, say **"fix the feedback"** or run **`/feedback-fix`**. Claude then:
+   - sorts each note;
+   - opens the page at your URL and screen size;
+   - fixes the issue within SPEC.md and the rules below;
+   - runs the tests;
+   - removes each note it has dealt with;
+   - commits.
+   - Notes that would break the spec or need your decision stay open, and Claude asks you about them.
+6. Reload the dev site, check the result, and leave the next round of notes.
+
+Useful commands (run in `site/`):
+- `npm run feedback:open`: lists open notes.
+- `npm run feedback:show`: shows the notes in full.
+
+The buttons are hidden in automated browsers, so they never appear in Playwright tests or screenshots. If the buttons don't appear, check that `~/.feedback-agent` exists (it links to `~/Documents/Projects/feedback-agent`; run `bash install.sh` there if it's missing).
+
 ### What to change where
 | To change… | Edit… | Then… |
 |---|---|---|
@@ -56,7 +83,7 @@ Two helpers are useful for reviewing a version. Both need the site running on po
 - `node scripts/dev/shots.mjs <folder> / /rule /routes`: full-page screenshots at 375 px and 1440 px.
 - `node scripts/dev/overflow.mjs 375 /routes`: lists anything sticking out past the screen edge.
 
-In Claude Code, `/polish-review` audits the running site against UI polish rules. `/feedback-install` adds a click-to-comment overlay for leaving notes on the dev site.
+In Claude Code, `/polish-review` audits the running site against UI polish rules. It works well alongside your own feedback notes.
 
 ### Rules to keep while polishing
 These come from SPEC §0 and are easy to break by accident:

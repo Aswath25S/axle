@@ -37,3 +37,6 @@ site/test-results/
 site/playwright-report/
 .pytest_cache/
 .lighthouse/
+
+# builder notes from feedback-agent (dev only)
+/feedback/
