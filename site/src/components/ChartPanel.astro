@@ -13,6 +13,6 @@ const { title, sub, source, sourceUrl, asOf, what, kind = 'data', id, class: cls
     <span class="chart-sub block">{sub}</span>
   </figcaption>
   <div class="chart-body"><slot /></div>
-  <slot name="table" />
+  <div class="sr-wrap"><slot name="table" /></div>
   <p class="chart-source">Source: {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noopener">{source}</a> : source}{asOf && ` · as of ${asOf}`}</p>
 </figure>

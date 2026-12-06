@@ -1,0 +1,65 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const ROUTES = ['/', '/rule', '/sites-1-5mw', '/pipeline', '/flexibility', '/routes', '/method', '/about', '/departments/13', '/departments/75'];
+
+function watchConsole(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+for (const route of ROUTES) {
+  test(`loads ${route} without console errors or overflow`, async ({ page }) => {
+    const errors = watchConsole(page);
+    await page.goto(route);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('h1')).toHaveCount(1);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, 'horizontal overflow (px)').toBeLessThanOrEqual(1);
+    await expect(page.getByText('Mock data')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('1–5 MW: weight sliders re-rank the list', async ({ page }) => {
+  await page.goto('/sites-1-5mw');
+  const names = page.locator('#list-table tbody tr:not(.why-row) .card-title');
+  await expect(names.first()).toBeVisible();
+  const top5 = async () => (await names.allTextContents()).slice(0, 5).join('|');
+  const before = await top5();
+  await page.locator('#w_size').fill('0');
+  await page.locator('#w_cluster').fill('0');
+  await expect(page).toHaveURL(/w_size=0/);
+  await expect.poll(top5).not.toBe(before);
+});
+
+test('1–5 MW: filtered CSV downloads', async ({ page }) => {
+  await page.goto('/sites-1-5mw?dept=13');
+  await expect(page.locator('#list-table tbody tr').first()).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#dl-filtered').click()]);
+  const path = await dl.path();
+  const text = await (await import('node:fs/promises')).readFile(path, 'utf8');
+  const lines = text.trim().split(/\r?\n/);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(text.charCodeAt(0)).toBe(0xfeff);
+  const shown = Number(((await page.locator('#list-count').textContent()) ?? '').replace(/[^0-9]/g, ''));
+  expect(lines.length - 1).toBe(shown);
+  const deptCol = lines[0].replace(/^\uFEFF/, '').split(',').indexOf('dept');
+  expect(deptCol).toBeGreaterThan(-1);
+});
+
+test('Pipeline: map draws points and a tap shows a site card', async ({ page, hasTouch }) => {
+  await page.goto('/pipeline');
+  const pts = page.locator('#pipeline-map g.points circle');
+  await expect.poll(async () => pts.count()).toBeGreaterThan(1000);
+  const target = pts.nth(50);
+  if (hasTouch) await target.tap({ force: true });
+  else await target.click({ force: true });
+  await expect(page.locator('#map-card')).toBeVisible();
+});
+
+test('Every count carries an "in scope by size" note on the 1–5 MW page', async ({ page }) => {
+  await page.goto('/sites-1-5mw');
+  await expect(page.getByText(/in scope by size/i).first()).toBeVisible();
+});

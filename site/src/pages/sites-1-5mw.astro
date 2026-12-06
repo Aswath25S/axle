@@ -61,7 +61,7 @@ const W0 = FLEX.score_weights;
 <Base title="1–5 MW sites" description="Every 1–5 MW solar site in mainland France that joins the curtailment rule on 1 March 2027, ranked by a transparent priority score.">
   <Hero eyebrow="Add-on 1 · The focus group">
     <Fragment slot="title">{fmtInt(fb.solar_count)} solar sites, {fmtMW(fb.solar_mw, { dp: 0 })} MW, and <span data-days>{days}</span> days to get them ready.</Fragment>
-    <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW join the rule on 1 March 2027. <span class="whitespace-nowrap">Most are owned by farms, warehouses and small developers without trading teams. <Chip variant="hypothesis" small title="Not backed by a source: the register has no owner data">Hypothesis</Chip></span></Fragment>
+    <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW join the rule on 1 March 2027. <span>Most are owned by farms, warehouses and small developers without trading teams. <Chip variant="hypothesis" small title="Not backed by a source: the register has no owner data">Hypothesis</Chip></span></Fragment>
     <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 small muted">
       <ScopeNote />
       <span>Plus {fmtInt(fb.wind_count)} onshore-wind sites of 1–5 MW ({fmtMW(fb.wind_mw, { dp: 0 })} MW), listed below with the technology filter.<Info what="Onshore-wind sites of 1–5 MW in the register. They are listed but not sized: no wind output model is used." {...reg} /></span>

@@ -29,9 +29,18 @@ const bandNote: Record<BandId, string> = {
 // Heatmap (build time): 1–5 MW mean output as a share of installed capacity, month × hour.
 const focusMean = PROFILES.bands.focus?.mean ?? [];
 const heat = focusMean.flatMap((row, m) => row.map((v, h) => ({ m: MONTHS_LONG[m].slice(0, 3), h, v })));
+const heatSvgSm = heat.length
+  ? renderPlot({
+      width: 360, height: 360, marginLeft: 36, marginBottom: 36, padding: 0.04,
+      x: { label: 'Hour →', tickFormat: (h: number) => (h % 6 === 0 ? String(h).padStart(2, '0') : '') },
+      y: { label: null, domain: MONTHS_LONG.map((m) => m.slice(0, 3)) },
+      color: { type: 'linear', range: ['#F4FAFE', '#0870A6'], domain: [0, Math.max(...heat.map((d) => d.v))], legend: false },
+      marks: [Plot.cell(heat, { x: 'h', y: 'm', fill: 'v', inset: 0.5 })],
+    })
+  : '';
 const heatSvg = heat.length
   ? renderPlot({
-      width: 760, height: 330, marginLeft: 44, marginBottom: 36, padding: 0.04,
+      width: 1080, height: 380, marginLeft: 44, marginBottom: 36, padding: 0.04,
       x: { label: 'Local hour →', tickFormat: (h: number) => (h % 3 === 0 ? String(h).padStart(2, '0') : '') },
       y: { label: null, domain: MONTHS_LONG.map((m) => m.slice(0, 3)) },
       color: { type: 'linear', range: ['#F4FAFE', '#0870A6'], domain: [0, Math.max(...heat.map((d) => d.v))], legend: false },
@@ -177,7 +186,8 @@ const termRows = order.flatMap((b) => [
   <Section eyebrow="Across the year" title="When this flexibility exists" tight>
     <div class="mt-6">
       <ChartPanel title="1–5 MW solar output, month × hour" sub={`Mean output as a share of installed capacity; darker = more. Peak cell ${fmtPct(heatMax)}.`} source={`PVGIS ${years}`} sourceUrl={pv.sourceUrl} asOf={pv.asOf} kind="model" what="Capacity-weighted mean of PVGIS hourly output (30° south, 14% losses) for the 1–5 MW band, local time. The shape is independent of the sliders.">
-        <div set:html={heatSvg} style="overflow-x:auto"></div>
+        <div set:html={heatSvg} class="hidden sm:block"></div>
+        <div set:html={heatSvgSm} class="sm:hidden"></div>
         <div class="legend mt-3"><span><span class="sw" style="background:#F4FAFE;border:1px solid var(--line)"></span>0%</span><span><span class="sw" style="background:#0870A6"></span>{fmtPct(heatMax)}</span></div>
         <table slot="table" class="sr-only"><caption>Mean output share by month (row) and hour (column)</caption><tbody>{focusMean.map((row, m) => <tr><th>{MONTHS_LONG[m]}</th>{row.map((v) => <td>{fmtPct(v, 1)}</td>)}</tr>)}</tbody></table>
       </ChartPanel>
@@ -266,7 +276,8 @@ const termRows = order.flatMap((b) => [
   }
 
   // ---- day chart (hand-built SVG: stacked areas) -----------------------------------------
-  const W = 760, H = 320, ML = 52, MR = 12, MT = 14, MB = 34;
+  let W = 760;
+  const H = 320, ML = 52, MR = 12, MT = 28, MB = 34;
   const svg = $('day-chart') as unknown as SVGSVGElement;
   const tip = $('day-tip') as HTMLElement;
   const NS = 'http://www.w3.org/2000/svg';
@@ -295,6 +306,9 @@ const termRows = order.flatMap((b) => [
       for (let h = 0; h < 24; h++) cum[h] += hourly[h][b] ?? 0;
       return { b, lo, hi: [...cum] };
     });
+    W = (($('day-wrap') as HTMLElement).clientWidth || 760) < 560 ? 400 : 760;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const step = W < 600 ? 6 : 3;
     const ymax = niceMax(Math.max(...cum) * 1.05);
     const y = (v: number) => H - MB - (v / ymax) * (H - MT - MB);
     const g = document.createDocumentFragment();
@@ -305,8 +319,8 @@ const termRows = order.flatMap((b) => [
       g.appendChild(el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: '#E5E7EB' }));
       g.appendChild(el('text', { x: ML - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#6B7280', 'font-family': 'IBM Plex Mono, monospace' }, fmtMW(v, { dp: 0 })));
     }
-    g.appendChild(el('text', { x: 4, y: MT + 4, 'font-size': 12, fill: '#6B7280', 'font-family': 'IBM Plex Mono, monospace' }, 'MW'));
-    for (let h = 0; h < 24; h += 3) g.appendChild(el('text', { x: x(h), y: H - 12, 'text-anchor': 'middle', 'font-size': 12, fill: '#6B7280', 'font-family': 'IBM Plex Mono, monospace' }, hourLabel(h)));
+    g.appendChild(el('text', { x: ML - 8, y: 12, 'text-anchor': 'end', 'font-size': 12, fill: '#6B7280', 'font-family': 'IBM Plex Mono, monospace' }, '↑ MW'));
+    for (let h = 0; h < 24; h += step) g.appendChild(el('text', { x: x(h), y: H - 12, 'text-anchor': 'middle', 'font-size': 12, fill: '#6B7280', 'font-family': 'IBM Plex Mono, monospace' }, hourLabel(h)));
     for (const s of series) {
       let d = `M${x(0)},${y(s.hi[0])}`;
       for (let h = 1; h < 24; h++) d += `L${x(h).toFixed(1)},${y(s.hi[h]).toFixed(1)}`;
@@ -340,6 +354,9 @@ const termRows = order.flatMap((b) => [
     tip.style.left = `${clamp(left, 4, wrap.clientWidth - 224)}px`;
     tip.style.top = '8px';
   }
+  let lastW = 0;
+  window.addEventListener('resize', () => { const w = ($('day-wrap') as HTMLElement).clientWidth; if ((w < 560) !== (lastW < 560)) { lastW = w; drawDay(params()); } });
+  lastW = ($('day-wrap') as HTMLElement).clientWidth;
   svg.addEventListener('pointermove', showTip);
   svg.addEventListener('pointerdown', showTip);
   svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { tip.hidden = true; svg.querySelector('#day-guide')?.setAttribute('visibility', 'hidden'); } });

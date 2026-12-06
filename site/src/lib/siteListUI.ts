@@ -49,13 +49,13 @@ function rowHtml(r: Ranked, i: number, opts: ListOptions, state: ListState): str
   return `<tr>
     <td class="num" data-label="Rank">${r.rank}</td>
     <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">${esc(s.name)}</span>${s.tech === 'wind_onshore' ? ' <span class="chip chip-sm chip-outline">Wind</span>' : ''}<br><span class="small muted">${esc(s.commune)}</span></td>
-    <td data-label="Department"><a class="prose-link" href="/departments/${esc(s.dept)}">${esc(s.dept)}</a> <span class="small muted hidden xl:inline">${esc(s.dept_name)}</span></td>
+    <td data-label="Department" style="white-space:nowrap"><a class="prose-link" href="/departments/${esc(s.dept)}" title="${esc(s.dept_name)}">${esc(s.dept)}</a>${opts.mode === 'pipeline' ? ` <span class="small muted hidden xl:inline">${esc(s.dept_name)}</span>` : ''}</td>
     ${bandCell}
     <td class="num" data-label="MW"><span class="bar-cell">${fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style="width:${mwPct}%"></i></span></span></td>
     <td class="num" data-label="Score"><span class="bar-cell">${r.score === null ? DASH : r.score.toFixed(1)}<span class="slim-bar coral"><i style="width:${scorePct}%"></i></span></span></td>
     <td class="num" data-label="Commissioned">${yearOf(s.commissioned)}</td>
     <td class="num" data-label="Cluster">${s.cluster_size ?? DASH}</td>
-    <td data-label="Rule">${chip(s.band)}</td>
+    <td data-label="Rule" style="white-space:nowrap">${chip(s.band)}</td>
     <td data-label="" class="full">${r.score === null ? '' : `<button type="button" class="prose-link small" style="background:none;border:0;cursor:pointer;white-space:nowrap" aria-expanded="false" aria-controls="why-${i}" data-why="${i}">Why?</button>`}</td>
   </tr>${why}`;
 }

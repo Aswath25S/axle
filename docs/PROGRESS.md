@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M4 – Pages: Home, 1–5 MW, Pipeline, Departments** (in progress). M0–M3 done. Real data is exported; the mock banner is gone.
+**M5 – Flexibility and Routes** (in progress: /flexibility written, /routes next). M0–M4 done.
 
 ## Milestones
 
@@ -15,8 +15,8 @@ Read this first. It says where the build stands so a new session can pick up.
 | M1 Day-one checks and fetch | ✅ done | see git log |
 | M2 Sites, bands, locations | ✅ done | see git log |
 | M3 Profiles, scoring, departments | ✅ done | see git log |
-| M4 Pages: Home, 1–5 MW, Pipeline, Departments | ⏳ in progress | |
-| M5 Flexibility and Routes | — | |
+| M4 Pages: Home, 1–5 MW, Pipeline, Departments | ✅ done | see git log |
+| M5 Flexibility and Routes | ⏳ in progress | |
 | M6 Rule, Method, About, polish | — | |
 | M7 Deploy | ⛔ not in scope for this run (user asked to stop after M6) | |
 
@@ -55,6 +55,18 @@ Read this first. It says where the build stands so a new session can pick up.
 - ✅ `uv run seuil validate`: all hard checks pass (no duplicate IDs; band/status/coords on every site; department sums = national per band; **Python ↔ TypeScript parity fixture passes in vitest**, 1e-9). All soft checks pass (solar +1.5% vs SDES; wind +0.3%; 0.8% missing commissioning date; 0 unmatched communes; profile peak; P90 > mean).
 - ✅ `uv run seuil export`: all 14 files written; `departments.geojson` **54 KB** (< 300 KB; mapshaper 18%, keep-shapes); `sites.json` **1.40 MB** (< 1.5 MB, D-030).
 - ✅ `npm run build`: 103 pages incl. **all 94 department pages**; `astro check` 0 errors. pytest 31/31; vitest 11/11.
+
+## M4 acceptance results (2026-12-05)
+
+- ✅ Real data everywhere: no `_mock` in `site/public/data/` or `site/dist/`; mock banner gone.
+- ✅ Home: H1 generated from data ("Nearly 1,800 French solar sites are about to become controllable.", D-027); stat tiles on solar with the 258 wind sites noted; funnel from `funnel.json` (1–5 MW bar coral).
+- ✅ `/sites-1-5mw`: four build-time charts (with screen-reader tables), weight sliders re-rank client-side (Playwright: top-5 changes and URL updates), filters, Why? breakdown, pagination.
+- ✅ Filtered CSV download works (Playwright: BOM present, row count = filtered count).
+- ✅ `/pipeline`: D3 map (department shading by 1–5 MW solar MW, quintiles), band toggles, points drawn client-side; **tap on a point opens the site card on a touch device** (Playwright, `hasTouch`, 375 px).
+- ✅ 94 department pages: stat tiles, zoomed mini map with the department's sites, nearby clusters ≥ 3, top 10, link to `/pipeline?dept=`.
+- ✅ "In scope by size" note next to every covered-site count (hero, stat tiles, list counts, funnel).
+- ✅ Playwright smoke (`npm run test:e2e`, against `npm run preview`): **28/28** at 375 px and 1440 px — every route loads with one H1, no console errors, no horizontal overflow, no mock banner.
+- Fixed during checks: screen-reader chart tables widened the page (now wrapped in `.sr-wrap`); mobile table header overflow; long department button; priority table department column now code-only (name in tooltip); day chart and heatmap get mobile layouts.
 
 ## Open issues
 
