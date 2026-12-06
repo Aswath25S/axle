@@ -1,6 +1,8 @@
-# Before deploy: your checklist
+# Next steps: polish locally, then deploy on Vercel
 
-This is the hand-off from the build session (6 Dec 2026). M0–M6 are built, tested and pushed to origin/main. M7 (deploy) has not been started.
+This is the hand-off from the build session (6 Dec 2026). M0–M6 are built, tested and pushed to origin/main.
+
+**The plan:** run the site locally and do about 10–12 polish iterations. Only then do the final checks and deploy on Vercel (M7).
 
 Read this file first in a new session, then `docs/PROGRESS.md`.
 
@@ -8,80 +10,155 @@ Background:
 - `docs/FACT_CHECK.md` is the independent audit.
 - `docs/DECISIONS.md` lists every judgement call (D-001 to D-040).
 
+| Phase | What | When |
+|---|---|---|
+| A | Polish iterations, local only | now, ×10–12 |
+| B | Checks that can be done any time | during phase A, whenever convenient |
+| C | Final checks on the finished version | after the last iteration |
+| D | Deploy on Vercel | last |
+
 ---
 
-## Part 1: steps to do before deploying
+## Phase A: polish iterations (local)
 
-Tick each box as you go.
+### Run the site locally
+```bash
+cd site
+npm run dev        # http://localhost:4321, hot reload, for making changes
+```
+Use `npm run build && npm run preview` (also on port 4321) to see exactly what Vercel will serve. The dev server is close to it, but not identical.
 
-### 1. Check the facts yourself
-Two AI passes are not a human check.
+To view the site on your phone on the same Wi-Fi:
+1. Run `npm run dev -- --host`.
+2. Open the "Network" URL it prints.
 
-- [ ] **Read the /rule facts against Légifrance.** Open `data/seed/rule.yaml`. For each field in `fields:`, open its `source_url` and confirm that the `quote` and `value` match.
+### What to change where
+| To change… | Edit… | Then… |
+|---|---|---|
+| Page layout and copy | `site/src/pages/*.astro` | Save; the dev server reloads |
+| Shared components | `site/src/components/` | Save |
+| Colours, type, spacing | `site/src/styles/global.css` | Save |
+| A fact, rule text or source | `data/seed/*.yaml` | `cd pipeline && uv run seuil export` |
+| An assumption (capture, export share…) | `data/seed/assumptions.yaml` | `cd pipeline && uv run seuil build scores && uv run seuil export` (or `uv run seuil all`) |
+| Scoring or flexibility maths | `pipeline/seuil/build/` **and** `site/src/lib/` (they must match) | `uv run seuil all`, then `npx vitest run` (parity check) |
+
+### At the end of each iteration
+```bash
+cd site
+npx astro check            # expect 0 errors
+npx vitest run             # expect 11/11
+npm run build
+npx playwright test        # expect 34/34 (375 px and 1440 px, no sideways scroll, no console errors)
+```
+Then commit with a short message, e.g. "Polish 3: tighter Home hero, clearer Routes table".
+
+Two helpers are useful for reviewing a version. Both need the site running on port 4321:
+- `node scripts/dev/shots.mjs <folder> / /rule /routes`: full-page screenshots at 375 px and 1440 px.
+- `node scripts/dev/overflow.mjs 375 /routes`: lists anything sticking out past the screen edge.
+
+In Claude Code, `/polish-review` audits the running site against UI polish rules. `/feedback-install` adds a click-to-comment overlay for leaving notes on the dev site.
+
+### Rules to keep while polishing
+These come from SPEC §0 and are easy to break by accident:
+- Never invent data. Every number comes from `site/public/data/`, and every fact from a `verified: true` seed row.
+- **No € values anywhere.** The one exception is the required note on /flexibility (D-033).
+- No Axle logos or images. Keep the "not an Axle product" disclaimer.
+- No names of individuals. Installers appear only as counts by department.
+- Keep the "In scope by size" note next to every count of covered sites.
+- Keep the copy cautious: sites "can be ordered to stop", never "must stop" (see Part 2).
+- Fully static: no server code, no API keys, no tracking.
+- Record any deliberate departure from SPEC.md in `docs/DECISIONS.md` as D-041, D-042 and so on.
+
+---
+
+## Phase B: checks you can do any time (they don't change with polishing)
+
+- [ ] **Read the /rule facts against Légifrance.** Two AI passes are not a human check.
+  - Open `data/seed/rule.yaml`. For each field in `fields:`, open its `source_url` and confirm that the `quote` and `value` match.
   - Légifrance blocks automated download, so these texts were only read as short extracts.
   - Check these first: `stop_signal` (1 = full stop, 0 = no stop), `threshold_old` (12 MWc → 10 MWc → 1 MWc), `date_over_5mw`, `date_1_to_5mw` and `technologies`.
-- [ ] **Spot-check `data/seed/facts.yaml`.** Each fact has a source URL and a recorded quote.
-- [ ] **Spot-check `data/seed/inverter_brands.yaml`** against the two Hello Watt pages.
-- [ ] **Spot-check `data/seed/axle_partners.yaml`** against Axle's blog posts.
-- [ ] **Turn off anything you disagree with.** Set `verified: false` and it disappears from the site after step 5.
-- [ ] **Optional:** change `verified_by: claude-automated` to your name on the rows you checked.
-
-### 2. Settle the CR-contract question
-- [ ] Read the **current** Légifrance text of Code de l'énergie, article L. 311-12. The checker could only see the 2015 version.
-- [ ] If 1° is still purchase contracts (OA) and 2° is still CR (complément de rémunération), set `q_cr_contracts` → `status: resolved` in `data/seed/rule.yaml`.
-
-### 3. Re-check the claims about Axle's website on the day you deploy
-These describe a live company website and can change any day.
-
-- [ ] **`facts.yaml → axle_fr_no_rule`:** confirm that Axle's French page and blog still don't mention France's 1 MW rule, French negative prices or 1–5 MW sites, and that EDF OA still appears only in the SolaX post.
-  - If that has changed, rewrite the claim or set `verified: false`.
-- [ ] **`facts.yaml → axle_solaredge_fr_ci` and `axle_solax_fr`:** confirm the posts are still up.
-- [ ] **`axle_partners.yaml`:**
-  - [ ] Check for new partner announcements on axle.energy/blog and /fr/blog.
-  - [ ] The homepage logo wall should still show Deye, Sigenergy and GivEnergy.
-  - [ ] Enphase, APsystems and Hoymiles should still not be partners.
-  - A new partner changes the Routes H1 and the 6% figure.
-
-### 4. Finish the human-only tasks
-- [ ] **20-site spot-check:** `docs/SPOT_CHECK_M2.md` (~15 min). Compare each site with its ODRÉ link and tick the last column.
-- [ ] **Two-person, two-minute test:** `docs/HUMAN_TEST_M6.md` (~10 min). Record the results in that file.
-- [ ] **Your links:** fill `{{EMAIL}}`, `{{LINKEDIN}}` and `{{GITHUB}}` in `data/seed/builder.yaml`. The buttons stay hidden until you do.
-- [ ] **About page:** edit the "Why I built this" draft in `site/src/pages/about.astro`. It's written in first person for you to rework.
+- [ ] **Spot-check the other seed files:**
+  - `data/seed/facts.yaml` (each fact has a source URL and a recorded quote)
+  - `inverter_brands.yaml`, against the two Hello Watt pages
+  - `axle_partners.yaml`, against Axle's blog posts
+- [ ] **Turn off anything you disagree with.** Set `verified: false` and run `uv run seuil export`; it disappears from the site.
+  - Optional: change `verified_by: claude-automated` to your name on the rows you checked.
+- [ ] **Settle the CR-contract question.**
+  - Read the **current** Légifrance text of Code de l'énergie, article L. 311-12. The checker could only see the 2015 version.
+  - If 1° is still purchase contracts (OA) and 2° is still CR, set `q_cr_contracts` → `status: resolved` in `rule.yaml`.
+- [ ] **20-site spot-check:** `docs/SPOT_CHECK_M2.md` (~15 min). Compare each site with its ODRÉ link.
+- [ ] **Your links:** fill `{{EMAIL}}`, `{{LINKEDIN}}` and `{{GITHUB}}` in `data/seed/builder.yaml`, then run `uv run seuil export`.
+- [ ] **About page:** edit the "Why I built this" draft in `site/src/pages/about.astro`.
 - [ ] **Two headlines** (approve or change them):
-  - **Home H1:** "Nearly 1,800 French solar sites are about to become controllable." The spec said "Thousands", which is false for solar (D-027).
-  - **Routes H1:** "Axle's French partners reach about 6% of home solar." The spec said "under". But 6% is a minimum, so "under" would be wrong (D-032).
+  - **Home H1:** "Nearly 1,800 French solar sites are about to become controllable." (D-027)
+  - **Routes H1:** "Axle's French partners reach about 6% of home solar." 6% is a minimum, so "under" would be wrong (D-032).
 
-### 5. Rebuild and test after any change
-```bash
-cd pipeline
-uv run seuil validate          # all checks must pass
-uv run seuil export            # writes site/public/data/
+---
 
-cd ../site
-npx astro check                # expect 0 errors
-npm run build
-npx vitest run                 # expect 11/11
-npx playwright test            # expect 34/34 (starts its own preview server)
+## Phase C: final checks after the last polish iteration
 
-cd ../pipeline && uv run pytest -q   # expect 31/31
-```
-To refresh the register data first (the current data is as of 30 Sep 2026):
-1. Run `uv run seuil fetch all --force`.
-2. Update `REGISTER_AS_OF` in `pipeline/seuil/config.py` and the register entry in `sources.yaml`.
-3. Run `uv run seuil all` (D-039).
+Do these on the finished version, close to deploy day.
 
-Then commit and push to origin main.
+- [ ] **Refresh the data,** if a newer register export is out. The current data is as of 30 Sep 2026.
+  1. `cd pipeline && uv run seuil fetch all --force`
+  2. Update `REGISTER_AS_OF` in `pipeline/seuil/config.py` and the register entry in `sources.yaml`.
+  3. `uv run seuil all` (D-039). All validation checks must pass.
+  4. Check whether the headline numbers moved, and that the H1s still read right.
+- [ ] **Re-check the claims about Axle's website.** They describe a live company website and can change any day.
+  - `facts.yaml → axle_fr_no_rule`: Axle's French page and blog still don't mention France's 1 MW rule, French negative prices or 1–5 MW sites; EDF OA still appears only in the SolaX post.
+  - `axle_solaredge_fr_ci` and `axle_solax_fr`: the posts are still up.
+  - `axle_partners.yaml`:
+    - check for new partner announcements on axle.energy/blog and /fr/blog;
+    - the homepage logo wall should still show Deye, Sigenergy and GivEnergy;
+    - Enphase, APsystems and Hoymiles should still not be partners.
+    - A new partner changes the Routes H1 and the 6% figure.
+- [ ] **Check Légifrance for any new arrêté** since 6 Dec 2026 that changes thresholds or dates.
+- [ ] **Two-person, two-minute test** on the final version: `docs/HUMAN_TEST_M6.md`. Polishing changes what people take away, so run it last.
+- [ ] **Full test run:**
+  ```bash
+  cd pipeline && uv run pytest -q          # 31/31
+  cd ../site && npx astro check && npx vitest run && npm run build && npx playwright test
+  ```
+- [ ] **Lighthouse (mobile) on `npm run preview`:** performance ≥ 90 and accessibility ≥ 95 on every page (last results: 96–99 and 100).
+- [ ] **Search the build for euro values:** `grep -rn "€" site/dist`. Only the /flexibility note should appear.
+- [ ] Commit and push.
 
-### 6. Deploy (M7)
-- [ ] Follow SPEC.md M7. The site is fully static: deploy `site/dist/`.
-- [ ] After deploying, rerun Lighthouse on the live URL.
+---
+
+## Phase D: deploy on Vercel (M7)
+
+The site is fully static: `output: 'static'`, no adapter and no server code. The data JSON is committed in `site/public/data/`, so Vercel doesn't need Python or the pipeline.
+
+1. Import the GitHub repo into Vercel.
+2. Set these project settings:
+   - **Root directory:** `site`
+   - **Framework preset:** Astro
+   - **Build command:** `npm run build`
+   - **Output directory:** `dist`
+   - **Environment variables:** none needed
+3. **Before the first deploy, set `site:` in `site/astro.config.mjs`** to the final URL, e.g. `https://<name>.vercel.app`. It isn't set yet, and Astro uses it for canonical and absolute URLs.
+4. Check the deploy preview:
+   - every page loads, with no console errors;
+   - the CSV download works;
+   - the map works on a phone.
+   - There is no custom 404 page yet (Vercel shows its default). Add `site/src/pages/404.astro` during polishing if you want one.
+5. Run Lighthouse on the live URL.
+6. Check the SPEC.md M7 acceptance list:
+   - a public URL with no login;
+   - static output only, with no functions and no environment variables;
+   - a search of the build finds no keys, and no external fetches other than `/data/`;
+   - the snapshot date stamp is correct;
+   - `README.md` explains how to re-run the pipeline.
+7. Record the URL and results in `docs/PROGRESS.md`.
+
+Vercel Analytics is off by default. Leave it off: the spec says no tracking.
 
 ---
 
 ## Part 2: precautions when you publish, present or quote this
 
 1. **Always say "in scope by size", never "covered".**
-   - The national register has no contract-type field, so the 1,789 solar sites of 1–5 MW include some that the rule doesn't cover (sites on CR contracts, or with no state support).
+   - The national register has no contract-type field, so the 1,789 solar sites of 1–5 MW include some that the rule doesn't cover (CR contracts, or no state support).
    - Say "up to about 1,800", not "1,800 sites must…".
 2. **The 1 MW and 5 MW lines are fuzzy.**
    - The register gives grid-side capacity (AC), but the rule uses panel peak capacity (MWc), which is higher.
@@ -94,31 +171,31 @@ Then commit and push to origin main.
    - Today only EDF OA sends requests. CRE expects a gradual ramp-up, and other buyers (local distribution companies and approved bodies) may follow in 2027.
    - Don't imply every site will be stopped from 1 March 2027.
 4. **No control device is mandated.**
-   - "Remote shutdowns" is pv magazine's wording, not the law's. The arrêté only requires producers to adjust their output plan.
+   - "Remote shutdowns" is pv magazine's wording, not the law's.
    - If you mention EDF OA preparing operators, attribute it to pv magazine. No primary source was found.
 5. **The brand shares are a sample.**
    - They come from Hello Watt app users and cover homes only, nationally.
-   - The 6% partner reach is a minimum: SolaX is a French partner, but its share is unknown.
-   - Nothing public says which inverters the 1–5 MW sites use. That is the "open gap", and the site says so.
+   - The 6% partner reach is a minimum, because SolaX's share is unknown.
+   - Nothing public says which inverters the 1–5 MW sites use (the "open gap").
 6. **The flexibility numbers are model outputs, not forecasts.**
    - About 1,138 MW at default settings ("a sunny May lunchtime"), of which about 562 MW is from 1–5 MW sites.
-   - They depend on the slider assumptions. Present them as "about 1,100 MW at default settings".
+   - Present them as "about 1,100 MW at default settings".
    - No € values are shown, on purpose.
 7. **This is not an Axle product.**
    - Keep the disclaimer.
    - Use no Axle logos or images.
    - Partner status comes only from Axle's public pages.
-   - Never show individuals' names; installers appear only as counts by department.
+   - Never show individuals' names.
 8. **Some facts are secondary-only:**
    - `edf_remote_stop` and `edf_preparing` (pv magazine)
    - `residential_2025` (pv magazine, citing Enedis and RTE)
-   - The Enphase–Ensol release, read on a GlobeNewswire copy because Enphase's site blocked access
+   - the Enphase–Ensol release, read on a GlobeNewswire copy
 9. **Dates.**
    - The /sites-1-5mw countdown switches automatically after 1 March 2027.
-   - Around that date, check Légifrance for any new arrêté that changes thresholds or dates.
-10. **Things that are still open** are shown on /rule under "Still to confirm":
+   - Around that date, check for a new arrêté.
+10. **Still open,** and shown on /rule under "Still to confirm":
     - which older contract generations are covered;
-    - CR contracts, until you complete step 2;
+    - CR contracts, until you settle the question in Phase B;
     - MW vs MWc;
     - whether a site of exactly 5 MW falls in the December or March group.
 

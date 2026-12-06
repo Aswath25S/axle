@@ -18,7 +18,7 @@ Read this first. It says where the build stands so a new session can pick up.
 | M4 Pages: Home, 1–5 MW, Pipeline, Departments | ✅ done | see git log |
 | M5 Flexibility and Routes | ✅ done | see git log |
 | M6 Rule, Method, About, polish | ✅ done (human 2-minute test pending) | see git log |
-| M7 Deploy | ⛔ not in scope for this run (user asked to stop after M6) | |
+| M7 Deploy | ⏸ later: 10–12 local polish iterations first, then deploy on Vercel (see `docs/BEFORE_DEPLOY.md`) | |
 
 ## M0 acceptance results (2026-12-05)
 
