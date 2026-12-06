@@ -23,3 +23,15 @@ venv/
 
 # Logs
 *.log
+
+# Seuil pipeline caches (download cache and intermediates; never committed)
+data/raw/
+data/interim/
+
+# Site build + test output
+site/dist/
+site/.astro/
+site/test-results/
+site/playwright-report/
+.pytest_cache/
+.lighthouse/
