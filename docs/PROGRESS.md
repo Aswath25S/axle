@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M2 – Sites, bands and locations** (next). M0, M1 done.
+**M3 – Profiles, scoring, departments** (next). M0–M2 done.
 
 ## Milestones
 
@@ -13,8 +13,8 @@ Read this first. It says where the build stands so a new session can pick up.
 | Setup (SPEC.md, CLAUDE.md, uv) | ✅ done | 8d846f0 |
 | M0 Scaffold and design system | ✅ done | see git log |
 | M1 Day-one checks and fetch | ✅ done | see git log |
-| M2 Sites, bands, locations | ⏳ next | |
-| M3 Profiles, scoring, departments | — | |
+| M2 Sites, bands, locations | ✅ done | see git log |
+| M3 Profiles, scoring, departments | ⏳ next | |
 | M4 Pages: Home, 1–5 MW, Pipeline, Departments | — | |
 | M5 Flexibility and Routes | — | |
 | M6 Rule, Method, About, polish | — | |
@@ -38,6 +38,15 @@ Read this first. It says where the build stands so a new session can pick up.
 - Seed files written: rule, facts, assumptions, inverter_brands, axle_partners, national_checks, sources, builder.
 - Unresolved (shown as "Still to confirm" / not shown): OA contract generations, CR contracts, `fnccr_estimate` (verified: false), Xpair page (403).
 
+## M2 acceptance results (2026-12-05)
+
+- ✅ Funnel log: `data/interim/funnel_log.json` (143,712 rows → 137,390 solar+onshore wind → 137,382 in service → 134,124 mainland → 33,227 aggregate home rows + 100,897 individual → 5,126 sites ≥ 1 MW).
+- ✅ Located: **100%** of 5,126 sites ≥ 1 MW (target > 98%); 0 unlocated.
+- ✅ Band counts: focus 2,047 (1,789 solar / 258 wind; 5,698 MW), mid 1,254 (9,871 MW), large 1,825 (23,505 MW); commercial 95,744 (14,415 MW); home 1,174,087 installations (6,092 MW). Onshore wind ≥ 1 MW = 24.6 GW, matching SDES's 24.6 GW.
+- ✅ 20-site spot-check list prepared: `docs/SPOT_CHECK_M2.md` (automated re-read 20/20 match; one row also confirmed against ODRÉ's live API). **Human check pending.**
+- ✅ Soft check: register mainland solar 34,918.5 MW vs SDES 34,397.5 MW (excl. Corsica) → **+1.51%** (within 10%).
+- ✅ pytest 16/16 (band boundaries at 36 kW, 1/5/10 MW; mainland filter; aggregation; jitter determinism and ≤ 1.5 km).
+
 ## Open issues
 
 - None.
@@ -45,6 +54,7 @@ Read this first. It says where the build stands so a new session can pick up.
 ## Needs human
 
 - **Review automated verifications before deploy.** Every seed row with `verified_by: claude-automated` (rule.yaml fields, facts.yaml, inverter_brands.yaml, national_checks.yaml) was checked by an automated agent against the source text, with the quote recorded. Please spot-check them; set `verified: false` on anything you disagree with and re-run `uv run seuil export`.
+- **M2 spot-check**: open `docs/SPOT_CHECK_M2.md`, check the 20 sites against the ODRÉ links, tick the last column and fill the result log (~15 min).
 - `data/seed/builder.yaml`: fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`.
 
 ## How to run

@@ -37,3 +37,12 @@ Newest entries at the bottom of each milestone section.
 - **D-020 · SolarEdge is `fr_partner`, with a caveat.** Its France launch with Axle starts with C&I solar curtailment ("residential batteries to follow"). It meets the spec's definition (publicly launched with Axle in France); the Routes page says the home route through SolarEdge is not described as live.
 - **D-021 · National check source.** SDES T3 2026 department xlsx: "Total métropole" includes Corsica (34,690.4 = France 35,367.5 − DOM 677.1). Mainland excl. Corsica = 34,397.5 MW.
 - **D-022 · Rule boundaries.** focus = 1,000 ≤ P ≤ 5,000 kW; mid = 5,000 < P < 10,000; large ≥ 10,000; commercial = 36 ≤ P < 1,000 (from the arrêté wording; see DAY_ONE_CHECKS §6).
+
+## M2 — Sites, bands and locations
+
+- **D-023 · 27 individual rows with no capacity dropped.** 27 mainland individual solar rows have an empty `puisMaxInstallee`; they can't be banded and are logged in the funnel ("Individual installations with a capacity and band").
+- **D-024 · Unassigned aggregate rows.** 15 under-36 kW aggregate rows (256 installations, 6.2 MW) are aggregated by the register above department level. They are kept in national totals and held in an explicit `_unassigned` bucket, so department sums still reconcile exactly with national totals (hard check).
+- **D-025 · Location fallbacks.** Order: current commune → municipal arrondissement → former commune centre (communes associées/déléguées) → successor commune via INSEE COG events → the installation's `codeINSEECommuneImplantation` (same chain) → unlocated. Result: 5,116 current, 6 arrondissement, 3 former commune, 1 merged; 0 unlocated.
+- **D-026 · Jitter only where needed.** Sites alone in their commune are shown at the commune centre; sites sharing a commune get a deterministic SHA-256 offset of ≤ 1.425 km (95% of 1.5 km). Raw and displayed coordinates are both stored.
+- **D-027 · Copy: "thousands" is not true for solar.** The 1–5 MW group has 1,789 solar and 258 onshore-wind sites (2,047 total). The spec's draft H1 ("Thousands of French solar sites…") is therefore generated from data (count rounded down to the nearest hundred, e.g. "Nearly 1,800 French solar sites…"), per SPEC §10.
+- **D-028 · Threshold sensitivity numbers (DC/AC 1.2).** 197 commercial solar sites (179 MW) are between 833 kW and 1 MW AC and could be ≥ 1 MWc; 291 focus solar sites are between 4.17 and 5 MW AC and could be > 5 MWc (December group). 14 solar sites are exactly 5,000 kW, 47 exactly 1,000 kW, 17 exactly 10,000 kW.
