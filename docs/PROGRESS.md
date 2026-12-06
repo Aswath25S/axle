@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M1 – Day-one checks and fetch** (next). M0 done.
+**M2 – Sites, bands and locations** (next). M0, M1 done.
 
 ## Milestones
 
@@ -12,8 +12,8 @@ Read this first. It says where the build stands so a new session can pick up.
 |---|---|---|
 | Setup (SPEC.md, CLAUDE.md, uv) | ✅ done | 8d846f0 |
 | M0 Scaffold and design system | ✅ done | see git log |
-| M1 Day-one checks and fetch | ⏳ next | |
-| M2 Sites, bands, locations | — | |
+| M1 Day-one checks and fetch | ✅ done | see git log |
+| M2 Sites, bands, locations | ⏳ next | |
 | M3 Profiles, scoring, departments | — | |
 | M4 Pages: Home, 1–5 MW, Pipeline, Departments | — | |
 | M5 Flexibility and Routes | — | |
@@ -30,15 +30,25 @@ Read this first. It says where the build stands so a new session can pick up.
 - ✅ Lighthouse mobile, Home: **performance 100, accessibility 100**, best practices 100, SEO 100.
 - ✅ vitest: 8/8 (countdown before/after 1 Mar 2027 incl. Paris midnight, URL state, CSV export).
 
+## M1 acceptance results (2026-12-05)
+
+- ✅ `docs/DAY_ONE_CHECKS.md` complete: every item marked CONFIRMED, CHANGED (→ DECISIONS D-011…D-022) or UNRESOLVED (with site handling).
+- ✅ All raw files cached in `data/raw/` with `.meta.json` sidecars (register CSV + glossary, communes ×4, geojson + licence, RGE, SDES xlsx). PVGIS is fetched in M3 (`build profiles`).
+- ✅ `uv run seuil fetch all` works and is resumable (cached files skipped).
+- Seed files written: rule, facts, assumptions, inverter_brands, axle_partners, national_checks, sources, builder.
+- Unresolved (shown as "Still to confirm" / not shown): OA contract generations, CR contracts, `fnccr_estimate` (verified: false), Xpair page (403).
+
 ## Open issues
 
 - None.
 
 ## Needs human
 
-- (filled in as milestones progress)
+- **Review automated verifications before deploy.** Every seed row with `verified_by: claude-automated` (rule.yaml fields, facts.yaml, inverter_brands.yaml, national_checks.yaml) was checked by an automated agent against the source text, with the quote recorded. Please spot-check them; set `verified: false` on anything you disagree with and re-run `uv run seuil export`.
+- `data/seed/builder.yaml`: fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`.
 
 ## How to run
 
 - Site: `cd site && npm install && npm run build && npm run preview`
 - Unit tests: `cd site && npm test`
+- Pipeline: `cd pipeline && uv sync && uv run seuil fetch all` (then `uv run seuil all` once M2–M3 land)

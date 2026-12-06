@@ -1,0 +1,10 @@
+# Builder details for the About page (SPEC §4.6). Placeholders until filled by the builder.
+name: Aswath Suresh
+email: "{{EMAIL}}"
+linkedin: "{{LINKEDIN}}"
+github: "{{GITHUB}}"
+bio:
+  - "MS in Data Science, Johns Hopkins University"
+  - "Former Founding Engineer at Eligio AI"
+  - "Data scientist at Campbell's"
+  - "Consulting background"

@@ -1,0 +1,23 @@
+# French HOME installed base by inverter brand, 2025 (SPEC §4.6). Sample of Hello Watt app users; homes only; national only.
+# share = primary figure (Hello Watt "top onduleur 2025", 70,582 installations, modified 6 Feb 2026).
+# range = min–max across the two Hello Watt pages read. Xpair (spec's third source) returned HTTP 403 and was not used.
+# type: only as stated by the sources; null = not stated ("—" on the site).
+
+sample_note: "Hello Watt app users who declared their inverter brand (about 70,000 installations); homes only; national only."
+sources:
+  - {id: hellowatt_top2025, name: "Hello Watt — Les marques d'onduleurs les plus installées en France (modified 6 Feb 2026)", url: "https://www.hellowatt.fr/blog/top-onduleur-2025/", retrieved: 2026-12-05}
+  - {id: hellowatt_marques, name: "Hello Watt — Quels sont les onduleurs solaires les plus installés en France ? (updated 23 Oct 2025)", url: "https://www.hellowatt.fr/panneaux-solaires-photovoltaiques/marques-onduleurs-france", retrieved: 2026-12-05}
+
+brands:
+  - {id: enphase, name: Enphase, share: 0.37, range: [0.35, 0.37], type: micro, sources: [hellowatt_top2025, hellowatt_marques], verified: true, verified_by: claude-automated}
+  - {id: apsystems, name: APsystems, share: 0.18, range: [0.175, 0.18], type: micro, sources: [hellowatt_top2025, hellowatt_marques], verified: true, verified_by: claude-automated}
+  - {id: hoymiles, name: Hoymiles, share: 0.14, range: [0.14, 0.142], type: "micro + string", sources: [hellowatt_top2025, hellowatt_marques], verified: true, verified_by: claude-automated}
+  - {id: huawei, name: Huawei, share: 0.07, range: null, type: central, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  - {id: solaredge, name: SolarEdge, share: 0.06, range: null, type: central, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  - {id: sma, name: SMA, share: 0.04, range: null, type: central, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  - {id: bourgeois_global, name: Bourgeois Global, share: 0.03, range: null, type: null, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  - {id: fronius, name: Fronius, share: 0.02, range: null, type: central, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  - {id: deye, name: Deye, share: 0.02, range: null, type: null, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  - {id: sofar, name: Sofar, share: 0.01, range: null, type: central, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated}
+  # Remainder to 100% (computed by the pipeline = 1 − sum of the above = 6%). SolaX sits inside, with an unknown share.
+  - {id: other, name: "Other (incl. SolaX)", share: remainder, range: null, type: null, sources: [hellowatt_top2025], verified: true, verified_by: claude-automated, contains: [solax]}

@@ -1,0 +1,42 @@
+# Defaults for the flexibility maths (SPEC §6) and the priority score (SPEC §5.4). Every value is labelled "assumption".
+
+export_share:
+  large: {value: 1.0, label: assumption, rationale: "Sites of 1 MW and above usually sell all their output to the grid."}
+  mid: {value: 1.0, label: assumption, rationale: "Sites of 1 MW and above usually sell all their output to the grid."}
+  focus: {value: 1.0, label: assumption, rationale: "Sites of 1 MW and above usually sell all their output to the grid."}
+  commercial: {value: 0.7, label: assumption, rationale: "Rooftop commercial sites use part of their output on site."}
+  home: {value: 0.5, label: assumption, rationale: "Homes self-consume roughly half of midday output."}
+
+reach:
+  large: {value: 1.0, label: assumption, rationale: "Reached directly or through EPC/O&M firms; no brand barrier assumed (see Routes)."}
+  mid: {value: 1.0, label: assumption, rationale: "Reached directly or through EPC/O&M firms; no brand barrier assumed (see Routes)."}
+  focus: {value: 1.0, label: assumption, rationale: "Reached directly or through EPC/O&M firms; no brand barrier assumed (see Routes)."}
+  commercial: {value: 0.10, label: assumption, rationale: "No public brand data for commercial inverters; a low placeholder."}
+  home: {value: null, label: data, rationale: "Sum of home inverter-brand shares for the selected brands (default: Axle's French partners)."}
+
+capture:
+  focus: {value: 0.15, label: assumption, rationale: "Share of reachable 1–5 MW capacity that signs up; newly controllable sites with no incumbent aggregator."}
+  mid: {value: 0.10, label: assumption, rationale: "Larger sites more often already trade through an aggregator."}
+  large: {value: 0.05, label: assumption, rationale: "Most large sites already sell through an aggregator or trading desk."}
+  commercial: {value: 0.05, label: assumption, rationale: "Fragmented segment; low default."}
+  home: {value: 0.10, label: assumption, rationale: "Share of reachable homes that join a curtailment programme."}
+
+headline:
+  month: 5
+  hour: 13
+  profile: p90
+  label: "a sunny May lunchtime"
+
+score_weights:
+  size: {value: 0.40, label: assumption, rationale: "Bigger sites carry more MW per conversation."}
+  sun: {value: 0.30, label: assumption, rationale: "Sunnier departments curtail more often at midday."}
+  cluster: {value: 0.30, label: assumption, rationale: "Nearby sites can be reached through the same local installers and maintainers."}
+
+cluster_radius_km: 15
+
+# Used only for the threshold sensitivity on the Method page (register reports AC; the rule is written in MWc).
+dc_ac_ratio:
+  value: 1.2
+  label: assumption
+  rationale: "IEA PVPS France 2025 converts AC to DC with a standard ratio of 1.2."
+  source_url: https://iea-pvps.org/wp-content/uploads/2026/08/National-Survey-Report-of-PV-Power-Applications-in-France-2025.pdf

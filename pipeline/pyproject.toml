@@ -1,0 +1,31 @@
+[project]
+name = "seuil"
+version = "0.1.0"
+description = "Seuil pipeline: French 1 MW curtailment rule, sites, profiles, scores (one-off snapshot)."
+requires-python = ">=3.11"
+dependencies = [
+  "pandas>=2.2",
+  "numpy>=2.0",
+  "httpx>=0.27",
+  "tenacity>=9.0",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "pyyaml>=6.0",
+  "openpyxl>=3.1.5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+seuil = "seuil.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["seuil"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

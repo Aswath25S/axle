@@ -1,0 +1,30 @@
+# Published national totals used to sanity-check the register (SPEC §4.6, §5.7 soft check).
+checks:
+  solar_mainland_mw:
+    description: "Installed PV capacity in mainland France excluding Corsica at 30 Sep 2026 (SDES 'Total métropole' 34,690.4 MW minus Corse 292.9 MW). Provisional."
+    value_mw: 34397.5
+    as_of: 2026-09-30
+    source_name: "SDES — Tableau de bord solaire photovoltaïque, T3 2026 (départements et régions xlsx)"
+    source_url: https://www.statistiques.developpement-durable.gouv.fr/tableau-de-bord-solaire-photovoltaique-troisieme-trimestre-2026
+    data_url: https://www.statistiques.developpement-durable.gouv.fr/media/9909/download?inline
+    note: "SDES includes Enedis-connected installations without an injection agreement; the register may not. Since Q2 2026 SDES builds more on the national register."
+    tolerance: 0.10
+    verified: true
+    verified_by: claude-automated
+  solar_france_mw:
+    description: "Installed PV capacity, France total (métropole + DOM) at 30 Sep 2026."
+    value_mw: 35367.5
+    as_of: 2026-09-30
+    source_name: "SDES — Tableau de bord solaire photovoltaïque, T3 2026"
+    source_url: https://www.statistiques.developpement-durable.gouv.fr/tableau-de-bord-solaire-photovoltaique-troisieme-trimestre-2026
+    verified: true
+    verified_by: claude-automated
+  wind_onshore_mw:
+    description: "Onshore wind capacity at 30 Sep 2026 (scope not stated on the page; read as national)."
+    value_mw: 24600
+    as_of: 2026-09-30
+    source_name: "SDES — Tableau de bord éolien, T3 2026"
+    source_url: https://www.statistiques.developpement-durable.gouv.fr/tableau-de-bord-eolien-troisieme-trimestre-2026
+    tolerance: 0.10
+    verified: true
+    verified_by: claude-automated

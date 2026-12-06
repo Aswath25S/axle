@@ -1,0 +1,60 @@
+# Axle partner status per brand (SPEC §4.6). Read 2026-12-05 (verified_by: claude-automated).
+# fr_partner: publicly launched with Axle in France (sentence naming France recorded).
+# partner_elsewhere: Axle partner (blog or logo wall) but France not confirmed.
+# not_partner: not mentioned on any Axle page read (homepage, /fr, blog index, partner posts, logo wall).
+
+partners:
+  solaredge:
+    status: fr_partner
+    source_url: https://www.axle.energy/blog/solaredge-from-a-uk-trial-to-flexibility-across-markets-and-borders
+    date: 2026-08-18
+    quote: "SolarEdge is now launching with Axle as its first flexibility partner in France"
+    note: "France launch starts with commercial and industrial (C&I) solar curtailment; residential batteries to follow."
+  solax:
+    status: fr_partner
+    source_url: https://www.axle.energy/blog/solax-vpp-as-a-service
+    date: 2026-07-17
+    quote: "The partnership launched in the UK and France, with more European markets to follow."
+    note: "Also announced 25 Feb 2026: https://www.axle.energy/blog/solax-and-axle-announce-global-partnership. SolaX has no separate share in the brand data (inside 'Other')."
+  deye:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/
+    quote: "Logo on the homepage wall 'Trusted by leading energy brands'"
+    note: "Logo wall only; no France statement."
+  foxess:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/blog/foxess-and-axle-partner-to-boost-battery-earnings
+    date: 2026-01-06
+    quote: "Axle Energy announces partnership with FoxESS UK"
+  solis:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/blog/solis
+    date: 2026-03-04
+    quote: "The collaboration enables eligible UK customers"
+  sigenergy:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/
+    quote: "Logo on the homepage wall"
+  givenergy:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/
+    quote: "Logo on the homepage wall"
+  alphaess:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/blog/alphaess-is-now-live-in-the-axle-virtual-power-plant
+    date: 2026-10-14
+    quote: "AlphaESS UK, part of global energy storage provider AlphaESS, has partnered with Axle Energy"
+  luxpower:
+    status: partner_elsewhere
+    source_url: https://www.axle.energy/blog/luxpower
+    date: 2026-11-20
+    quote: "to give UK homeowners with a LuxPower system access to Axle Energy's Virtual Power Plant"
+  enphase: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  apsystems: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  hoymiles: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  huawei: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  sma: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  bourgeois_global: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  fronius: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  sofar: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
+  other: {status: not_partner, source_url: null, quote: "Bucket of other brands; contains SolaX (fr_partner) with an unknown share, so partner reach is a lower bound."}

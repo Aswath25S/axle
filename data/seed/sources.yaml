@@ -1,0 +1,74 @@
+# Data sources (SPEC §4, §11). Exported to meta.json; drives the footer and the Method page sources table.
+sources:
+  - id: register
+    name: "Registre national des installations de production et de stockage d'électricité (au 30/09/2026)"
+    url: https://www.data.gouv.fr/datasets/registre-national-des-installations-de-production-et-de-stockage-delectricite-au-30-09-2026
+    download_url: https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/
+    licence: "Licence Ouverte / Etalab 2.0"
+    licence_url: https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf
+    used_for: "Every site, capacity, band, commune, department, grid operator and commissioning date"
+    attribution: "Source: RTE, Enedis, EDF SEI, ELD — Registre national des installations de production et de stockage d'électricité (as of 30 Sep 2026), via ODRÉ / data.gouv.fr — Licence Ouverte / Etalab 2.0"
+    short: "RTE national register (ODRÉ)"
+    raw: register/registre.csv
+  - id: communes
+    name: "API Découpage administratif — commune centres"
+    url: https://geo.api.gouv.fr/decoupage-administratif/communes
+    licence: "Licence Ouverte / Etalab 2.0"
+    used_for: "Approximate site locations (commune centre)"
+    attribution: "geo.api.gouv.fr (Etalab / IGN / INSEE)"
+    short: "geo.api.gouv.fr"
+    raw: communes/communes.json
+  - id: geojson
+    name: "france-geojson — départements (version simplifiée)"
+    url: https://github.com/gregoiredavid/france-geojson
+    licence: "Licence Ouverte (IGN Admin Express COG 2018 tracés; INSEE COG 2018 codes)"
+    used_for: "Department boundaries for maps"
+    attribution: "Department boundaries: france-geojson by Grégoire David, from IGN Admin Express and INSEE COG — Licence Ouverte"
+    short: "france-geojson (IGN / INSEE)"
+    raw: geojson/departements-version-simplifiee.geojson
+  - id: pvgis
+    name: "PVGIS 5.3 hourly radiation and PV output (PVGIS-SARAH3, 2019–2023)"
+    url: https://re.jrc.ec.europa.eu/pvg_tools/en/
+    licence: "© European Union, 2001–2026; reuse authorised with acknowledgement (JRC)"
+    used_for: "Hourly solar output per kWp by department; annual yield"
+    attribution: "PVGIS © European Union, 2001–2026, JRC"
+    short: "PVGIS (EU JRC)"
+    raw: pvgis/
+  - id: rge
+    name: "ADEME — Liste des entreprises RGE"
+    url: https://www.data.gouv.fr/datasets/liste-des-entreprises-rge
+    download_url: https://data.ademe.fr/datasets/liste-des-entreprises-rge-2
+    licence: "Licence Ouverte / Etalab 2.0"
+    used_for: "Counts of RGE-certified PV installers per department (counts only)"
+    attribution: "ADEME — Liste des entreprises RGE — Licence Ouverte (counts only)"
+    short: "ADEME RGE list"
+    raw: rge/rge_full.csv
+  - id: sdes
+    name: "SDES — Tableau de bord solaire photovoltaïque, troisième trimestre 2026"
+    url: https://www.statistiques.developpement-durable.gouv.fr/tableau-de-bord-solaire-photovoltaique-troisieme-trimestre-2026
+    licence: "Licence Ouverte / Etalab 2.0"
+    used_for: "National cross-check of the register's solar total"
+    attribution: "SDES, Tableau de bord solaire photovoltaïque T3 2026 — Licence Ouverte"
+    short: "SDES PV dashboard"
+    raw: sdes/sdes_pv_dep_reg_2026T3.xlsx
+  - id: hellowatt
+    name: "Hello Watt — inverter brands most installed in France (2025, app users)"
+    url: https://www.hellowatt.fr/blog/top-onduleur-2025/
+    licence: "Cited figures only, summarised in our own words"
+    used_for: "Home inverter brand shares"
+    attribution: "Inverter shares: Hello Watt (app-user samples), numbers only"
+    short: "Hello Watt"
+  - id: axle_public
+    name: "Axle Energy public website and blog"
+    url: https://www.axle.energy/blog
+    licence: "Cited facts only"
+    used_for: "Partner status per brand; public product description"
+    attribution: "Partner status: Axle Energy's public blog and website (read 5 Dec 2026)"
+    short: "axle.energy (public pages)"
+  - id: legifrance
+    name: "Légifrance — arrêtés of 22 Dec 2025 and 20 Jul 2026"
+    url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
+    licence: "Official text"
+    used_for: "Rule thresholds, dates, scope, compensation"
+    attribution: "Rule text: Légifrance (JORF 24 Jul 2026)"
+    short: "Légifrance"

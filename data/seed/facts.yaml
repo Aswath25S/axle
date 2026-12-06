@@ -1,0 +1,151 @@
+# Every factual sentence used in site copy (SPEC §4.6). Only verified: true facts are exported (facts.json).
+# verified_by: claude-automated = checked on 2026-12-05 against the page/PDF text, quote recorded. Human review before deploy.
+
+facts:
+  threshold_change:
+    text: "The threshold falls from 10 MW to 1 MW: sites over 5 MW from 1 December 2026, sites of 1–5 MW from 1 March 2027."
+    source_name: "Légifrance — arrêté du 20 juillet 2026 (JORF 24 Jul 2026)"
+    source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
+    extra_sources:
+      - {name: "pv magazine, 10 Aug 2026", url: "https://www.pv-magazine.com/2026/08/10/france-expands-renewable-curtailment-mechanism-amid-negative-prices-lowers-threshold-to-1-mw/"}
+    retrieved: 2026-12-05
+    quote: "entre en vigueur le 1er mars 2027 pour les installations dont la puissance installée est comprise entre 1 et 5 mégawatts crête"
+    verified: true
+    verified_by: claude-automated
+
+  edf_remote_stop:
+    text: "EDF Obligation d'Achat is preparing affected operators for remote shutdowns; the order leaves existing compensation arrangements unchanged."
+    source_name: "pv magazine, 10 Aug 2026"
+    source_url: https://www.pv-magazine.com/2026/08/10/france-expands-renewable-curtailment-mechanism-amid-negative-prices-lowers-threshold-to-1-mw/
+    retrieved: 2026-12-05
+    quote: "EDF preparing affected operators for remote shutdowns while maintaining existing compensation arrangements."
+    verified: true
+    verified_by: claude-automated
+
+  curtailed_2025:
+    text: "RTE: renewable output curtailed during negative-price periods nearly doubled in 2025 compared with 2024, to almost 3 TWh."
+    source_name: "pv magazine, 2 Mar 2026 (reporting RTE's 2025 electricity review)"
+    source_url: https://www.pv-magazine.com/2026/03/02/pv-curtailment-surges-in-france-as-grid-adapts-to-rising-solar-output/
+    retrieved: 2026-12-05
+    quote: "renewable energy curtailed during negative-price periods nearly doubled compared with 2024, reaching almost 3 TWh."
+    verified: true
+    verified_by: claude-automated
+
+  cre_pv_forgone_2025:
+    text: "CRE, citing RTE: in 2025 negative prices led to about 1.6 TWh of solar output being forgone, around 20% of the potential output of PV plants under CR contracts."
+    source_name: "CRE, note of 5 Mar 2026 (PV + storage)"
+    source_url: https://www.cre.fr/fileadmin/Documents/Rapports_et_etudes/2026/260305_Note_PV_Stockage.pdf
+    retrieved: 2026-12-05
+    quote: "les épisodes de prix négatifs ont conduit, selon RTE, à renoncer à 1,6 TWh de production solaire, soit environ 20 % du productible total des centrales PV sous complément de rémunération (CR)"
+    verified: true
+    verified_by: claude-automated
+
+  neg_hours_2025:
+    text: "France had over 500 negative-price hours in 2025: 509 per Montel (day-ahead, via pv magazine) and 513 per Modo Energy."
+    source_name: "pv magazine, 3 Feb 2026 (Montel); Modo Energy, 30 Mar 2026"
+    source_url: https://www.pv-magazine.com/2026/02/03/germany-france-netherlands-curtail-3-9-twh-of-renewables-in-2025/
+    extra_sources:
+      - {name: "Modo Energy, 30 Mar 2026", url: "https://modoenergy.com/research/fr/france-cre-hybrid-tender-pv-battery"}
+    retrieved: 2026-12-05
+    quote: "with Germany recording 539, France 509 and the Netherlands 584 | En 2025, la France a enregistré 513 heures de prix négatifs."
+    verified: true
+    verified_by: claude-automated
+
+  fr_pv_2025:
+    text: "France connected around 6.1 GW AC (7.4 GW DC) of new PV in 2025, a record."
+    source_name: "IEA PVPS, National Survey Report of PV Power Applications in France 2025"
+    source_url: https://iea-pvps.org/wp-content/uploads/2026/08/National-Survey-Report-of-PV-Power-Applications-in-France-2025.pdf
+    retrieved: 2026-12-05
+    quote: "Around 7.4 GW DC (6.1 GW AC) of new capacity were connected during the year"
+    verified: true
+    verified_by: claude-automated
+
+  official_stats_ac:
+    text: "French official statistics report PV capacity as AC power, while support-scheme thresholds are set in peak DC power."
+    source_name: "IEA PVPS, National Survey Report of PV Power Applications in France 2025"
+    source_url: https://iea-pvps.org/wp-content/uploads/2026/08/National-Survey-Report-of-PV-Power-Applications-in-France-2025.pdf
+    retrieved: 2026-12-05
+    quote: "Official statistics report the AC power of photovoltaic fields, despite eligibility for Feed-in Tariffs and Tender support mechanisms being indicated in peak DC power thresholds."
+    verified: true
+    verified_by: claude-automated
+
+  residential_2025:
+    text: "Residential installations (under 36 kW) totalled 929 MW in 2025, down from 1,080 MW in 2024."
+    source_name: "pv magazine, 26 Jan 2026"
+    source_url: https://www.pv-magazine.com/2026/01/26/france-deploys-5-9-gw-of-pv-in-2025/
+    extra_sources:
+      - {name: "Hello Watt", url: "https://www.hellowatt.fr/blog/record-solaire-2025/"}
+    retrieved: 2026-12-05
+    quote: "the segment totaled 929 MW, down from 1,080 MW in 2024."
+    verified: true
+    verified_by: claude-automated
+    note: "SPEC URL https://www.pv-magazine.com/?p=331040 returns 404; replaced (DECISIONS)."
+
+  axle_curtailment_product:
+    text: "Axle's public solar-curtailment product pauses surplus export from the inverter; owners link their inverter in a partner's app and join Axle's virtual power plant."
+    source_name: "axle.energy — Solar curtailment"
+    source_url: https://www.axle.energy/product/solar-curtailment
+    retrieved: 2026-12-05
+    quote: "Axle pauses the surplus export from the inverter. | The owner links their inverter in your app and joins the Axle Virtual Power Plant"
+    verified: true
+    verified_by: claude-automated
+
+  axle_fr_no_rule:
+    text: "As of 5 December 2026, Axle's French page and blog don't mention the 1 MW rule, negative prices or 1–5 MW sites. EDF OA appears once, in a note that SolaX owners' EDF OA export revenues are unaffected."
+    source_name: "axle.energy/fr and axle.energy/blog (read 5 Dec 2026)"
+    source_url: https://www.axle.energy/fr
+    extra_sources:
+      - {name: "Axle blog", url: "https://www.axle.energy/blog"}
+      - {name: "Axle FR blog — SolaX VPP-as-a-service", url: "https://www.axle.energy/fr/blog/solax-vpp-as-a-service"}
+    retrieved: 2026-12-05
+    quote: "existing EDF OA export revenues are unaffected"
+    verified: true
+    verified_by: claude-automated
+    note: "SPEC said EDF OA is not mentioned; it is mentioned once (DECISIONS)."
+
+  axle_installers_placeholder:
+    text: "The 'Pour les installateurs' link on Axle's French page points to '#', a placeholder (5 Dec 2026)."
+    source_name: "axle.energy/fr"
+    source_url: https://www.axle.energy/fr
+    retrieved: 2026-12-05
+    quote: "href=\"#\""
+    verified: true
+    verified_by: claude-automated
+
+  axle_solaredge_fr_ci:
+    text: "SolarEdge launched with Axle as its first flexibility partner in France, starting with commercial and industrial (C&I) solar curtailment, with residential batteries to follow (18 Aug 2026)."
+    source_name: "Axle blog, 18 Aug 2026"
+    source_url: https://www.axle.energy/blog/solaredge-from-a-uk-trial-to-flexibility-across-markets-and-borders
+    retrieved: 2026-12-05
+    quote: "SolarEdge is now launching with Axle as its first flexibility partner in France"
+    verified: true
+    verified_by: claude-automated
+
+  axle_solax_fr:
+    text: "SolaX's partnership with Axle launched in the UK and France (17 Jul 2026)."
+    source_name: "Axle blog, 17 Jul 2026"
+    source_url: https://www.axle.energy/blog/solax-vpp-as-a-service
+    retrieved: 2026-12-05
+    quote: "The partnership launched in the UK and France, with more European markets to follow."
+    verified: true
+    verified_by: claude-automated
+
+  enphase_vpp:
+    text: "Enphase describes itself as a supplier of microinverter-based solar and battery systems and virtual power plant (VPP) solutions, and in March 2026 partnered with Ensol on home battery subscriptions in France, where Ensol aggregates batteries into a VPP."
+    source_name: "Enphase Energy press release, 16 Mar 2026"
+    source_url: https://investor.enphase.com/news-releases/news-release-details/enphase-energy-and-ensol-partner-expand-home-battery-adoption
+    extra_sources:
+      - {name: "GlobeNewswire copy (StockTitan)", url: "https://www.stocktitan.net/news/ENPH/enphase-energy-and-ensol-partner-to-expand-home-battery-adoption-in-xwde3gfqv1hc.html"}
+    retrieved: 2026-12-05
+    quote: "world's leading supplier of microinverter-based solar and battery systems ... and virtual power plant (VPP) solutions | Ensol also aggregates enrolled batteries into a virtual power plant (VPP)"
+    verified: true
+    verified_by: claude-automated
+    note: "investor.enphase.com returns 403 to automated fetches; text verified on the GlobeNewswire copy."
+
+  fnccr_estimate:
+    text: "FNCCR estimates about 1,007 additional installations (2.6 GWc solar, 2 GW wind) enter the scope."
+    source_name: "WattNeuf (secondary, citing FNCCR)"
+    source_url: https://wattneuf.fr/article/prix-negatifs-des-le-1er-decembre-2026-les-centrales-de-plus-de-5-mw-sous-obligation-d-achat-peuvent-etre-arretees
+    retrieved: 2026-12-05
+    verified: false
+    note: "Seen only in a search summary of a secondary source; primary FNCCR source not read. Not used on the site."
