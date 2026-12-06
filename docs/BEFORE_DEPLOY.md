@@ -77,6 +77,7 @@ npx vitest run             # expect 11/11
 npm run build
 npx playwright test        # expect 34/34 (375 px and 1440 px, no sideways scroll, no console errors)
 ```
+**Stop `npm run dev` before running Playwright.** Both use port 4321, and Playwright reuses whatever server is already there. With the dev server still running, Playwright would test the dev version instead of the build.
 Then commit with a short message, e.g. "Polish 3: tighter Home hero, clearer Routes table".
 
 Two helpers are useful for reviewing a version. Both need the site running on port 4321:
