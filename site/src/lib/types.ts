@@ -22,6 +22,7 @@ export interface SourceInfo {
   as_of?: string;
   used_for: string;
   attribution: string;
+  short?: string;
 }
 
 export interface MetaFile {

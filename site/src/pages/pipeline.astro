@@ -26,7 +26,7 @@ const legend = [`0`, `< ${th[0]}`, `${th[0]}–${th[1]}`, `${th[1]}–${th[2]}`,
   <Hero eyebrow="All covered sites">
     <Fragment slot="title">Every site the rule covers, on one map.</Fragment>
     <Fragment slot="sub">{fmtInt(covered)} solar and onshore-wind sites of 1 MW and above ({fmtMW(coveredMw, { dp: 0 })} MW) can now be stopped during negative prices, or will be from 1 March 2027. Tap a point for details, or a department for its page.</Fragment>
-    <div class="mt-6"><ScopeNote /></div>
+    <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 small muted"><ScopeNote /><span>Counts and MW<Info what="Individual in-service solar and onshore-wind sites of 1 MW and above in mainland France, and the sum of their installed capacity (puisMaxInstallee, AC): 1–5 MW from 1 Mar 2027, 5–10 MW since 1 Dec 2026, 10 MW+ already covered." {...reg} /></span></div>
   </Hero>
 
   <Section eyebrow="Map" title="Where they are" tight id="map">

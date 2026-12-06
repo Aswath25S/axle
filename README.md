@@ -16,5 +16,20 @@
 cd site
 npm install
 npm run build && npm run preview   # http://localhost:4321
-npm test                            # vitest
+npm test                            # vitest (incl. Python ↔ TypeScript parity)
+npm run test:e2e                    # Playwright smoke, 375 px + 1440 px (needs a build)
 ```
+
+`site/scripts/dev/` holds small Playwright helpers used during development (screenshots, overflow finder).
+
+## Run the pipeline
+
+```sh
+cd pipeline
+uv sync
+uv run seuil fetch all     # downloads into data/raw/ with .meta.json sidecars (cached; --force to refresh)
+uv run seuil all           # fetch, build, validate (hard checks stop the run), export to site/public/data/
+uv run pytest
+```
+
+PVGIS is fetched per department during `build profiles` (94 calls, rate-limited, cached).

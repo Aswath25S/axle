@@ -86,3 +86,11 @@ test('Flexibility: moving the 1–5 MW capture slider changes the headline', asy
   await expect(page).toHaveURL(/cap_focus=40/);
   await expect(total).not.toHaveText(before as string);
 });
+
+test('1–5 MW: after 1 March 2027 the H1 stops counting down', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-02T12:00:00+01:00'));
+  await page.goto('/sites-1-5mw');
+  await expect(page.locator('h1')).toContainText('covered since 1 March 2027');
+  await page.goto('/');
+  await expect(page.locator('[data-countdown]')).toContainText(/in force since 1 march 2027/i);
+});

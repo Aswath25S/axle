@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M6 – Rule, Method, About, polish** (next). M0–M5 done.
+**M6 done — build complete through M6.** M7 (deploy) is out of scope for this run. See "Needs human" before deploying.
 
 ## Milestones
 
@@ -17,7 +17,7 @@ Read this first. It says where the build stands so a new session can pick up.
 | M3 Profiles, scoring, departments | ✅ done | see git log |
 | M4 Pages: Home, 1–5 MW, Pipeline, Departments | ✅ done | see git log |
 | M5 Flexibility and Routes | ✅ done | see git log |
-| M6 Rule, Method, About, polish | ⏳ next | |
+| M6 Rule, Method, About, polish | ✅ done (human 2-minute test pending) | see git log |
 | M7 Deploy | ⛔ not in scope for this run (user asked to stop after M6) | |
 
 ## M0 acceptance results (2026-12-05)
@@ -78,18 +78,36 @@ Read this first. It says where the build stands so a new session can pick up.
 - ✅ No € in the build except the required note "No € values are shown on purpose" on `/flexibility` (D-033); "EUR" as a word: 0 matches (substring hits were site names such as "SECHEUR").
 - ✅ Playwright 32/32 (375 px and 1440 px); vitest 11/11; `astro check` 0 errors.
 
+## M6 acceptance results (2026-12-05)
+
+- ✅ Only verified facts rendered: `facts.json` and `rule.json` contain only `verified: true` rows; the one unverified fact (`fnccr_estimate`) appears nowhere in `site/dist`. `/rule` renders "To be confirmed" for any missing field; open questions are listed in "Still to confirm".
+- ✅ `/rule`: article layout (tags, sources, last checked), before/after dot grids (1 dot = 75 sites: 1,825 → 5,126), timeline, who's covered / what they must do / what they get / why it matters, "Still to confirm" box.
+- ✅ Validation shown on `/method` (all hard and soft checks with values), plus pipeline diagram, sources table, definitions (bands, score formula from `assumptions.yaml`, flexibility formula), filter log, dark Limits section, how to refresh.
+- ✅ `/about`: bio from `builder.yaml` (placeholder links hidden until filled), "Why I built this" draft, disclaimer, built-with and data list.
+- ✅ ⓘ provenance on every headline number, stat tile, chart and table (hero counts on /pipeline and /sites-1-5mw added in M6).
+- ✅ After 1 Mar 2027 the /sites-1-5mw H1 reads "…covered since 1 March 2027." and the Home chip reads "In force since 1 March 2027" (Playwright with a fixed clock).
+- ✅ `/styleguide` is `noindex` and not linked.
+- ✅ Playwright smoke **34/34** (375 px + 1440 px): every route loads with no console errors and no horizontal overflow; capture slider changes the headline; ticking Enphase on /routes changes the dot grid and the /flexibility home figure via the URL; CSV download works; map tap works on touch; post-date H1.
+- ✅ Lighthouse mobile (spec: Home perf ≥ 90, a11y ≥ 95): Home **98 / 100** / 100 / 100; rule 98/100; sites-1-5mw 97/100; pipeline 97/100; flexibility 96/100; routes 98/100; method 98/100; about 99/100 (performance / accessibility; best practices and SEO 100 everywhere).
+- ✅ pytest 31/31 · vitest 11/11 (incl. parity) · `astro check` 0 errors · `seuil validate` all hard + soft checks pass.
+- ⏳ Two-person 2-minute test: materials in `docs/HUMAN_TEST_M6.md` (needs human).
+
 ## Open issues
 
-- None.
+- None blocking. Judgement calls are in DECISIONS (notably D-027 H1 wording, D-029 cluster chaining, D-032 Routes H1).
 
 ## Needs human
 
-- **Review automated verifications before deploy.** Every seed row with `verified_by: claude-automated` (rule.yaml fields, facts.yaml, inverter_brands.yaml, national_checks.yaml) was checked by an automated agent against the source text, with the quote recorded. Please spot-check them; set `verified: false` on anything you disagree with and re-run `uv run seuil export`.
-- **M2 spot-check**: open `docs/SPOT_CHECK_M2.md`, check the 20 sites against the ODRÉ links, tick the last column and fill the result log (~15 min).
-- `data/seed/builder.yaml`: fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`.
+- **Review automated verifications before deploy.** 42 seed rows carry `verified_by: claude-automated` (rule.yaml 12, facts.yaml 15, inverter_brands.yaml 11, national_checks.yaml 3, axle_partners.yaml 1). Each was checked by an automated agent against the source text, with the quote recorded. Spot-check them; set `verified: false` on anything you disagree with and re-run `uv run seuil export` (it disappears from the site).
+- **Still `verified: false`:** `facts.yaml → fnccr_estimate` (FNCCR's ~1,007 additional installations, seen only via a secondary source). Not used on the site.
+- **M2 spot-check:** open `docs/SPOT_CHECK_M2.md`, check the 20 sites against the ODRÉ links, tick the last column (~15 min).
+- **M6 two-person test:** follow `docs/HUMAN_TEST_M6.md` (~10 min).
+- **`data/seed/builder.yaml`:** fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`, then `uv run seuil export` and rebuild (links appear on /about).
+- **Edit the "Why I built this" text** on `/about` (`site/src/pages/about.astro`): it's a first-person draft.
+- **Wording to confirm:** Home H1 "Nearly 1,800 French solar sites…" (D-027) and Routes H1 "about 6%" instead of the draft "under x%" (D-032).
 
 ## How to run
 
 - Site: `cd site && npm install && npm run build && npm run preview`
-- Unit tests: `cd site && npm test`
-- Pipeline: `cd pipeline && uv sync && uv run seuil fetch all` (then `uv run seuil all` once M2–M3 land)
+- Tests: `cd site && npm test && npm run test:e2e` · `cd pipeline && uv run pytest`
+- Pipeline: `cd pipeline && uv sync && uv run seuil all`

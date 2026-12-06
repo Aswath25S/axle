@@ -1,11 +1,184 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import { META, HEADLINE, FUNNEL, FLEX, VALIDATION, RULE, PROFILES, REGISTER_AS_OF_LABEL } from '../lib/data';
+import { fmtInt, fmtMW, fmtDate } from '../lib/format';
+
+const steps = [
+  ['Register', 'RTE national register, every installation'],
+  ['Filter & band', 'Solar + onshore wind, in service, mainland; size bands'],
+  ['Locate', 'Commune centre (with fallbacks for merged communes)'],
+  ['Solar model', 'PVGIS hourly output per department, 2019–2023'],
+  ['Score', 'Size, sun and cluster, 0–100'],
+  ['Size', 'MW available by band, month and hour'],
+  ['Routes', 'Inverter brands and certified installers'],
+  ['Export', 'Static JSON and CSV for this site'],
+];
+/** Greedy word wrap for SVG labels. */
+function wrap(text: string, max: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const w of text.split(' ')) {
+    if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim();
+  }
+  if (line) out.push(line);
+  return out;
+}
+const order = ['home', 'commercial', 'focus', 'mid', 'large'] as const;
+const th = RULE.thresholds_kw;
+const bandRange: Record<string, string> = {
+  home: `under ${th.commercial_min} kW`,
+  commercial: `${th.commercial_min} kW to under ${th.focus_min / 1000} MW`,
+  focus: `${th.focus_min / 1000} MW to ${th.focus_max / 1000} MW (both included)`,
+  mid: `over ${th.focus_max / 1000} MW and under ${th.mid_max / 1000} MW`,
+  large: `${th.mid_max / 1000} MW and above`,
+};
+const W = FLEX.score_weights;
+const cleanDetail = (d?: string) => (d ?? '').split('|').filter((x) => !/Start at|Duration/.test(x)).join(' · ').trim();
+const fmtVal = (v: unknown) => (typeof v === 'number' ? fmtInt(v) : v === null || v === undefined ? '' : String(v));
+const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '2019–2023';
 ---
-<Base title="Method" description="Sources, definitions, validation checks and limits.">
+<Base title="Method" description="How Seuil was built: pipeline, sources, definitions, validation checks and limits.">
   <Hero eyebrow="Method and limits">
     <Fragment slot="title">How this was built, and what it can't tell you.</Fragment>
-    <Fragment slot="sub">Sources, definitions, validation checks and limits.</Fragment>
+    <Fragment slot="sub">Public data only, one pipeline, every number traceable. Here are the steps, the sources, the checks and the limits.</Fragment>
   </Hero>
-  <section class="section-tight"><div class="container-x"><p class="note">Scaffold page (M0). Content arrives in a later milestone.</p></div></section>
+
+  <Section eyebrow="Pipeline" title="Eight steps from register to page" tight>
+    <svg class="hidden md:block mt-10" viewBox="0 0 1200 170" role="img" aria-label={`Pipeline: ${steps.map((s) => s[0]).join(' → ')}`} style="width:100%;height:auto">
+      <line x1="75" x2="1125" y1="40" y2="40" stroke="#4FBFF5" stroke-width="1.5" />
+      {steps.map(([t, d], i) => {
+        const x = 75 + i * 150;
+        return (
+          <g>
+            <circle cx={x} cy="40" r="20" fill="#EAF6FD" stroke="#4FBFF5" stroke-width="1.5" />
+            <text x={x} y="45" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="#0870A6">{i + 1}</text>
+            <text x={x} y="88" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="16" fill="#0B0B0C">{t}</text>
+            <text x={x} y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#6B7280">{wrap(d, 22).map((line, j) => <tspan x={x} dy={j === 0 ? 0 : 15}>{line}</tspan>)}</text>
+          </g>
+        );
+      })}
+    </svg>
+    <ol class="md:hidden mt-8 flex flex-col gap-4">
+      {steps.map(([t, d], i) => <li class="flex gap-4"><span class="mono" style="color:var(--blue-strong);min-width:1.5rem">{i + 1}</span><span><strong style="color:var(--ink)">{t}</strong><br /><span class="small muted">{d}</span></span></li>)}
+    </ol>
+  </Section>
+
+  <Section eyebrow="Data sources" title="What went in" tight>
+    <table class="data-table cards mt-8">
+      <thead><tr><th>Source</th><th>Used for</th><th>As of</th><th>Licence</th></tr></thead>
+      <tbody>
+        {META.sources.map((s) => (
+          <tr>
+            <td class="card-title" data-label="Source"><a class="prose-link" href={s.url} target="_blank" rel="noopener">{s.short ?? s.name}</a></td>
+            <td data-label="Used for">{s.used_for}</td>
+            <td data-label="As of" class="mono" style="font-size:12px">{fmtDate(s.as_of ?? s.retrieved)}{s.as_of && <span class="muted block">retrieved {fmtDate(s.retrieved)}</span>}</td>
+            <td data-label="Licence">{s.licence_url ? <a class="prose-link" href={s.licence_url} target="_blank" rel="noopener">{s.licence}</a> : s.licence}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="small muted mt-4">No paid services or API keys. Installer data is used as counts per department only; no names of people or companies are shown, and no owner data is added.</p>
+  </Section>
+
+  <Section eyebrow="Definitions" title="Bands, scores and flexibility" tight>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      <div class="min-w-0">
+        <h3 class="h3">Size bands and rule status</h3>
+        <div style="overflow-x:auto"><table class="data-table mt-4">
+          <thead><tr><th>Band</th><th>Installed capacity</th><th>Rule status</th></tr></thead>
+          <tbody>
+            {order.map((b) => <tr><td style="color:var(--ink)">{HEADLINE.bands[b].label}</td><td class="small">{bandRange[b]}</td><td class="small">{HEADLINE.bands[b].rule_status}</td></tr>)}
+          </tbody>
+        </table></div>
+        <p class="small muted mt-3">Capacity is the register's <code class="code">puisMaxInstallee</code> (kW, reported as AC). The rule is written in MWc for solar; see the threshold sensitivity under Validation.</p>
+      </div>
+      <div class="flex flex-col gap-6 min-w-0">
+        <div class="card p-6">
+          <h3 class="h3">Priority score (1–5 MW sites)</h3>
+          <p class="code mt-4" style="color:var(--ink);overflow-wrap:anywhere">score = ({W.size.value} × size + {W.sun.value} × sun + {W.cluster.value} × cluster) ÷ ({(W.size.value + W.sun.value + W.cluster.value).toFixed(1)})</p>
+          <ul class="mt-4 flex flex-col gap-2 small">
+            <li><strong style="color:var(--ink)">size</strong>: position of the site's MW within 1–5 MW, 0–100.</li>
+            <li><strong style="color:var(--ink)">sun</strong>: percentile of the department's annual PVGIS yield among the 94 mainland departments, 0–100.</li>
+            <li><strong style="color:var(--ink)">cluster</strong>: other solar sites ≥ 1 MW within {FLEX.cluster_radius_km} km (raw commune centres) × 10, capped at 100.</li>
+          </ul>
+          <p class="small muted mt-3">Weights are assumptions you can change on the 1–5 MW page; they are normalised by their sum. Ties: MW, then site ID. Clusters on maps use single linkage at {FLEX.cluster_radius_km} km.</p>
+        </div>
+        <div class="card p-6">
+          <h3 class="h3">Flexibility (MW)</h3>
+          <p class="code mt-4" style="color:var(--ink);overflow-wrap:anywhere">flex[band][month][hour] = installed MW × output profile × export share × reach × capture</p>
+          <p class="small mt-3">Installed MW: register, solar only. Output profile: PVGIS {years}, kW per kW installed, mean or P90, local time, capacity-weighted across departments. Export share, reach and capture: assumptions, each listed on <a class="prose-link" href="/flexibility">Flexibility</a>. The result is MW only; no money values are modelled.</p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="Validation" title="Checks run on every build" tight>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      {[['Hard checks (the build stops if one fails)', VALIDATION.hard], ['Soft checks (reported, reviewed by hand)', VALIDATION.soft]].map(([title, checks]) => (
+        <div>
+          <h3 class="h3">{title as string}</h3>
+          <ul class="mt-4 flex flex-col gap-3">
+            {(checks as typeof VALIDATION.hard).map((c) => (
+              <li class="card p-4 small">
+                <span class:list={['chip chip-sm mr-2', c.passed ? 'chip-outline' : 'chip-coral']}>{c.passed ? 'Pass' : 'Check'}</span>
+                <span style="color:var(--ink);font-weight:500">{c.label}</span>
+                {fmtVal(c.value) !== '' && <span class="mono block mt-2" style="font-size:12px;color:var(--ink)">{fmtVal(c.value)}</span>}
+                {cleanDetail(c.detail) && <span class="muted block mt-1">{cleanDetail(c.detail)}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section eyebrow="Filter log" title="Rows kept at each step" tight>
+    <table class="data-table cards mt-8">
+      <thead><tr><th>Step</th><th class="num">Rows</th><th class="num">Installations</th><th class="num">MW</th></tr></thead>
+      <tbody>
+        {FUNNEL.steps.map((s) => {
+          const sub = s.step.startsWith('  ');
+          const st = s as typeof s & { installations?: number; mw?: number };
+          return (
+            <tr>
+              <td class="card-title" data-label="Step" style={sub ? 'padding-left:2rem;font-weight:400' : ''}>{s.step.trim()}{s.note && <span class="small muted block">{s.note}</span>}</td>
+              <td class="num" data-label="Rows">{fmtInt(s.rows)}</td>
+              <td class="num" data-label="Installations">{fmtInt(st.installations)}</td>
+              <td class="num" data-label="MW">{fmtMW(st.mw, { dp: 0 })}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+    <p class="small muted mt-3">Register as of {REGISTER_AS_OF_LABEL}. Under-36 kW installations come as aggregate rows (one row = many homes).</p>
+  </Section>
+
+  <section class="dark-section section">
+    <div class="container-x">
+      <span class="eyebrow">Limits</span>
+      <h2 class="h2">What this can't tell you</h2>
+      <ul class="mt-8 grid gap-4 md:grid-cols-2 max-w-5xl" style="list-style:disc;padding-left:1.2rem">
+        <li>Contract type is unknown: the register has no contract field, so counts are "in scope by size", not confirmed coverage.</li>
+        <li>Locations are approximate: commune centres, with a small offset where sites share a commune.</li>
+        <li>Output is modelled with PVGIS, not measured at any site.</li>
+        <li>Flexibility is a range driven by assumptions (export share, reach, capture), not a forecast.</li>
+        <li>Inverter brand shares come from samples of app users, homes only, national only.</li>
+        <li>Partner status is based on public announcements read on {fmtDate(META.sources.find((s) => s.id === 'axle_public')?.retrieved ?? META.snapshot_date)}.</li>
+        <li>Open legal questions on the rule remain (see <a href="/rule">The rule</a>).</li>
+        <li>Wind sites are listed but not sized.</li>
+        <li>No Axle internal data is used.</li>
+        <li>One-time snapshot: register as of {REGISTER_AS_OF_LABEL}, built {fmtDate(META.snapshot_date)}.</li>
+      </ul>
+    </div>
+  </section>
+
+  <Section eyebrow="Refresh" title="How to update it" tight>
+    <ol class="mt-6 flex flex-col gap-3 max-w-3xl" style="list-style:decimal;padding-left:1.25rem">
+      <li>When RTE publishes a newer register snapshot, update its as-of date in <code class="code">pipeline/seuil/config.py</code> (<code class="code">REGISTER_AS_OF</code>) and <code class="code">data/seed/sources.yaml</code>.</li>
+      <li>In <code class="code">pipeline/</code>, run <code class="code">uv run seuil fetch all --force</code>, then <code class="code">uv run seuil all</code> (build, validate, export).</li>
+      <li>Review the soft checks, then rebuild and redeploy the static site (<code class="code">npm run build</code> in <code class="code">site/</code>).</li>
+    </ol>
+  </Section>
 </Base>

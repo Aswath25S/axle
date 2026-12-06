@@ -8,7 +8,7 @@ import ScopeNote from '../components/ScopeNote.astro';
 import Info from '../components/Info.astro';
 import Chip from '../components/Chip.astro';
 import { HEADLINE, FLEX, prov, loadSites, REGISTER_AS_OF_LABEL } from '../lib/data';
-import { fmtInt, fmtMW } from '../lib/format';
+import { fmtInt, fmtMW, fmtPct } from '../lib/format';
 import { renderPlot, Plot } from '../lib/plotServer';
 import { COLORS } from '../lib/chartStyle';
 
@@ -57,20 +57,27 @@ const opChart = renderPlot({
 const regions = [...new Set(focus.map((s) => s.region))].sort((a, b) => a.localeCompare(b, 'fr'));
 const depts = [...new Map(focus.map((s) => [s.dept, s.dept_name])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
 const W0 = FLEX.score_weights;
+// Chart titles are generated from data so they stay true after a refresh.
+const under3 = fs.filter((s) => s.mw < 3).length / (fs.length || 1);
+const sizeTitle = under3 > 0.5 ? `Most are under 3 MW (${fmtPct(under3)})` : `${fmtPct(1 - under3)} are 3 MW or more`;
+const since2010 = fs.filter((s) => s.commissioned && +s.commissioned.slice(0, 4) >= 2010).length / (fs.length || 1);
+const yearTitle = since2010 >= 0.95 ? 'Almost all commissioned since 2010' : `${fmtPct(since2010)} commissioned since 2010`;
+const inForce = days <= 0;
 ---
 <Base title="1–5 MW sites" description="Every 1–5 MW solar site in mainland France that joins the curtailment rule on 1 March 2027, ranked by a transparent priority score.">
   <Hero eyebrow="Add-on 1 · The focus group">
-    <Fragment slot="title">{fmtInt(fb.solar_count)} solar sites, {fmtMW(fb.solar_mw, { dp: 0 })} MW, and <span data-days>{days}</span> days to get them ready.</Fragment>
+    <Fragment slot="title">{fmtInt(fb.solar_count)} solar sites, {fmtMW(fb.solar_mw, { dp: 0 })} MW, <span data-h1-tail>{inForce ? 'covered since 1 March 2027.' : <>and <span data-days>{days}</span> days to get them ready.</>}</span></Fragment>
     <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW join the rule on 1 March 2027. <span>Most are owned by farms, warehouses and small developers without trading teams. <Chip variant="hypothesis" small title="Not backed by a source: the register has no owner data">Hypothesis</Chip></span></Fragment>
     <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 small muted">
       <ScopeNote />
+      <span>Counts and MW<Info what="Individual in-service solar sites of 1–5 MW in mainland France and the sum of their installed capacity (puisMaxInstallee, AC). Days: until 1 March 2027, Paris time." {...reg} /></span>
       <span>Plus {fmtInt(fb.wind_count)} onshore-wind sites of 1–5 MW ({fmtMW(fb.wind_mw, { dp: 0 })} MW), listed below with the technology filter.<Info what="Onshore-wind sites of 1–5 MW in the register. They are listed but not sized: no wind output model is used." {...reg} /></span>
     </div>
   </Hero>
 
   <Section eyebrow="Profile" title="Who these sites are" tight>
     <div class="mt-10 grid gap-6 lg:grid-cols-2">
-      <ChartPanel title="Mostly 1–3 MW" sub={`Solar sites by installed capacity, 0.25 MW bins, register as of ${REGISTER_AS_OF_LABEL}`} {...reg} source="RTE national register">
+      <ChartPanel title={sizeTitle} sub={`Solar sites by installed capacity, 0.25 MW bins, register as of ${REGISTER_AS_OF_LABEL}`} {...reg} source="RTE national register">
         <Fragment set:html={hist} />
         <table slot="table" class="sr-only"><caption>Solar 1–5 MW sites by capacity</caption><tbody><tr><th>Median MW</th><td>{fmtMW([...fs].sort((a, b) => a.mw - b.mw)[Math.floor(fs.length / 2)]?.mw)}</td></tr><tr><th>Sites</th><td>{fs.length}</td></tr></tbody></table>
       </ChartPanel>
@@ -78,7 +85,7 @@ const W0 = FLEX.score_weights;
         <Fragment set:html={regionChart} />
         <table slot="table" class="sr-only"><caption>Sites by region</caption><tbody>{byRegion.map((d) => <tr><th>{d.region}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
-      <ChartPanel title="Commissioned since 2010" sub="Solar 1–5 MW sites by commissioning year; '?' = no date in the register" {...reg} source="RTE national register">
+      <ChartPanel title={yearTitle} sub="Solar 1–5 MW sites by commissioning year; '?' = no date in the register" {...reg} source="RTE national register">
         <Fragment set:html={yearChart} />
         <table slot="table" class="sr-only"><caption>Sites by commissioning year</caption><tbody>{yearData.map((d) => <tr><th>{d.y}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
@@ -137,6 +144,8 @@ const W0 = FLEX.score_weights;
   import { initSiteList } from '../lib/siteListUI';
   import { daysUntil } from '../lib/countdown';
   const d = daysUntil('2027-03-01');
-  document.querySelectorAll('[data-days]').forEach((el) => (el.textContent = String(Math.max(0, d))));
+  // SPEC §11: once the date has passed, the H1 says the sites are covered instead of counting down.
+  if (d <= 0) document.querySelectorAll('[data-h1-tail]').forEach((el) => (el.textContent = 'covered since 1 March 2027.'));
+  else document.querySelectorAll('[data-days]').forEach((el) => (el.textContent = String(d)));
   initSiteList({ bands: ['focus'], mode: 'priority' });
 </script>

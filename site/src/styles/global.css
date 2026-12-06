@@ -167,6 +167,13 @@ a {
   font-size: 13px;
   font-weight: 500;
 }
+/* Code, paths and formulas: mono without the uppercase label treatment. */
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .eyebrow {
   font-family: var(--font-mono);
   text-transform: uppercase;
@@ -1018,7 +1025,7 @@ input[type='range'].range::-moz-range-thumb {
   font-size: 22px;
   line-height: 1.15;
   font-weight: 500;
-  color: var(--coral);
+  color: var(--coral-strong);
   letter-spacing: -0.01em;
   display: flex;
   align-items: center;
@@ -1092,6 +1099,8 @@ input[type='range'].range::-moz-range-thumb {
 }
 .dark-card a {
   color: #9bd9f8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* ---------- Article layout ---------- */
@@ -1331,4 +1340,73 @@ details.disclosure[open] > summary::after {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---------- Timeline (rule page) ---------- */
+.timeline {
+  display: grid;
+  gap: 0;
+  font-size: 16px;
+  margin-top: 8px;
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 22px 26px;
+  border-left: 2px solid var(--line);
+  margin-left: 6px;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--blue);
+}
+.timeline-item.past::before {
+  background: var(--blue);
+}
+.timeline-item:last-child {
+  border-left-color: transparent;
+}
+.timeline-date {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.timeline-label {
+  color: var(--ink);
+}
+@media (min-width: 768px) {
+  .timeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .timeline-item {
+    border-left: 0;
+    border-top: 2px solid var(--line);
+    margin: 0;
+    padding: 22px 8px 0 0;
+  }
+  .timeline-item::before {
+    left: 0;
+    top: -7px;
+  }
+  .timeline-item:last-child {
+    border-top-color: var(--line);
+  }
+}
+
+/* Compare cards inside the narrow article column: tag above the title. */
+.article-main .compare-tag {
+  position: static;
+  align-self: flex-start;
+}
+.article-main .compare-card .compare-title {
+  padding-right: 0;
 }

@@ -1,11 +1,67 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import builder from '../../public/data/builder.json';
+import { META } from '../lib/data';
+import { DISCLAIMER } from '../lib/site';
+
+const B = builder as { name: string; bio: string[]; links: { email: string | null; linkedin: string | null; github: string | null } };
+const links = [
+  B.links.email && { label: 'Email', href: `mailto:${B.links.email}` },
+  B.links.linkedin && { label: 'LinkedIn', href: B.links.linkedin },
+  B.links.github && { label: 'GitHub', href: B.links.github },
+].filter(Boolean) as { label: string; href: string }[];
+const stack = [
+  ['Site', 'Astro (static output), Tailwind CSS, Observable Plot (charts rendered at build time), d3-geo (maps), vanilla TypeScript'],
+  ['Pipeline', 'Python with uv, pandas, httpx, pydantic, typer; pytest and vitest for parity between the two'],
+  ['Checks', 'Playwright at 375 px and 1440 px, Lighthouse, automated validation on every build'],
+  ['Hosting', 'Static files only: no server, no tracking, no API keys'],
+];
 ---
 <Base title="About" description="Who built this and why.">
   <Hero eyebrow="About">
     <Fragment slot="title">An independent demo, built from open data.</Fragment>
-    <Fragment slot="sub">Who built this and why.</Fragment>
+    <Fragment slot="sub">Who built it, why, and with what.</Fragment>
   </Hero>
-  <section class="section-tight"><div class="container-x"><p class="note">Scaffold page (M0). Content arrives in a later milestone.</p></div></section>
+
+  <Section eyebrow="Builder" title={B.name} tight>
+    <div class="mt-8 grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <ul class="flex flex-col gap-2">
+          {B.bio.map((l) => <li class="flex gap-3"><span style="color:var(--blue)">—</span><span>{l}</span></li>)}
+        </ul>
+        {links.length > 0 && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            {links.map((l) => <a class="btn btn-secondary btn-sm" href={l.href} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">{l.label}</a>)}
+          </div>
+        )}
+      </div>
+      <div class="lg:col-span-7">
+        <h3 class="h3">Why I built this</h3>
+        <p class="mt-4">I'm applying for the Founders Associate role at Axle Energy. I wanted to show how I would work on a real problem in Axle's market: spot a change that matters, size it with public data, and be clear about what the data can't say.</p>
+        <p class="mt-4">The 1 MW rule felt like that kind of change: thousands of megawatts becoming controllable within months, in a market where Axle has just launched.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="Disclaimer" title="Not an Axle product" tight>
+    <p class="note mt-6 max-w-3xl">{DISCLAIMER}</p>
+    <p class="small muted mt-4 max-w-3xl">No Axle logos, images or internal data are used. Partner status comes from Axle's public blog and website. Names of individuals are never shown; installers appear only as counts by department.</p>
+  </Section>
+
+  <Section eyebrow="Built with" title="Stack and data" tight>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      <dl class="flex flex-col gap-4">
+        {stack.map(([k, v]) => <div><dt class="field-label">{k}</dt><dd class="mt-1">{v}</dd></div>)}
+      </dl>
+      <div>
+        <p class="field-label">Data</p>
+        <ul class="mt-2 flex flex-col gap-2 small">
+          {META.sources.map((s) => <li><a class="prose-link" href={s.url} target="_blank" rel="noopener">{s.short ?? s.name}</a> <span class="muted">· {s.licence}</span></li>)}
+        </ul>
+        <p class="small mt-4"><a class="prose-link" href="/method">Full method and limits →</a></p>
+      </div>
+    </div>
+  </Section>
 </Base>
