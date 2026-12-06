@@ -1,0 +1,48 @@
+{
+ "meta": {
+  "generated_at": "2026-12-05T00:00:00Z",
+  "register_as_of": "2026-09-30",
+  "sources": [
+   "mock"
+  ],
+  "notes": "MOCK DATA for the M0 scaffold. Not real.",
+  "_mock": true
+ },
+ "layers": [
+  {
+   "id": "all",
+   "label": "All mainland solar",
+   "count": 1000,
+   "mw": 1000,
+   "caption": "Mock"
+  },
+  {
+   "id": "ge1",
+   "label": "1 MW and above",
+   "count": 300,
+   "mw": 700,
+   "caption": "Mock"
+  },
+  {
+   "id": "new",
+   "label": "Newly covered (1–10 MW)",
+   "count": 200,
+   "mw": 400,
+   "caption": "Mock"
+  },
+  {
+   "id": "focus",
+   "label": "1–5 MW",
+   "count": 150,
+   "mw": 300,
+   "caption": "Mock",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "step": "mock",
+   "rows": 1
+  }
+ ]
+}

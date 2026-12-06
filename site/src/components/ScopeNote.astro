@@ -1,0 +1,7 @@
+---
+// "In scope by size" note required next to every count of covered sites (SPEC §2, §8.1).
+import Info from './Info.astro';
+interface Props { align?: 'center' | 'left' | 'right' }
+const { align = 'left' } = Astro.props;
+---
+<span class="scope-note">In scope by size<Info align={align} label="What 'in scope by size' means" what="The national register has no contract-type field, so we can't tell which sites hold a state-backed contract (OA or CR). Every site counted here meets the rule's size threshold; only those with OA/CR contracts are actually covered." source="RTE register glossary (no contract field)" kind="data" /></span>

@@ -1,0 +1,18 @@
+---
+import Info from './Info.astro';
+// Chart panel (SPEC §9.4): cream, coral title, grey subtitle, source line. figcaption + hidden data table.
+interface Props {
+  title: string; sub: string; source: string; sourceUrl?: string; asOf?: string;
+  what?: string; kind?: 'data' | 'assumption' | 'model'; id?: string; class?: string;
+}
+const { title, sub, source, sourceUrl, asOf, what, kind = 'data', id, class: cls } = Astro.props;
+---
+<figure class:list={['chart-panel', cls]} id={id}>
+  <figcaption>
+    <span class="chart-title">{title}<Info what={what ?? sub} source={source} sourceUrl={sourceUrl} asOf={asOf} kind={kind} align="left" /></span>
+    <span class="chart-sub block">{sub}</span>
+  </figcaption>
+  <div class="chart-body"><slot /></div>
+  <slot name="table" />
+  <p class="chart-source">Source: {sourceUrl ? <a href={sourceUrl} target="_blank" rel="noopener">{source}</a> : source}{asOf && ` · as of ${asOf}`}</p>
+</figure>

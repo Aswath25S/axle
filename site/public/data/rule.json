@@ -1,0 +1,20 @@
+{
+ "meta": {
+  "generated_at": "2026-12-05T00:00:00Z",
+  "register_as_of": "2026-09-30",
+  "sources": [
+   "mock"
+  ],
+  "notes": "MOCK DATA for the M0 scaffold. Not real.",
+  "_mock": true
+ },
+ "fields": {},
+ "open_questions": [],
+ "timeline": [],
+ "thresholds_kw": {
+  "focus_min": 1000,
+  "focus_max": 5000,
+  "mid_max": 10000,
+  "commercial_min": 36
+ }
+}

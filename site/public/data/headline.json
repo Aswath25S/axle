@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "generated_at": "2026-12-05T00:00:00Z",
+  "register_as_of": "2026-09-30",
+  "sources": [
+   "mock"
+  ],
+  "notes": "MOCK DATA for the M0 scaffold. Not real.",
+  "_mock": true
+ },
+ "bands": {
+  "home": {
+   "count": 100,
+   "mw": 10,
+   "solar_count": 100,
+   "solar_mw": 10,
+   "wind_count": 0,
+   "wind_mw": 0,
+   "label": "Homes (under 36 kW)",
+   "rule_status": "Not covered",
+   "rule_date": null
+  },
+  "commercial": {
+   "count": 100,
+   "mw": 10,
+   "solar_count": 100,
+   "solar_mw": 10,
+   "wind_count": 0,
+   "wind_mw": 0,
+   "label": "Commercial (36 kW–1 MW)",
+   "rule_status": "Not covered",
+   "rule_date": null
+  },
+  "focus": {
+   "count": 100,
+   "mw": 10,
+   "solar_count": 100,
+   "solar_mw": 10,
+   "wind_count": 0,
+   "wind_mw": 0,
+   "label": "1–5 MW (focus)",
+   "rule_status": "Covered from 1 Mar 2027",
+   "rule_date": "2027-03-01"
+  },
+  "mid": {
+   "count": 100,
+   "mw": 10,
+   "solar_count": 100,
+   "solar_mw": 10,
+   "wind_count": 0,
+   "wind_mw": 0,
+   "label": "5–10 MW",
+   "rule_status": "Covered since 1 Dec 2026",
+   "rule_date": "2026-12-01"
+  },
+  "large": {
+   "count": 100,
+   "mw": 10,
+   "solar_count": 100,
+   "solar_mw": 10,
+   "wind_count": 0,
+   "wind_mw": 0,
+   "label": "10 MW and above",
+   "rule_status": "Already covered before the change",
+   "rule_date": null
+  }
+ },
+ "home_installations": 1000,
+ "flex_default": {
+  "month": 5,
+  "hour": 13,
+  "profile": "p90",
+  "total_mw": 1,
+  "focus_mw": 1,
+  "ceiling_mw": 10,
+  "by_band": {
+   "home": 0.2,
+   "commercial": 0.2,
+   "focus": 0.2,
+   "mid": 0.2,
+   "large": 0.2
+  }
+ },
+ "reach_fr_partners": 0.06,
+ "reach_fr_partners_is_lower_bound": true,
+ "reach_with_elsewhere": 0.08,
+ "top3_micro_share": 0.69,
+ "focus_date": "2027-03-01",
+ "mid_date": "2026-12-01",
+ "build_date": "2026-12-05",
+ "days_to_focus_date_at_build": 86
+}

@@ -1,0 +1,11 @@
+---
+// Dot grid (SPEC §9.3): rows of 10, filled dots first. Accessible text equivalent included.
+interface Props { total?: number; filled: number; variant?: 'on' | 'prev' | 'coral'; id?: string; label?: string }
+const { total = 100, filled, variant = 'on', id, label } = Astro.props;
+const n = Math.max(0, Math.min(total, Math.round(filled)));
+---
+<div class="dot-panel">
+  <div class="dot-grid" id={id} data-variant={variant} role="img" aria-label={label ?? `${n} of ${total} dots filled`}>
+    {Array.from({ length: total }, (_, i) => <span class:list={['dot', i < n && variant]}></span>)}
+  </div>
+</div>

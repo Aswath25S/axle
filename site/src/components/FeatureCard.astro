@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+interface Props { icon: string; title: string; href?: string; cta?: string }
+const { icon, title, href, cta } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<Tag class="feature-card" href={href}>
+  <span class="icon-tile"><Icon name={icon} size={28} /></span>
+  <h3 class="h3">{title}</h3>
+  <p class="muted"><slot /></p>
+  {cta && <span class="card-link">{cta} →</span>}
+</Tag>

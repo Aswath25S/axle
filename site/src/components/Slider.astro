@@ -1,0 +1,10 @@
+---
+interface Props { id: string; label: string; min: number; max: number; step?: number; value: number; suffix?: string; assumption?: boolean }
+const { id, label, min, max, step = 1, value, suffix = '', assumption = false } = Astro.props;
+const fill = ((value - min) / (max - min)) * 100;
+---
+<div class="slider-row">
+  <label for={id} class="field-label flex items-center gap-2">{label}{assumption && <span class="chip chip-assumption chip-sm">Assumption</span>}</label>
+  <input type="range" class="range" id={id} min={min} max={max} step={step} value={value} style={`--fill:${fill}%`} data-suffix={suffix} />
+  <output for={id} class="slider-value" id={`${id}-out`}>{value}{suffix}</output>
+</div>

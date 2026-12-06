@@ -1,0 +1,32 @@
+---
+// ⓘ provenance tooltip (SPEC §8.1): what it is, source, as-of date, data vs assumption. Toggled by click/tap.
+interface Props {
+  what: string;
+  source?: string;
+  sourceUrl?: string;
+  asOf?: string;
+  kind?: 'data' | 'assumption' | 'fact' | 'hypothesis' | 'model';
+  align?: 'center' | 'left' | 'right';
+  label?: string;
+}
+const { what, source, sourceUrl, asOf, kind = 'data', align = 'center', label = 'About this number' } = Astro.props;
+const id = `info-${Math.random().toString(36).slice(2, 9)}`;
+const kindText: Record<string, string> = {
+  data: 'Data (pipeline output)',
+  assumption: 'Assumption (adjustable)',
+  fact: 'Sourced fact (verified)',
+  hypothesis: 'Hypothesis (not sourced)',
+  model: 'Model output (data × assumptions)',
+};
+---
+<span class="info">
+  <button type="button" class="info-btn" aria-expanded="false" aria-controls={id} data-info-btn aria-label={label}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+  <span id={id} class:list={['info-pop', align === 'left' && 'align-left', align === 'right' && 'align-right']} role="note" hidden>
+    <span class="ip-k">What</span><span class="ip-v">{what}</span>
+    {source && (<><span class="ip-k">Source</span><span class="ip-v">{sourceUrl ? <a href={sourceUrl} rel="noopener" target="_blank">{source}</a> : source}</span></>)}
+    {asOf && (<><span class="ip-k">As of</span><span class="ip-v">{asOf}</span></>)}
+    <span class="ip-k">Type</span><span class="ip-v">{kindText[kind]}</span>
+  </span>
+</span>

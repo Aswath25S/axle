@@ -1,0 +1,42 @@
+{
+ "meta": {
+  "generated_at": "2026-12-05T00:00:00Z",
+  "register_as_of": "2026-09-30",
+  "sources": [
+   "mock"
+  ],
+  "notes": "MOCK DATA for the M0 scaffold. Not real.",
+  "_mock": true
+ },
+ "brands": [
+  {
+   "id": "mock_a",
+   "name": "Mock brand A",
+   "share": 0.6,
+   "range": null,
+   "type": "micro",
+   "status": "not_partner",
+   "status_source_url": null,
+   "status_note": null,
+   "sources": []
+  },
+  {
+   "id": "mock_b",
+   "name": "Mock brand B",
+   "share": 0.4,
+   "range": null,
+   "type": "central",
+   "status": "fr_partner",
+   "status_source_url": null,
+   "status_note": null,
+   "sources": []
+  }
+ ],
+ "reach_fr_partners": 0.4,
+ "reach_fr_partners_is_lower_bound": false,
+ "reach_with_elsewhere": 0.4,
+ "top3_micro_share": 0.6,
+ "caveats": [
+  "Mock"
+ ]
+}

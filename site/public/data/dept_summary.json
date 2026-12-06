@@ -1,0 +1,166 @@
+{
+ "meta": {
+  "generated_at": "2026-12-05T00:00:00Z",
+  "register_as_of": "2026-09-30",
+  "sources": [
+   "mock"
+  ],
+  "notes": "MOCK DATA for the M0 scaffold. Not real.",
+  "_mock": true
+ },
+ "departments": [
+  {
+   "code": "13",
+   "name": "Mock 13",
+   "region": "Mock region",
+   "bands": {
+    "focus": {
+     "count": 10,
+     "mw": 20,
+     "solar_count": 10,
+     "solar_mw": 20,
+     "wind_count": 0,
+     "wind_mw": 0
+    },
+    "mid": {
+     "count": 2,
+     "mw": 12,
+     "solar_count": 2,
+     "solar_mw": 12,
+     "wind_count": 0,
+     "wind_mw": 0
+    },
+    "large": {
+     "count": 1,
+     "mw": 15,
+     "solar_count": 1,
+     "solar_mw": 15,
+     "wind_count": 0,
+     "wind_mw": 0
+    }
+   },
+   "commercial": {
+    "count": 100,
+    "mw": 20,
+    "solar_count": 100,
+    "solar_mw": 20,
+    "wind_count": 0,
+    "wind_mw": 0
+   },
+   "home": {
+    "installations": 1000,
+    "mw": 6
+   },
+   "yield_kwh_kwp": 1300,
+   "pv_installers": 50,
+   "clusters": [],
+   "cluster_count": 0,
+   "top10": [
+    "MOCK0",
+    "MOCK1"
+   ]
+  },
+  {
+   "code": "33",
+   "name": "Mock 33",
+   "region": "Mock region",
+   "bands": {
+    "focus": {
+     "count": 10,
+     "mw": 20,
+     "solar_count": 10,
+     "solar_mw": 20,
+     "wind_count": 0,
+     "wind_mw": 0
+    },
+    "mid": {
+     "count": 2,
+     "mw": 12,
+     "solar_count": 2,
+     "solar_mw": 12,
+     "wind_count": 0,
+     "wind_mw": 0
+    },
+    "large": {
+     "count": 1,
+     "mw": 15,
+     "solar_count": 1,
+     "solar_mw": 15,
+     "wind_count": 0,
+     "wind_mw": 0
+    }
+   },
+   "commercial": {
+    "count": 100,
+    "mw": 20,
+    "solar_count": 100,
+    "solar_mw": 20,
+    "wind_count": 0,
+    "wind_mw": 0
+   },
+   "home": {
+    "installations": 1000,
+    "mw": 6
+   },
+   "yield_kwh_kwp": 1300,
+   "pv_installers": 50,
+   "clusters": [],
+   "cluster_count": 0,
+   "top10": [
+    "MOCK0",
+    "MOCK1"
+   ]
+  },
+  {
+   "code": "69",
+   "name": "Mock 69",
+   "region": "Mock region",
+   "bands": {
+    "focus": {
+     "count": 10,
+     "mw": 20,
+     "solar_count": 10,
+     "solar_mw": 20,
+     "wind_count": 0,
+     "wind_mw": 0
+    },
+    "mid": {
+     "count": 2,
+     "mw": 12,
+     "solar_count": 2,
+     "solar_mw": 12,
+     "wind_count": 0,
+     "wind_mw": 0
+    },
+    "large": {
+     "count": 1,
+     "mw": 15,
+     "solar_count": 1,
+     "solar_mw": 15,
+     "wind_count": 0,
+     "wind_mw": 0
+    }
+   },
+   "commercial": {
+    "count": 100,
+    "mw": 20,
+    "solar_count": 100,
+    "solar_mw": 20,
+    "wind_count": 0,
+    "wind_mw": 0
+   },
+   "home": {
+    "installations": 1000,
+    "mw": 6
+   },
+   "yield_kwh_kwp": 1300,
+   "pv_installers": 50,
+   "clusters": [],
+   "cluster_count": 0,
+   "top10": [
+    "MOCK0",
+    "MOCK1"
+   ]
+  }
+ ]
+}

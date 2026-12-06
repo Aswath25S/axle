@@ -1,0 +1,15 @@
+---
+// Status chip for a band (SPEC §9.3 status variants).
+import type { BandId } from '../lib/types';
+interface Props { band: BandId; small?: boolean }
+const { band, small = true } = Astro.props;
+const conf: Record<BandId, { text: string; cls: string }> = {
+  focus: { text: 'From 1 Mar 2027', cls: '' },
+  mid: { text: 'In force since 1 Dec 2026', cls: 'chip-dark' },
+  large: { text: 'Already covered', cls: 'chip-grey' },
+  commercial: { text: 'Not covered', cls: 'chip-outline' },
+  home: { text: 'Not covered', cls: 'chip-outline' },
+};
+const c = conf[band];
+---
+<span class:list={['chip', c.cls, small && 'chip-sm']}>{c.text}</span>

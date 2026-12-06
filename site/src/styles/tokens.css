@@ -1,0 +1,34 @@
+/* Seuil design tokens (SPEC §9.1). Inspired by axle.energy; no Axle brand assets.
+   Contrast-checked: see docs/DECISIONS.md (blue-strong and coral-strong darkened for AA on tinted surfaces). */
+:root {
+  --bg: #ffffff;
+  --wash-top: #f3f9fd; /* faint blue wash behind header/hero */
+  --ink: #0b0b0c; /* headlines */
+  --ink-2: #1f2937; /* body strong */
+  --muted: #6b7280; /* body grey, subheads */
+  --line: #e5e7eb; /* hairlines, card borders */
+  --surface: #fafafa; /* card fill */
+  --cream: #f9f7f2; /* chart panels */
+  --blue: #4fbff5; /* data accent: dots, fills, highlighted card border */
+  --blue-strong: #0870a6; /* AA-safe blue for small text (spec #0A7DB8 → darkened, 4.92:1 on --blue-soft) */
+  --blue-soft: #eaf6fd; /* chip background */
+  --coral: #ef4b45; /* CTA, highlighted series, focus band */
+  --coral-strong: #cc302a; /* AA-safe coral (spec #D7352F → darkened, 4.87:1 on --cream) */
+  --dark: #0e0f11; /* dark section, label pills */
+  --grey-dot: #e4e4e7; /* unfilled dots */
+  --grey-1: #9ca3af; /* context series */
+  --grey-2: #d1d5db; /* context series, lighter */
+  --radius-card: 4px;
+  --radius-pill: 999px;
+  --radius-chip: 4px;
+
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 200ms;
+}
+.wash {
+  background: linear-gradient(180deg, var(--wash-top) 0%, #ffffff 100%);
+}

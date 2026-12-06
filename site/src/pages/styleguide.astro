@@ -1,0 +1,126 @@
+---
+// Component reference (SPEC §9.3). noindex; not linked from navigation.
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Chip from '../components/Chip.astro';
+import RuleChip from '../components/RuleChip.astro';
+import StatTile from '../components/StatTile.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import Steps from '../components/Steps.astro';
+import CompareCard from '../components/CompareCard.astro';
+import DotGrid from '../components/DotGrid.astro';
+import ChartPanel from '../components/ChartPanel.astro';
+import Slider from '../components/Slider.astro';
+import Section from '../components/Section.astro';
+import Info from '../components/Info.astro';
+import ScopeNote from '../components/ScopeNote.astro';
+
+const swatches = ['--bg', '--wash-top', '--ink', '--ink-2', '--muted', '--line', '--surface', '--cream', '--blue', '--blue-strong', '--blue-soft', '--coral', '--coral-strong', '--dark', '--grey-dot'];
+---
+<Base title="Styleguide" description="Seuil component reference." noindex>
+  <Hero eyebrow="Design system · styleguide">
+    <Fragment slot="title">Components, tokens and type.</Fragment>
+    <Fragment slot="sub">Reference for SPEC §9. Not linked from the navigation and marked noindex.</Fragment>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="#">Primary button</a>
+      <a class="btn btn-secondary" href="#">Secondary button</a>
+    </div>
+  </Hero>
+
+  <Section eyebrow="Tokens" title="Colour" tight>
+    <div class="mt-8 grid grid-cols-2 md:grid-cols-5 gap-4">
+      {swatches.map((s) => (
+        <div><div style={`background:var(${s});height:56px;border:1px solid var(--line);border-radius:4px`}></div><code class="mono muted" style="font-size:11px">{s}</code></div>
+      ))}
+    </div>
+  </Section>
+
+  <Section eyebrow="Typography" title="Display H2, Space Grotesk" tight>
+    <h3 class="h3 mt-8">H3 card title, 24 px</h3>
+    <p class="mt-4" style="max-width:40rem">Body text in Inter at 18 px desktop / 16 px mobile, line-height 1.55. <span class="muted">Muted subhead colour.</span></p>
+    <p class="mono mt-4">Mono label · IBM Plex Mono · 0.14em</p>
+  </Section>
+
+  <Section eyebrow="Chips" title="Status chips" tight>
+    <div class="mt-8 flex flex-wrap gap-2">
+      <RuleChip band="focus" small={false} /><RuleChip band="mid" small={false} /><RuleChip band="large" small={false} /><RuleChip band="commercial" small={false} />
+      <Chip variant="assumption">Assumption</Chip><Chip variant="hypothesis">Hypothesis</Chip><Chip>Regulation</Chip>
+      <ScopeNote />
+      <span>Info tooltip <Info what="Example tooltip." source="Example source" sourceUrl="https://example.org" asOf="30 Sep 2026" /></span>
+    </div>
+  </Section>
+
+  <Section eyebrow="Stat tiles" title="Stats" tight>
+    <div class="mt-8 stats cols-4">
+      <StatTile value="1,234" label="Example count" what="Example" scope />
+      <StatTile value="567" unit="MW" label="Example MW" what="Example" />
+      <StatTile value="15%" label="Example share" what="Example" kind="assumption" />
+      <StatTile value="—" label="Unknown value" what="Unknown values show as a dash." />
+    </div>
+  </Section>
+
+  <Section eyebrow="Feature cards" title="Three-up grid" tight>
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      <FeatureCard icon="Phone" title="Who to call" href="#" cta="Open">Card body text in muted grey.</FeatureCard>
+      <FeatureCard icon="Gauge" title="How much" href="#" cta="Open">Card body text in muted grey.</FeatureCard>
+      <FeatureCard icon="Route" title="How to reach" href="#" cta="Open">Card body text in muted grey.</FeatureCard>
+    </div>
+  </Section>
+
+  <Section eyebrow="Numbered steps" title="Steps" tight>
+    <div class="mt-8"><Steps steps={[{ title: 'Find', text: 'One.' }, { title: 'Size', text: 'Two.' }, { title: 'Reach', text: 'Three.' }]} /></div>
+  </Section>
+
+  <Section eyebrow="Comparison cards" title="Before and after" tight>
+    <div class="mt-8 compare">
+      <CompareCard title="Before" tag="Today" description="Neutral card.">
+        <DotGrid filled={12} variant="prev" />
+        <Fragment slot="caption">Reaches <strong style="color:var(--ink)">12%</strong>.</Fragment>
+      </CompareCard>
+      <CompareCard title="After" tag="With selected" highlight description="Highlighted card.">
+        <DotGrid filled={47} />
+        <Fragment slot="caption">Would reach <strong style="color:var(--ink)">47%</strong>.</Fragment>
+      </CompareCard>
+    </div>
+  </Section>
+
+  <Section eyebrow="Controls" title="Slider" tight>
+    <div class="mt-8" style="max-width:420px"><Slider id="sg-slider" label="Capture" min={0} max={50} value={15} suffix="%" assumption /></div>
+  </Section>
+
+  <Section eyebrow="Charts" title="Chart panel" tight>
+    <div class="mt-8">
+      <ChartPanel title="Chart title" sub="What is plotted, unit, period." source="Example source">
+        <div class="muted small">Chart renders here.</div>
+      </ChartPanel>
+    </div>
+  </Section>
+
+  <Section eyebrow="Table" title="Table to cards" tight>
+    <table class="data-table cards mt-8">
+      <thead><tr><th>Site</th><th class="num">MW</th><th class="num">Score</th></tr></thead>
+      <tbody>
+        <tr><td class="card-title" data-label="Site">Example site</td><td class="num" data-label="MW"><span class="bar-cell">3.2<span class="slim-bar"><i style="width:55%"></i></span></span></td><td class="num" data-label="Score"><span class="bar-cell">71.5<span class="slim-bar coral"><i style="width:71%"></i></span></span></td></tr>
+      </tbody>
+    </table>
+  </Section>
+
+  <section class="dark-section section-tight">
+    <div class="container-x">
+      <span class="eyebrow">Dark section</span>
+      <h2 class="h2">One per long page.</h2>
+      <ul class="mt-6 list-disc pl-5"><li>Plain bullets in grey-300.</li></ul>
+    </div>
+  </section>
+</Base>
+<script>
+  document.querySelectorAll<HTMLInputElement>('input.range').forEach((r) => {
+    const out = document.getElementById(`${r.id}-out`);
+    const upd = () => {
+      const pct = ((+r.value - +r.min) / (+r.max - +r.min)) * 100;
+      r.style.setProperty('--fill', `${pct}%`);
+      if (out) out.textContent = `${r.value}${r.dataset.suffix ?? ''}`;
+    };
+    r.addEventListener('input', upd);
+  });
+</script>

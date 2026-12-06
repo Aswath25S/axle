@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "generated_at": "2026-12-05T00:00:00Z",
+  "register_as_of": "2026-09-30",
+  "sources": [
+   "mock"
+  ],
+  "notes": "MOCK DATA for the M0 scaffold. Not real.",
+  "_mock": true
+ },
+ "snapshot_date": "2026-12-05",
+ "register_as_of": "2026-09-30",
+ "sources": [
+  {
+   "id": "mock",
+   "name": "Mock source",
+   "url": "https://example.org",
+   "licence": "n/a",
+   "retrieved": "2026-12-05",
+   "used_for": "M0 scaffold",
+   "attribution": "Mock"
+  }
+ ]
+}

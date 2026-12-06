@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import { DEPTS } from '../../lib/data';
+import type { DeptSummary } from '../../lib/types';
+export function getStaticPaths() {
+  return DEPTS.departments.map((d) => ({ params: { code: d.code }, props: { d } }));
+}
+const { d } = Astro.props as { d: DeptSummary };
+---
+<Base title={`${d.name} (${d.code})`} description={`Solar sites covered by the 1 MW rule in ${d.name}.`}>
+  <Hero eyebrow={`Department ${d.code} · ${d.region}`}>
+    <Fragment slot="title">{d.name}</Fragment>
+    <Fragment slot="sub">Department page scaffold (M0).</Fragment>
+  </Hero>
+</Base>

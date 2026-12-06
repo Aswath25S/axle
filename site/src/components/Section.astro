@@ -1,0 +1,11 @@
+---
+interface Props { eyebrow?: string; title?: string; id?: string; tight?: boolean; class?: string }
+const { eyebrow, title, id, tight = false, class: cls } = Astro.props;
+---
+<section id={id} class:list={[tight ? 'section-tight' : 'section', cls]}>
+  <div class="container-x">
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    {title && <h2 class="h2" style="max-width:22ch">{title}</h2>}
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,18 @@
+---
+import Info from './Info.astro';
+import ScopeNote from './ScopeNote.astro';
+interface Props {
+  value: string; unit?: string; label: string;
+  what: string; source?: string; sourceUrl?: string; asOf?: string;
+  kind?: 'data' | 'assumption' | 'fact' | 'model';
+  scope?: boolean; note?: string; valueId?: string; coral?: boolean;
+}
+const { value, unit, label, what, source, sourceUrl, asOf, kind = 'data', scope = false, note, valueId, coral = false } = Astro.props;
+---
+<div class="stat">
+  <div class="stat-value" style={coral ? 'color:var(--coral-strong)' : undefined}><span id={valueId}>{value}</span>{unit && <span class="unit">{unit}</span>}</div>
+  <div class="stat-label">{label}<Info what={what} source={source} sourceUrl={sourceUrl} asOf={asOf} kind={kind} align="left" />{kind === 'assumption' && <span class="chip chip-assumption chip-sm">Assumption</span>}</div>
+  {scope && <div class="mt-2"><ScopeNote /></div>}
+  {note && <p class="stat-note">{note}</p>}
+  <slot />
+</div>

@@ -1,0 +1,10 @@
+---
+type Variant = 'blue' | 'dark' | 'grey' | 'outline' | 'assumption' | 'hypothesis' | 'coral';
+interface Props { variant?: Variant; small?: boolean; class?: string; title?: string }
+const { variant = 'blue', small = false, class: cls = '', title } = Astro.props;
+const map: Record<Variant, string> = {
+  blue: '', dark: 'chip-dark', grey: 'chip-grey', outline: 'chip-outline',
+  assumption: 'chip-assumption', hypothesis: 'chip-hypothesis', coral: 'chip-coral',
+};
+---
+<span class:list={['chip', map[variant], small && 'chip-sm', cls]} title={title}><slot /></span>

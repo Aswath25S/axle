@@ -1,0 +1,68 @@
+---
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { IS_MOCK } from '../lib/data';
+
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
+const fullTitle = title === 'seuil' ? 'seuil · the 1 MW rule, mapped' : `${title} · seuil`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    {IS_MOCK && (
+      <div role="status" class="mono" style="background:#fff7d6;color:#5c4400;padding:8px 24px;text-align:center;font-size:12px">
+        Mock data (M0 scaffold). Numbers on this page are placeholders, not real.
+      </div>
+    )}
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      // ⓘ tooltips: toggle on click/tap, close on Escape or outside click.
+      function closeAll(except?: Element) {
+        document.querySelectorAll<HTMLButtonElement>('[data-info-btn][aria-expanded="true"]').forEach((b) => {
+          if (b === except) return;
+          b.setAttribute('aria-expanded', 'false');
+          const pop = document.getElementById(b.getAttribute('aria-controls') ?? '');
+          if (pop) pop.hidden = true;
+        });
+      }
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as Element).closest?.('[data-info-btn]');
+        if (btn) {
+          const open = btn.getAttribute('aria-expanded') === 'true';
+          closeAll(btn);
+          btn.setAttribute('aria-expanded', String(!open));
+          const pop = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+          if (pop) pop.hidden = open;
+          e.stopPropagation();
+          return;
+        }
+        if (!(e.target as Element).closest?.('.info-pop')) closeAll();
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+    </script>
+  </body>
+</html>

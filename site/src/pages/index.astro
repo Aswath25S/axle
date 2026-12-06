@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import StatTile from '../components/StatTile.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import Steps from '../components/Steps.astro';
+import Section from '../components/Section.astro';
+import Info from '../components/Info.astro';
+import ScopeNote from '../components/ScopeNote.astro';
+import { HEADLINE, FUNNEL, FLEX, prov, REGISTER_AS_OF_LABEL } from '../lib/data';
+import { fmtInt, fmtMW, fmtPct } from '../lib/format';
+
+const focus = HEADLINE.bands.focus;
+const reg = prov('register');
+const maxMw = Math.max(...FUNNEL.layers.map((l) => l.mw));
+const thousands = focus.count >= 2000;
+const headlineTitle = thousands
+  ? `${new Intl.NumberFormat('en-GB').format(Math.floor(focus.count / 1000) * 1000)}+ French solar and wind sites are about to become controllable.`
+  : `${fmtInt(focus.count)} French solar and wind sites are about to become controllable.`;
+const fd = FLEX.headline;
+---
+<Base title="seuil" description="Which French solar sites the new 1 MW rule makes controllable, how much flexibility they hold, and how to reach them.">
+  <Hero eyebrow="France · the 1 MW rule">
+    <Fragment slot="title">{thousands ? 'Thousands of French solar sites are about to become controllable.' : headlineTitle}</Fragment>
+    <Fragment slot="sub">From 1 March 2027, solar sites between 1 and 5 MW on state-backed contracts must be able to stop on command. This site lists them, sizes the flexibility they hold, and shows how Axle could reach them.</Fragment>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="/sites-1-5mw">See the 1–5 MW sites</a>
+      <a class="btn btn-secondary" href="/method">How this was built</a>
+    </div>
+    <div class="mt-8 flex flex-wrap gap-2" aria-live="polite">
+      <span class="chip" data-countdown={HEADLINE.focus_date} data-countdown-label="1 MARCH 2027">1 MARCH 2027 · {HEADLINE.days_to_focus_date_at_build} DAYS</span>
+      <span class="chip chip-dark">&gt;5 MW · In force since 1 Dec 2026</span>
+    </div>
+  </Hero>
+
+  <section class="pb-6">
+    <div class="container-x">
+      <div class="stats cols-4">
+        <StatTile value={fmtInt(focus.count)} label="1–5 MW sites" scope what="Individual solar and onshore-wind installations in mainland France with installed capacity of 1–5 MW, in service." {...reg} />
+        <StatTile value={fmtMW(focus.mw, { dp: 0 })} unit="MW" label="1–5 MW capacity" scope what="Sum of installed capacity (puisMaxInstallee) of those sites." {...reg} />
+        <StatTile value={fmtMW(HEADLINE.flex_default.total_mw, { dp: 0 })} unit="MW" label={`Flexibility, ${fd.label}`} kind="model" what={`Solar MW Axle could offer RTE at default sign-up rates, at the P90 profile for ${fd.label} (May, 13:00). Model: register capacity × PVGIS output × assumptions.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} />
+        <StatTile value={fmtPct(HEADLINE.reach_fr_partners)} label="Home solar on Axle's French partners" what="Share of French home inverters (2025 app-user samples) made by brands publicly launched with Axle in France. A lower bound: SolaX sits inside 'Other'." source="Hello Watt / Xpair; axle.energy blog" sourceUrl="/routes" kind="data" />
+      </div>
+    </div>
+  </section>
+
+  <Section eyebrow="From all French solar to the focus group" title="Where the 1–5 MW sites sit">
+    <div class="mt-12 max-w-4xl">
+      {FUNNEL.layers.map((l) => (
+        <div class="funnel-row">
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+            <span class="font-medium" style="color:var(--ink)">{l.label}</span>
+            <span class="mono tabular" style="font-size:13px">{fmtInt(l.count)} sites · {fmtMW(l.mw, { dp: 0 })} MW</span>
+          </div>
+          <div class="mt-2 funnel-bar" class:list={[l.focus && 'focus']} style={`width:${Math.max(0.4, (l.mw / maxMw) * 100)}%`} role="presentation"></div>
+          <p class="small muted mt-1">{l.caption}</p>
+        </div>
+      ))}
+      <p class="mt-6 small muted flex items-center gap-2 flex-wrap"><ScopeNote />Solar only in the funnel; bars scaled by MW. Register as of {REGISTER_AS_OF_LABEL}.<Info what="Each bar is a filter step over the national register: mainland, in service, solar." {...reg} /></p>
+    </div>
+  </Section>
+
+  <Section eyebrow="What this adds" title="Three things Axle doesn't publish yet" class="pt-0">
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <FeatureCard icon="Phone" title="Who to call" href="/sites-1-5mw" cta="1–5 MW sites">Every 1–5 MW site, ranked, with a download.</FeatureCard>
+      <FeatureCard icon="Gauge" title="How much flexibility" href="/flexibility" cta="Flexibility">MW Axle could offer RTE at any sign-up rate.</FeatureCard>
+      <FeatureCard icon="Route" title="How to reach them" href="/routes" cta="Routes">Which inverter partners and installers are missing.</FeatureCard>
+    </div>
+  </Section>
+
+  <Section eyebrow="How it works" title="Find, size, reach" class="pt-0">
+    <div class="mt-12">
+      <Steps steps={[
+        { title: 'Find', text: 'Every in-service site from the national register, banded by size and rule date.' },
+        { title: 'Size', text: 'A free EU solar model (PVGIS) turns installed MW into MW available hour by hour.' },
+        { title: 'Reach', text: 'Inverter brand shares and certified installers show which channels are missing.' },
+      ]} />
+    </div>
+  </Section>
+</Base>
+
+<script>
+  import { countdown } from '../lib/countdown';
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+    const c = countdown(el.dataset.countdown!, el.dataset.countdownLabel!);
+    el.textContent = c.label;
+    if (c.inForce) el.classList.add('chip-dark');
+  });
+</script>
