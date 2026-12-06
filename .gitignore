@@ -11,6 +11,8 @@ Thumbs.db
 node_modules/
 dist/
 build/
+# our pipeline package is called build; keep it tracked
+!pipeline/seuil/build/
 __pycache__/
 *.pyc
 .venv/

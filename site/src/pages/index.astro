@@ -13,15 +13,18 @@ import { fmtInt, fmtMW, fmtPct } from '../lib/format';
 const focus = HEADLINE.bands.focus;
 const reg = prov('register');
 const maxMw = Math.max(...FUNNEL.layers.map((l) => l.mw));
-const thousands = focus.count >= 2000;
-const headlineTitle = thousands
-  ? `${new Intl.NumberFormat('en-GB').format(Math.floor(focus.count / 1000) * 1000)}+ French solar and wind sites are about to become controllable.`
-  : `${fmtInt(focus.count)} French solar and wind sites are about to become controllable.`;
+// SPEC §10 / D-027: the H1 is generated from the solar count (the draft's "thousands" is not true for solar alone).
+const n = focus.solar_count;
+const r100 = Math.round(n / 100) * 100;
+const approx = r100 > n ? `Nearly ${fmtInt(r100)}` : r100 < n ? `More than ${fmtInt(r100)}` : fmtInt(n);
+const headlineTitle = n >= 2000
+  ? 'Thousands of French solar sites are about to become controllable.'
+  : `${approx} French solar sites are about to become controllable.`;
 const fd = FLEX.headline;
 ---
 <Base title="seuil" description="Which French solar sites the new 1 MW rule makes controllable, how much flexibility they hold, and how to reach them.">
   <Hero eyebrow="France · the 1 MW rule">
-    <Fragment slot="title">{thousands ? 'Thousands of French solar sites are about to become controllable.' : headlineTitle}</Fragment>
+    <Fragment slot="title">{headlineTitle}</Fragment>
     <Fragment slot="sub">From 1 March 2027, solar sites between 1 and 5 MW on state-backed contracts must be able to stop on command. This site lists them, sizes the flexibility they hold, and shows how Axle could reach them.</Fragment>
     <div class="mt-8 flex flex-wrap gap-3">
       <a class="btn btn-primary" href="/sites-1-5mw">See the 1–5 MW sites</a>
@@ -36,8 +39,8 @@ const fd = FLEX.headline;
   <section class="pb-6">
     <div class="container-x">
       <div class="stats cols-4">
-        <StatTile value={fmtInt(focus.count)} label="1–5 MW sites" scope what="Individual solar and onshore-wind installations in mainland France with installed capacity of 1–5 MW, in service." {...reg} />
-        <StatTile value={fmtMW(focus.mw, { dp: 0 })} unit="MW" label="1–5 MW capacity" scope what="Sum of installed capacity (puisMaxInstallee) of those sites." {...reg} />
+        <StatTile value={fmtInt(focus.solar_count)} label="1–5 MW solar sites" scope what={`Individual in-service solar installations in mainland France with installed capacity of 1–5 MW. Plus ${fmtInt(focus.wind_count)} onshore-wind sites of 1–5 MW, listed but not sized.`} {...reg} note={`+ ${fmtInt(focus.wind_count)} onshore-wind sites`} />
+        <StatTile value={fmtMW(focus.solar_mw, { dp: 0 })} unit="MW" label="1–5 MW solar capacity" scope what={`Sum of installed capacity (puisMaxInstallee, reported as AC) of those solar sites. Onshore wind 1–5 MW adds ${fmtMW(focus.wind_mw, { dp: 0 })} MW.`} {...reg} />
         <StatTile value={fmtMW(HEADLINE.flex_default.total_mw, { dp: 0 })} unit="MW" label={`Flexibility, ${fd.label}`} kind="model" what={`Solar MW Axle could offer RTE at default sign-up rates, at the P90 profile for ${fd.label} (May, 13:00). Model: register capacity × PVGIS output × assumptions.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} />
         <StatTile value={fmtPct(HEADLINE.reach_fr_partners)} label="Home solar on Axle's French partners" what="Share of French home inverters (2025 app-user samples) made by brands publicly launched with Axle in France. A lower bound: SolaX sits inside 'Other'." source="Hello Watt / Xpair; axle.energy blog" sourceUrl="/routes" kind="data" />
       </div>

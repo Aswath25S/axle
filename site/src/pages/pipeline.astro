@@ -1,11 +1,161 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import FranceMap from '../components/FranceMap.astro';
+import ScopeNote from '../components/ScopeNote.astro';
+import Info from '../components/Info.astro';
+import { HEADLINE, DEPTS, FLEX, prov } from '../lib/data';
+import { fmtInt, fmtMW } from '../lib/format';
+import { thresholdsFor, colorFor, BLUES } from '../lib/map';
+
+const reg = prov('register');
+const b = HEADLINE.bands;
+const covered = b.focus.count + b.mid.count + b.large.count;
+const coveredMw = b.focus.mw + b.mid.mw + b.large.mw;
+const focusMw = Object.fromEntries(DEPTS.departments.map((d) => [d.code, d.bands.focus.solar_mw]));
+const th = thresholdsFor(Object.values(focusMw));
+const fills = Object.fromEntries(Object.entries(focusMw).map(([c, v]) => [c, colorFor(v, th)]));
+const titles = Object.fromEntries(DEPTS.departments.map((d) => [d.code, `${d.name} (${d.code}): ${fmtInt(d.bands.focus.solar_count)} solar sites of 1–5 MW, ${fmtMW(d.bands.focus.solar_mw)} MW`]));
+const hrefs = Object.fromEntries(DEPTS.departments.map((d) => [d.code, `/departments/${d.code}`]));
+const regions = [...new Set(DEPTS.departments.map((d) => d.region).filter(Boolean))].sort((a, c) => a.localeCompare(c, 'fr'));
+const W0 = FLEX.score_weights;
+const legend = [`0`, `< ${th[0]}`, `${th[0]}–${th[1]}`, `${th[1]}–${th[2]}`, `${th[2]}–${th[3]}`, `≥ ${th[3]}`];
 ---
-<Base title="Pipeline" description="Sites of 1 MW and above, by band and rule date. Locations are approximate (commune centre).">
+<Base title="Pipeline" description="Every mainland French solar and onshore-wind site of 1 MW and above that the curtailment rule covers, on one map.">
   <Hero eyebrow="All covered sites">
     <Fragment slot="title">Every site the rule covers, on one map.</Fragment>
-    <Fragment slot="sub">Sites of 1 MW and above, by band and rule date. Locations are approximate (commune centre).</Fragment>
+    <Fragment slot="sub">{fmtInt(covered)} solar and onshore-wind sites of 1 MW and above ({fmtMW(coveredMw, { dp: 0 })} MW) can now be stopped during negative prices, or will be from 1 March 2027. Tap a point for details, or a department for its page.</Fragment>
+    <div class="mt-6"><ScopeNote /></div>
   </Hero>
-  <section class="section-tight"><div class="container-x"><p class="note">Scaffold page (M0). Content arrives in a later milestone.</p></div></section>
+
+  <Section eyebrow="Map" title="Where they are" tight id="map">
+    <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Show bands">
+      <button type="button" class="chip chip-toggle" data-band-toggle="focus" aria-pressed="true"><span class="legend"><span class="sw" style="background:var(--coral)"></span></span>1–5 MW</button>
+      <button type="button" class="chip chip-toggle" data-band-toggle="mid" aria-pressed="true"><span class="legend"><span class="sw" style="background:#4B5563"></span></span>5–10 MW</button>
+      <button type="button" class="chip chip-toggle" data-band-toggle="large" aria-pressed="false"><span class="legend"><span class="sw" style="background:#C4C8CE"></span></span>10 MW+</button>
+      <button type="button" class="chip chip-toggle" data-band-toggle="wind" aria-pressed="false">Wind</button>
+    </div>
+    <div class="mt-6 grid gap-8 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-8">
+        <FranceMap id="pipeline-map" fills={fills} titles={titles} hrefs={hrefs} label="Map of mainland France: departments shaded by 1–5 MW solar capacity, with covered sites as points">
+          <div class="map-card" id="map-card" hidden role="dialog" aria-live="polite"></div>
+        </FranceMap>
+        <p class="small muted mt-3">Locations are approximate (commune centre). Points sized by √MW. Corsica and overseas departments are not on the mainland grid and are excluded.</p>
+      </div>
+      <div class="lg:col-span-4 flex flex-col gap-6">
+        <div class="card p-6">
+          <p class="mono" style="font-size:12px;color:var(--ink)">Department shading</p>
+          <p class="small muted mt-1">1–5 MW solar capacity (MW)<Info what="Sum of installed capacity of solar sites of 1–5 MW in each department; quintile classes." {...reg} /></p>
+          <ul class="legend mt-4 flex-col !items-start">
+            {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i]};border-radius:2px;border:1px solid var(--line)`}></span>{l} MW</li>)}
+          </ul>
+          <p class="mono mt-6" style="font-size:12px;color:var(--ink)">Points</p>
+          <ul class="legend mt-3 flex-col !items-start">
+            <li><span class="sw" style="background:var(--coral)"></span>1–5 MW · from 1 Mar 2027</li>
+            <li><span class="sw" style="background:#4B5563"></span>5–10 MW · since 1 Dec 2026</li>
+            <li><span class="sw" style="background:#C4C8CE;width:7px;height:7px"></span>10 MW+ · already covered</li>
+          </ul>
+        </div>
+        <div class="card p-6 small">
+          <p><strong style="color:var(--ink)">36 kW–1 MW sites aren't covered by the rule;</strong> they're shown as department totals on department pages.</p>
+          <p class="mt-3 muted">{fmtInt(b.commercial.count)} commercial installations ({fmtMW(b.commercial.mw, { dp: 0 })} MW) and {fmtInt(HEADLINE.home_installations)} home installations (under 36 kW) are outside the rule.</p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="Table" title="The same sites, as a list" id="list" tight>
+    <div class="mt-8" id="list-root" data-weights={JSON.stringify({ size: W0.size.value, sun: W0.sun.value, cluster: W0.cluster.value })}>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="field"><span class="field-label">Search</span><input class="input" id="f-q" type="search" placeholder="Site, commune, department" autocomplete="off" /></label>
+        <label class="field"><span class="field-label">Region</span><select class="select" id="f-region"><option value="">All regions</option>{regions.map((r) => <option value={r}>{r}</option>)}</select></label>
+        <label class="field"><span class="field-label">Department</span><select class="select" id="f-dept"><option value="">All departments</option>{DEPTS.departments.map((d) => <option value={d.code}>{d.code} · {d.name}</option>)}</select></label>
+        <label class="field"><span class="field-label">Min MW</span><input class="input" id="f-minmw" type="number" min="1" step="0.5" value="1" inputmode="decimal" /></label>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p class="small" aria-live="polite"><strong id="list-count" style="color:var(--ink)">…</strong> <span class="muted">shown on the map and below</span> <ScopeNote /></p>
+        <button type="button" class="btn btn-secondary btn-sm" id="dl-filtered">Download filtered CSV</button>
+      </div>
+      <div class="mt-4" id="list-table" aria-busy="true"><p class="muted small py-10">Loading sites…</p></div>
+      <nav class="mt-6 flex items-center justify-between gap-3" aria-label="Pagination">
+        <button type="button" class="btn btn-secondary btn-sm" id="pg-prev">← Previous</button>
+        <span class="mono muted" id="pg-label" style="font-size:12px"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="pg-next">Next →</button>
+      </nav>
+      <p class="small muted mt-4">Scores exist for 1–5 MW sites only (default weights; change them on <a class="prose-link" href="/sites-1-5mw">1–5 MW sites</a>). Other bands are listed by MW.</p>
+    </div>
+  </Section>
 </Base>
+
+<script>
+  import { initSiteList } from '../lib/siteListUI';
+  import { makeProjection, radiusFor } from '../lib/map';
+  import { fmtMW, DASH } from '../lib/format';
+  import type { Site } from '../lib/types';
+
+  const svg = document.getElementById('pipeline-map') as unknown as SVGSVGElement;
+  const layer = svg.querySelector('g.points') as SVGGElement;
+  const card = document.getElementById('map-card') as HTMLElement;
+  const proj = makeProjection(JSON.parse(svg.dataset.proj as string));
+  const NS = 'http://www.w3.org/2000/svg';
+  const STYLE: Record<string, [string, number]> = { focus: ['#EF4B45', 0.85], mid: ['#4B5563', 0.8], large: ['#C4C8CE', 0.9] };
+  const CHIP: Record<string, string> = { focus: '<span class="chip chip-sm">From 1 Mar 2027</span>', mid: '<span class="chip chip-sm chip-dark">In force since 1 Dec 2026</span>', large: '<span class="chip chip-sm chip-grey">Already covered</span>' };
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  let shown: Site[] = [];
+
+  function draw(sites: Site[]) {
+    shown = [...sites].sort((a, b) => ({ large: 0, mid: 1, focus: 2 })[a.band as 'focus'] - ({ large: 0, mid: 1, focus: 2 })[b.band as 'focus'] || b.mw - a.mw);
+    const frag = document.createDocumentFragment();
+    shown.forEach((s, i) => {
+      if (s.lat === null || s.lon === null) return;
+      const xy = proj([s.lon, s.lat]);
+      if (!xy) return;
+      const c = document.createElementNS(NS, 'circle');
+      const [fill, op] = STYLE[s.band] ?? ['#999', 0.8];
+      c.setAttribute('cx', xy[0].toFixed(1));
+      c.setAttribute('cy', xy[1].toFixed(1));
+      c.setAttribute('r', String(radiusFor(s.mw, s.band)));
+      c.setAttribute('fill', fill);
+      c.setAttribute('fill-opacity', String(op));
+      c.setAttribute('stroke', '#fff');
+      c.setAttribute('stroke-width', '0.5');
+      c.setAttribute('data-i', String(i));
+      c.style.cursor = 'pointer';
+      frag.appendChild(c);
+    });
+    layer.replaceChildren(frag);
+    card.hidden = true;
+  }
+
+  function showCard(i: number, evt: Event) {
+    const s = shown[i];
+    if (!s) return;
+    card.innerHTML = `<p style="color:var(--ink);font-weight:600">${esc(s.name)}</p>
+      <p class="small muted">${esc(s.commune)} · ${esc(s.dept_name)} (${esc(s.dept)})</p>
+      <p class="mt-2 small"><span class="mono" style="font-size:12px">${fmtMW(s.mw, { dp: 2 })} MW</span> · ${s.tech === 'solar' ? 'Solar' : 'Onshore wind'} · score ${s.score === null ? DASH : s.score.toFixed(1)}</p>
+      <p class="mt-2">${CHIP[s.band] ?? ''}</p>
+      <p class="mt-2 small"><a class="prose-link" href="/departments/${esc(s.dept)}">Department page →</a></p>`;
+    const wrap = svg.parentElement as HTMLElement;
+    const rect = wrap.getBoundingClientRect();
+    const t = (evt.target as SVGCircleElement).getBoundingClientRect();
+    const x = Math.min(rect.width - 252, Math.max(8, t.left - rect.left + 10));
+    const y = Math.min(rect.height - 150, Math.max(8, t.top - rect.top + 10));
+    card.style.left = `${x}px`;
+    card.style.top = `${y}px`;
+    card.hidden = false;
+  }
+
+  layer.addEventListener('click', (e) => {
+    const i = (e.target as Element).getAttribute('data-i');
+    if (i !== null) { e.preventDefault(); e.stopPropagation(); showCard(+i, e); }
+  });
+  layer.addEventListener('pointerover', (e) => {
+    if ((e as PointerEvent).pointerType !== 'mouse') return;
+    const i = (e.target as Element).getAttribute('data-i');
+    if (i !== null) showCard(+i, e);
+  });
+  document.addEventListener('click', (e) => { if (!card.contains(e.target as Node) && !(e.target as Element).closest('g.points')) card.hidden = true; });
+
+  initSiteList({ bands: ['focus', 'mid'], mode: 'pipeline', onChange: (sites) => draw(sites) });
+</script>

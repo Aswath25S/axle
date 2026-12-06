@@ -1,11 +1,142 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import ChartPanel from '../components/ChartPanel.astro';
+import Slider from '../components/Slider.astro';
+import ScopeNote from '../components/ScopeNote.astro';
+import Info from '../components/Info.astro';
+import Chip from '../components/Chip.astro';
+import { HEADLINE, FLEX, prov, loadSites, REGISTER_AS_OF_LABEL } from '../lib/data';
+import { fmtInt, fmtMW } from '../lib/format';
+import { renderPlot, Plot } from '../lib/plotServer';
+import { COLORS } from '../lib/chartStyle';
+
+const sites = await loadSites();
+const focus = sites.filter((s) => s.band === 'focus');
+const fs = focus.filter((s) => s.tech === 'solar');
+const fb = HEADLINE.bands.focus;
+const reg = prov('register');
+const days = HEADLINE.days_to_focus_date_at_build;
+
+// ---- profile charts (solar 1–5 MW), rendered at build time ----
+const W = 520;
+const hist = renderPlot({
+  width: W, height: 240, marginLeft: 44, marginBottom: 36,
+  x: { label: 'Installed capacity (MW) →', domain: [1, 5], ticks: [1, 2, 3, 4, 5] },
+  y: { label: '↑ Sites', grid: true },
+  marks: [Plot.rectY(fs, Plot.binX({ y: 'count' }, { x: 'mw', thresholds: Array.from({ length: 17 }, (_, i) => 1 + i * 0.25), fill: COLORS.focus, inset: 1 } as never)), Plot.ruleY([0], { stroke: COLORS.line })],
+});
+const byRegion = Object.entries(fs.reduce<Record<string, number>>((a, s) => ((a[s.region] = (a[s.region] ?? 0) + 1), a), {}))
+  .map(([region, n]) => ({ region, n })).sort((a, b) => b.n - a.n);
+const regionChart = renderPlot({
+  width: W, height: 34 + byRegion.length * 22, marginLeft: 190, marginRight: 40,
+  x: { axis: null }, y: { label: null, domain: byRegion.map((d) => d.region) },
+  marks: [Plot.barX(byRegion, { x: 'n', y: 'region', fill: COLORS.focus, insetTop: 3, insetBottom: 3 }),
+          Plot.text(byRegion, { x: 'n', y: 'region', text: (d: { n: number }) => fmtInt(d.n), dx: 6, textAnchor: 'start', fill: COLORS.ink })],
+});
+const yearCounts = fs.reduce<Record<string, number>>((a, s) => { const y = s.commissioned ? s.commissioned.slice(0, 4) : 'Unknown'; a[y] = (a[y] ?? 0) + 1; return a; }, {});
+const years = Object.keys(yearCounts).filter((y) => y !== 'Unknown').sort();
+const yearData = [...years.map((y) => ({ y, n: yearCounts[y] })), ...(yearCounts.Unknown ? [{ y: 'Unknown', n: yearCounts.Unknown }] : [])];
+const yearChart = renderPlot({
+  width: W, height: 240, marginLeft: 44, marginBottom: 40,
+  x: { label: null, domain: yearData.map((d) => d.y), tickFormat: (d: string) => (d === 'Unknown' ? '?' : +d % 5 === 0 ? d : ''), tickRotate: 0 },
+  y: { label: '↑ Sites', grid: true },
+  marks: [Plot.barY(yearData, { x: 'y', y: 'n', fill: (d: { y: string }) => (d.y === 'Unknown' ? COLORS.mid : COLORS.focus), inset: 1 }), Plot.ruleY([0], { stroke: COLORS.line })],
+});
+const opCounts = Object.entries(fs.reduce<Record<string, number>>((a, s) => { const k = s.grid_operator ?? 'Unknown'; a[k] = (a[k] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
+const opTop = opCounts.slice(0, 6).map(([op, n]) => ({ op, n }));
+const opRest = opCounts.slice(6).reduce((a, [, n]) => a + n, 0);
+if (opRest) opTop.push({ op: `Other (${opCounts.length - 6})`, n: opRest });
+const opChart = renderPlot({
+  width: W, height: 34 + opTop.length * 26, marginLeft: 200, marginRight: 48,
+  x: { axis: null }, y: { label: null, domain: opTop.map((d) => d.op) },
+  marks: [Plot.barX(opTop, { x: 'n', y: 'op', fill: COLORS.focus, insetTop: 4, insetBottom: 4 }),
+          Plot.text(opTop, { x: 'n', y: 'op', text: (d: { n: number }) => fmtInt(d.n), dx: 6, textAnchor: 'start', fill: COLORS.ink })],
+});
+const regions = [...new Set(focus.map((s) => s.region))].sort((a, b) => a.localeCompare(b, 'fr'));
+const depts = [...new Map(focus.map((s) => [s.dept, s.dept_name])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
+const W0 = FLEX.score_weights;
 ---
-<Base title="1–5 MW sites" description="Solar and onshore wind sites between 1 and 5 MW join the rule on 1 March 2027.">
+<Base title="1–5 MW sites" description="Every 1–5 MW solar site in mainland France that joins the curtailment rule on 1 March 2027, ranked by a transparent priority score.">
   <Hero eyebrow="Add-on 1 · The focus group">
-    <Fragment slot="title">The 1–5 MW sites, ranked.</Fragment>
-    <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW join the rule on 1 March 2027.</Fragment>
+    <Fragment slot="title">{fmtInt(fb.solar_count)} solar sites, {fmtMW(fb.solar_mw, { dp: 0 })} MW, and <span data-days>{days}</span> days to get them ready.</Fragment>
+    <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW join the rule on 1 March 2027. <span class="whitespace-nowrap">Most are owned by farms, warehouses and small developers without trading teams. <Chip variant="hypothesis" small title="Not backed by a source: the register has no owner data">Hypothesis</Chip></span></Fragment>
+    <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 small muted">
+      <ScopeNote />
+      <span>Plus {fmtInt(fb.wind_count)} onshore-wind sites of 1–5 MW ({fmtMW(fb.wind_mw, { dp: 0 })} MW), listed below with the technology filter.<Info what="Onshore-wind sites of 1–5 MW in the register. They are listed but not sized: no wind output model is used." {...reg} /></span>
+    </div>
   </Hero>
-  <section class="section-tight"><div class="container-x"><p class="note">Scaffold page (M0). Content arrives in a later milestone.</p></div></section>
+
+  <Section eyebrow="Profile" title="Who these sites are" tight>
+    <div class="mt-10 grid gap-6 lg:grid-cols-2">
+      <ChartPanel title="Mostly 1–3 MW" sub={`Solar sites by installed capacity, 0.25 MW bins, register as of ${REGISTER_AS_OF_LABEL}`} {...reg} source="RTE national register">
+        <Fragment set:html={hist} />
+        <table slot="table" class="sr-only"><caption>Solar 1–5 MW sites by capacity</caption><tbody><tr><th>Median MW</th><td>{fmtMW([...fs].sort((a, b) => a.mw - b.mw)[Math.floor(fs.length / 2)]?.mw)}</td></tr><tr><th>Sites</th><td>{fs.length}</td></tr></tbody></table>
+      </ChartPanel>
+      <ChartPanel title={`${byRegion[0]?.region} leads`} sub="Solar 1–5 MW sites by region (count)" {...reg} source="RTE national register">
+        <Fragment set:html={regionChart} />
+        <table slot="table" class="sr-only"><caption>Sites by region</caption><tbody>{byRegion.map((d) => <tr><th>{d.region}</th><td>{d.n}</td></tr>)}</tbody></table>
+      </ChartPanel>
+      <ChartPanel title="Commissioned since 2010" sub="Solar 1–5 MW sites by commissioning year; '?' = no date in the register" {...reg} source="RTE national register">
+        <Fragment set:html={yearChart} />
+        <table slot="table" class="sr-only"><caption>Sites by commissioning year</caption><tbody>{yearData.map((d) => <tr><th>{d.y}</th><td>{d.n}</td></tr>)}</tbody></table>
+      </ChartPanel>
+      <ChartPanel title={`${opTop[0]?.op} connects most`} sub="Solar 1–5 MW sites by grid operator (count)" {...reg} source="RTE national register">
+        <Fragment set:html={opChart} />
+        <table slot="table" class="sr-only"><caption>Sites by grid operator</caption><tbody>{opTop.map((d) => <tr><th>{d.op}</th><td>{d.n}</td></tr>)}</tbody></table>
+      </ChartPanel>
+    </div>
+  </Section>
+
+  <Section eyebrow="Priority list" title="Who to call first" id="list" tight>
+    <p class="subhead mt-4">A transparent score: bigger sites, sunnier departments and denser clusters rank higher. Move the weights to re-rank.</p>
+    <p class="note mt-6"><strong>Score ranks who to approach first. It's not a revenue estimate.</strong> Components: size (MW within 1–5 MW), sun (department solar yield, percentile), cluster (other solar sites ≥ 1 MW within {FLEX.cluster_radius_km} km).</p>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12" id="list-root" data-weights={JSON.stringify({ size: W0.size.value, sun: W0.sun.value, cluster: W0.cluster.value })}>
+      <aside class="lg:col-span-4 flex flex-col gap-6" aria-label="Weights and filters">
+        <div class="card p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between"><span class="mono" style="font-size:12px;color:var(--ink)">Score weights</span><button type="button" class="prose-link small" id="reset-weights" style="background:none;border:0;cursor:pointer">Reset to defaults</button></div>
+          <Slider id="w_size" label="Size" min={0} max={100} step={5} value={Math.round(W0.size.value * 100)} assumption />
+          <Slider id="w_sun" label="Sun" min={0} max={100} step={5} value={Math.round(W0.sun.value * 100)} assumption />
+          <Slider id="w_cluster" label="Cluster" min={0} max={100} step={5} value={Math.round(W0.cluster.value * 100)} assumption />
+          <p class="small muted">Weights are relative (normalised to sum to 1). Defaults: size {W0.size.value}, sun {W0.sun.value}, cluster {W0.cluster.value}.</p>
+        </div>
+        <div class="card p-6 grid gap-4">
+          <label class="field"><span class="field-label">Search</span><input class="input" id="f-q" type="search" placeholder="Site, commune, department" autocomplete="off" /></label>
+          <label class="field"><span class="field-label">Region</span><select class="select" id="f-region"><option value="">All regions</option>{regions.map((r) => <option value={r}>{r}</option>)}</select></label>
+          <label class="field"><span class="field-label">Department</span><select class="select" id="f-dept"><option value="">All departments</option>{depts.map(([c, n]) => <option value={c}>{c} · {n}</option>)}</select></label>
+          <label class="field"><span class="field-label">Technology</span><select class="select" id="f-tech"><option value="solar">Solar</option><option value="wind_onshore">Onshore wind</option><option value="all">Solar + wind</option></select></label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="field"><span class="field-label">Min MW</span><input class="input" id="f-minmw" type="number" min="1" max="5" step="0.1" value="1" inputmode="decimal" /></label>
+            <label class="field"><span class="field-label">Cluster ≥</span><select class="select" id="f-cl"><option value="0">Any</option><option value="2">2 sites</option><option value="3">3 sites</option><option value="5">5 sites</option><option value="10">10 sites</option><option value="25">25 sites</option></select></label>
+          </div>
+        </div>
+      </aside>
+      <div class="lg:col-span-8 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="small" aria-live="polite"><strong id="list-count" style="color:var(--ink)">…</strong> <span class="muted" id="list-count-sub">sites match</span> <ScopeNote /></p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary btn-sm" id="dl-filtered">Download filtered CSV</button>
+            <a class="btn btn-secondary btn-sm" href="/data/sites.csv" download="seuil-sites-1mw-plus.csv">Full CSV</a>
+          </div>
+        </div>
+        <div class="mt-4" id="list-table" aria-busy="true"><p class="muted small py-10">Loading the site list…</p></div>
+        <nav class="mt-6 flex items-center justify-between gap-3" aria-label="Pagination">
+          <button type="button" class="btn btn-secondary btn-sm" id="pg-prev">← Previous</button>
+          <span class="mono muted" id="pg-label" style="font-size:12px"></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pg-next">Next →</button>
+        </nav>
+        <p class="small muted mt-6">Locations are approximate (commune centre). Names are as published in the register; "Confidentiel" marks names the register anonymised. Rank is within the current filter.</p>
+      </div>
+    </div>
+  </Section>
 </Base>
+
+<script>
+  import { initSiteList } from '../lib/siteListUI';
+  import { daysUntil } from '../lib/countdown';
+  const d = daysUntil('2027-03-01');
+  document.querySelectorAll('[data-days]').forEach((el) => (el.textContent = String(Math.max(0, d))));
+  initSiteList({ bands: ['focus'], mode: 'priority' });
+</script>

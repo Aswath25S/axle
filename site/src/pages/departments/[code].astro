@@ -1,16 +1,111 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Hero from '../../components/Hero.astro';
-import { DEPTS } from '../../lib/data';
+import StatTile from '../../components/StatTile.astro';
+import FranceMap from '../../components/FranceMap.astro';
+import ScopeNote from '../../components/ScopeNote.astro';
+import RuleChip from '../../components/RuleChip.astro';
+import Section from '../../components/Section.astro';
+import { DEPTS, prov, loadSites, REGISTER_AS_OF_LABEL } from '../../lib/data';
+import { fmtInt, fmtMW, yearOf, DASH } from '../../lib/format';
+import { radiusFor } from '../../lib/map';
 import type { DeptSummary } from '../../lib/types';
+
 export function getStaticPaths() {
   return DEPTS.departments.map((d) => ({ params: { code: d.code }, props: { d } }));
 }
 const { d } = Astro.props as { d: DeptSummary };
+const all = await loadSites();
+const mine = all.filter((s) => s.dept === d.code);
+const byId = new Map(mine.map((s) => [s.id, s]));
+const top = d.top10.map((id) => byId.get(id)).filter(Boolean) as typeof mine;
+const reg = prov('register');
+const pv = prov('pvgis');
+const rge = prov('rge');
+const f = d.bands.focus;
+const order: Record<string, number> = { large: 0, mid: 1, focus: 2 };
+const points = [...mine].sort((a, b) => order[a.band] - order[b.band]).filter((s) => s.lat !== null).map((s) => ({
+  id: s.id, lat: s.lat as number, lon: s.lon as number, r: radiusFor(s.mw, s.band) * 1.4,
+  fill: s.band === 'focus' ? '#EF4B45' : s.band === 'mid' ? '#4B5563' : '#C4C8CE',
+  title: `${s.name}, ${s.commune}: ${fmtMW(s.mw, { dp: 2 })} MW`,
+}));
+const fills = Object.fromEntries(DEPTS.departments.map((x) => [x.code, x.code === d.code ? '#EAF6FD' : '#F7F8FA']));
+const outline = { [d.code]: '#4FBFF5' };
+const hrefs = Object.fromEntries(DEPTS.departments.filter((x) => x.code !== d.code).map((x) => [x.code, `/departments/${x.code}`]));
+const lead = f.solar_count
+  ? `${fmtInt(f.solar_count)} solar site${f.solar_count === 1 ? '' : 's'} of 1–5 MW (${fmtMW(f.solar_mw)} MW) join the rule here on 1 March 2027.`
+  : `No solar sites of 1–5 MW in ${d.name}.`;
 ---
-<Base title={`${d.name} (${d.code})`} description={`Solar sites covered by the 1 MW rule in ${d.name}.`}>
-  <Hero eyebrow={`Department ${d.code} · ${d.region}`}>
-    <Fragment slot="title">{d.name}</Fragment>
-    <Fragment slot="sub">Department page scaffold (M0).</Fragment>
-  </Hero>
+<Base title={`${d.name} (${d.code})`} description={`${d.name}: solar sites covered by the French 1 MW curtailment rule, with the 1–5 MW sites ranked.`}>
+  <section class="wash pt-10 pb-12 md:pt-14 md:pb-16">
+    <div class="container-x">
+      <nav aria-label="Breadcrumb" class="mono muted" style="font-size:12px"><a href="/">Home</a> / <a href="/pipeline">Pipeline</a> / <span aria-current="page">{d.code}</span></nav>
+      <span class="eyebrow mt-6">Department {d.code} · {d.region}</span>
+      <h1 class="h1">{d.name}</h1>
+      <p class="subhead mt-5">{lead}{f.wind_count > 0 && ` Plus ${fmtInt(f.wind_count)} onshore-wind site${f.wind_count === 1 ? '' : 's'} of 1–5 MW.`}</p>
+      <div class="mt-4"><ScopeNote /></div>
+    </div>
+  </section>
+
+  <section class="pb-4">
+    <div class="container-x">
+      <div class="stats cols-4">
+        <StatTile value={fmtInt(f.count)} label="1–5 MW sites" scope what={`Solar + onshore wind sites of 1–5 MW in ${d.name}: ${fmtInt(f.solar_count)} solar, ${fmtInt(f.wind_count)} wind.`} {...reg} note={`${fmtMW(f.mw)} MW · from 1 Mar 2027`} />
+        <StatTile value={fmtInt(d.bands.mid.count)} label="5–10 MW sites" scope what="Sites of more than 5 and less than 10 MW (covered since 1 Dec 2026)." {...reg} note={`${fmtMW(d.bands.mid.mw)} MW · since 1 Dec 2026`} />
+        <StatTile value={fmtInt(d.bands.large.count)} label="10 MW+ sites" scope what="Sites of 10 MW and above (already covered before the change)." {...reg} note={`${fmtMW(d.bands.large.mw)} MW · already covered`} />
+        <StatTile value={fmtInt(d.commercial.count)} label="Commercial 36 kW–1 MW" what="Individual installations of 36 kW to 1 MW (solar + wind); not covered by the rule." {...reg} note={`${fmtMW(d.commercial.mw)} MW · not covered`} />
+      </div>
+      <div class="stats cols-3" style="border-top:0">
+        <StatTile value={fmtInt(d.home.installations)} label="Home installations <36 kW" what="Installations under 36 kW, from the register's aggregate rows (sum of nbInstallations)." {...reg} note={`${fmtMW(d.home.mw)} MW · not covered`} />
+        <StatTile value={fmtInt(d.yield_kwh_kwp)} unit="kWh/kWp" label="Annual solar yield" kind="model" what="Modelled annual output per kWp at the capacity-weighted centre of the department's solar sites (PVGIS, 30° south, 14% losses, 2019–2023 mean)." {...pv} />
+        <StatTile value={fmtInt(d.pv_installers)} label="RGE PV installers" what="Unique companies (SIRET) holding a current RGE qualification for solar PV panels, by address postcode. Counts only." {...rge} />
+      </div>
+    </div>
+  </section>
+
+  <Section eyebrow="Map" title={`${d.name}'s covered sites`} tight>
+    <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-7">
+        <FranceMap id="dept-map" fills={fills} hrefs={hrefs} outline={outline} focusCodes={[d.code]} points={points} label={`Map of ${d.name} with its covered sites`} height={480} />
+        <p class="small muted mt-3">Locations are approximate (commune centre). Coral: 1–5 MW · dark grey: 5–10 MW · light grey: 10 MW+.</p>
+      </div>
+      <div class="lg:col-span-5">
+        <h3 class="h3">Nearby clusters</h3>
+        <p class="small muted mt-2">Groups of 1–5 MW solar sites linked within 15 km (single linkage). Only clusters of 3 or more are listed; a cluster can cross department borders.</p>
+        {d.clusters.length ? (
+          <ul class="mt-4 flex flex-col gap-3">
+            {d.clusters.slice(0, 8).map((c) => (
+              <li class="card p-4 small">
+                <span style="color:var(--ink);font-weight:600">{fmtInt(c.size)} sites in the cluster</span><span class="muted"> · {fmtInt(c.in_dept)} here, {fmtMW(c.mw)} MW</span>
+                <br /><span class="muted">{c.communes.join(', ')}{c.in_dept > c.communes.length ? '…' : ''}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="note mt-4">No clusters of 3 or more 1–5 MW solar sites here.</p>}
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="Top 10" title="1–5 MW sites to approach first" tight>
+    <p class="small muted mt-3">Default weights (size 0.4, sun 0.3, cluster 0.3). Score ranks who to approach first. It's not a revenue estimate.</p>
+    {top.length ? (
+      <table class="data-table cards mt-6">
+        <thead><tr><th class="num">Rank</th><th>Site</th><th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th></tr></thead>
+        <tbody>
+          {top.map((s) => (
+            <tr>
+              <td class="num" data-label="Rank in dept">{s.rank_in_dept}</td>
+              <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">{s.name}</span>{s.tech === 'wind_onshore' && <span class="chip chip-sm chip-outline ml-1">Wind</span>}<br /><span class="small muted">{s.commune}</span></td>
+              <td class="num" data-label="MW"><span class="bar-cell">{fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style={`width:${(s.mw / 5) * 100}%`}></i></span></span></td>
+              <td class="num" data-label="Score"><span class="bar-cell">{s.score?.toFixed(1) ?? DASH}<span class="slim-bar coral"><i style={`width:${s.score ?? 0}%`}></i></span></span></td>
+              <td class="num" data-label="Commissioned">{yearOf(s.commissioned)}</td>
+              <td class="num" data-label="Cluster">{s.cluster_size ?? DASH}</td>
+              <td data-label="Rule"><RuleChip band={s.band} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : <p class="note mt-6">No 1–5 MW sites in this department.</p>}
+    <p class="mt-6"><a class="btn btn-secondary btn-sm" href={`/pipeline?dept=${d.code}#list`}>All covered sites in {d.code} on the pipeline map →</a></p>
+    <p class="small muted mt-6">Register as of {REGISTER_AS_OF_LABEL}. 36 kW–1 MW sites aren't covered by the rule and appear here only as totals.</p>
+  </Section>
 </Base>

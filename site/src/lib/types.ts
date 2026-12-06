@@ -49,9 +49,11 @@ export interface HeadlineFile {
     month: number;
     hour: number;
     profile: 'mean' | 'p90';
+    label?: string;
     total_mw: number;
     focus_mw: number;
     ceiling_mw: number;
+    ceiling_focus_mw?: number;
     by_band: Record<BandId, number>;
   };
   reach_fr_partners: number;
@@ -104,8 +106,10 @@ export interface Site {
   region: string;
   lat: number | null;
   lon: number | null;
-  lat_raw: number | null;
-  lon_raw: number | null;
+  /** sites.csv only */
+  lat_raw?: number | null;
+  /** sites.csv only */
+  lon_raw?: number | null;
   loc_precision: string;
   yield_kwh_kwp: number | null;
   cluster_n: number | null;
@@ -128,7 +132,7 @@ export interface DeptSummary {
   home: { installations: number; mw: number };
   yield_kwh_kwp: number | null;
   pv_installers: number | null;
-  clusters: { id: number; size: number; mw: number; communes: string[] }[];
+  clusters: { id: number; size: number; in_dept: number; mw: number; communes: string[] }[];
   cluster_count: number;
   top10: string[];
   bbox?: [number, number, number, number];
@@ -142,6 +146,8 @@ export type Matrix = number[][]; // [12][24]
 export interface ProfilesFile {
   meta: Meta;
   bands: Partial<Record<BandId, { mean: Matrix; p90: Matrix }>>;
+  availability_hours_50pct?: number;
+  years?: [number, number];
 }
 
 export interface AssumptionValue {
@@ -160,6 +166,7 @@ export interface FlexInputsFile {
   headline: { month: number; hour: number; profile: 'mean' | 'p90'; label: string };
   score_weights: Record<'size' | 'sun' | 'cluster', AssumptionValue>;
   cluster_radius_km: number;
+  dc_ac_ratio?: AssumptionValue & { source_url?: string };
 }
 
 export type PartnerStatus = 'fr_partner' | 'partner_elsewhere' | 'not_partner';
@@ -183,6 +190,9 @@ export interface BrandsFile {
   reach_with_elsewhere: number;
   top3_micro_share: number;
   caveats: string[];
+  fr_partner_ids?: string[];
+  partner_elsewhere_ids?: string[];
+  sample_note?: string;
 }
 
 export interface InstallerDept {

@@ -1,0 +1,52 @@
+---
+// D3-geo SVG map rendered at build time (SPEC §9.4): no tiles, no keys. Client scripts can add points using the
+// projection parameters exposed in data-proj.
+import geoRaw from '../../public/data/departments.geojson?raw';
+import { rewind, fitProjection, makeProjection, pathFor, MAP_W, MAP_H } from '../lib/map';
+
+interface Point { id: string; lat: number; lon: number; r: number; fill: string; opacity?: number; title?: string }
+interface Props {
+  id: string;
+  fills: Record<string, string>;
+  titles?: Record<string, string>;
+  hrefs?: Record<string, string>;
+  outline?: Record<string, string>;
+  focusCodes?: string[]; // fit the projection to these departments (default: all)
+  points?: Point[];
+  label: string;
+  width?: number;
+  height?: number;
+}
+const { id, fills, titles = {}, hrefs = {}, outline = {}, focusCodes, points = [], label, width = MAP_W, height = MAP_H } = Astro.props;
+const geo = rewind(JSON.parse(geoRaw));
+const fitGeo = focusCodes ? { ...geo, features: geo.features.filter((f: { properties: { code: string } }) => focusCodes.includes(f.properties.code)) } : geo;
+const params = fitProjection(fitGeo, width, height, focusCodes ? 18 : 8);
+const proj = makeProjection(params);
+const path = pathFor(proj);
+const feats = geo.features.map((f: { properties: { code: string; nom: string } }) => ({ code: f.properties.code, nom: f.properties.nom, d: path(f as never) ?? '' }))
+  .filter((f: { d: string }) => f.d);
+const pts = points.map((p) => { const xy = proj([p.lon, p.lat]); return xy ? { ...p, x: xy[0], y: xy[1] } : null; }).filter(Boolean) as (Point & { x: number; y: number })[];
+---
+<div class="map-wrap" id={`${id}-wrap`}>
+  <svg id={id} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} data-proj={JSON.stringify(params)} preserveAspectRatio="xMidYMid meet">
+    <g class="depts">
+      {feats.map((f: { code: string; nom: string; d: string }) => {
+        const fill = fills[f.code] ?? '#F1F5F8';
+        const stroke = outline[f.code];
+        const t = titles[f.code] ?? `${f.nom} (${f.code})`;
+        return hrefs[f.code] ? (
+          <a href={hrefs[f.code]} aria-label={t}><path class="map-dept" d={f.d} fill={fill} data-code={f.code}><title>{t}</title></path></a>
+        ) : (
+          <path class="map-dept" d={f.d} fill={fill} data-code={f.code} style="cursor:default"><title>{t}</title></path>
+        );
+      })}
+    </g>
+    <g class="outlines" pointer-events="none">
+      {feats.filter((f: { code: string }) => outline[f.code]).map((f: { code: string; d: string }) => <path d={f.d} fill="none" stroke={outline[f.code]} stroke-width="2" />)}
+    </g>
+    <g class="points">
+      {pts.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r} fill={p.fill} fill-opacity={p.opacity ?? 0.85} stroke="#fff" stroke-width="0.5"><title>{p.title}</title></circle>)}
+    </g>
+  </svg>
+  <slot />
+</div>

@@ -19,6 +19,8 @@ ASSOCIEES = DIR / "communes_associees_deleguees.json"
 # INSEE Code officiel géographique: commune events (fusions etc.) since 1943.
 COG_MVT_URL = "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv"
 COG_MVT = DIR / "v_mvt_commune_2026.csv"
+# Postcodes per commune (for RGE postcode → department).
+POSTCODES = DIR / "communes_codes_postaux.json"
 
 
 def fetch(force: bool = False) -> Path:
@@ -26,6 +28,7 @@ def fetch(force: bool = False) -> Path:
     download(GEO, ARRONDISSEMENTS, LICENCE, params={"fields": FIELDS, "format": "json", "geometry": "centre", "type": "arrondissement-municipal"}, force=force)
     download("https://geo.api.gouv.fr/communes_associees_deleguees", ASSOCIEES, LICENCE,
              params={"fields": "code,nom,centre,chefLieu,codeDepartement,type", "format": "json", "geometry": "centre"}, force=force)
+    download(GEO, POSTCODES, LICENCE, params={"fields": "code,codesPostaux,codeDepartement", "format": "json"}, force=force)
     try:
         download(COG_MVT_URL, COG_MVT, "Licence Ouverte / Etalab 2.0 (INSEE COG)", force=force)
     except Exception as exc:  # optional fallback; logged, not fatal

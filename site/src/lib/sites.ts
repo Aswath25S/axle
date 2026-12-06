@@ -5,6 +5,7 @@ export function decodeSites(f: SitesFile): Site[] {
   return f.rows.map((r) => {
     const o: Record<string, unknown> = {};
     f.columns.forEach((c, i) => (o[c] = r[i]));
+    if (o.kw === undefined && typeof o.mw === 'number') o.kw = Math.round(o.mw * 1000 * 1000) / 1000;
     return o as unknown as Site;
   });
 }

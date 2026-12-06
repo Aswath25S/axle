@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M3 – Profiles, scoring, departments** (next). M0–M2 done.
+**M4 – Pages: Home, 1–5 MW, Pipeline, Departments** (in progress). M0–M3 done. Real data is exported; the mock banner is gone.
 
 ## Milestones
 
@@ -14,8 +14,8 @@ Read this first. It says where the build stands so a new session can pick up.
 | M0 Scaffold and design system | ✅ done | see git log |
 | M1 Day-one checks and fetch | ✅ done | see git log |
 | M2 Sites, bands, locations | ✅ done | see git log |
-| M3 Profiles, scoring, departments | ⏳ next | |
-| M4 Pages: Home, 1–5 MW, Pipeline, Departments | — | |
+| M3 Profiles, scoring, departments | ✅ done | see git log |
+| M4 Pages: Home, 1–5 MW, Pipeline, Departments | ⏳ in progress | |
 | M5 Flexibility and Routes | — | |
 | M6 Rule, Method, About, polish | — | |
 | M7 Deploy | ⛔ not in scope for this run (user asked to stop after M6) | |
@@ -46,6 +46,15 @@ Read this first. It says where the build stands so a new session can pick up.
 - ✅ 20-site spot-check list prepared: `docs/SPOT_CHECK_M2.md` (automated re-read 20/20 match; one row also confirmed against ODRÉ's live API). **Human check pending.**
 - ✅ Soft check: register mainland solar 34,918.5 MW vs SDES 34,397.5 MW (excl. Corsica) → **+1.51%** (within 10%).
 - ✅ pytest 16/16 (band boundaries at 36 kW, 1/5/10 MW; mainland filter; aggregation; jitter determinism and ≤ 1.5 km).
+
+## M3 acceptance results (2026-12-05)
+
+- ✅ PVGIS cached for **94/94** mainland departments (`data/raw/pvgis/pvgis_{dept}.json.gz` + sidecars; capacity-weighted solar ≥ 36 kW centroid per department, all 94 weighted; v5_3, SARAH3 2019–2023, 30° south, 14% losses).
+- ✅ Profiles: 1–5 MW July mean peaks at **14:00** local (Europe/Paris) — within 13:00–14:00. May 13:00 **P90 0.774 > mean 0.594** kW/kW. 1–5 MW output ≥ 50% of its May-13:00 P90 for ~1,538 h/yr. Annual yield 1,064–1,558 kWh/kWp by department.
+- ✅ Scores for all 2,047 focus sites (median 57.5). Clusters (single linkage, 15 km, focus solar): 335 clusters, 104 with ≥ 3 sites, largest **383** (chaining across the south-east; see D-029).
+- ✅ `uv run seuil validate`: all hard checks pass (no duplicate IDs; band/status/coords on every site; department sums = national per band; **Python ↔ TypeScript parity fixture passes in vitest**, 1e-9). All soft checks pass (solar +1.5% vs SDES; wind +0.3%; 0.8% missing commissioning date; 0 unmatched communes; profile peak; P90 > mean).
+- ✅ `uv run seuil export`: all 14 files written; `departments.geojson` **54 KB** (< 300 KB; mapshaper 18%, keep-shapes); `sites.json` **1.40 MB** (< 1.5 MB, D-030).
+- ✅ `npm run build`: 103 pages incl. **all 94 department pages**; `astro check` 0 errors. pytest 31/31; vitest 11/11.
 
 ## Open issues
 
