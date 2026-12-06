@@ -63,3 +63,26 @@ test('Every count carries an "in scope by size" note on the 1–5 MW page', asyn
   await page.goto('/sites-1-5mw');
   await expect(page.getByText(/in scope by size/i).first()).toBeVisible();
 });
+
+test('Routes: ticking Enphase updates the dot grid, the URL and the home figure on /flexibility', async ({ page }) => {
+  await page.goto('/routes');
+  const coral = page.locator('#dots-selected .dot.coral');
+  await expect(coral).toHaveCount(0);
+  await page.locator('.brand-cb[value="enphase"]').check();
+  await expect(page).toHaveURL(/brands=enphase/);
+  await expect(coral).toHaveCount(37);
+  await expect(page.locator('#reach-selected')).toHaveText('43%');
+  const href = await page.locator('#flex-link').getAttribute('href');
+  expect(href).toBe('/flexibility?brands=enphase');
+  await page.goto(href as string);
+  await expect(page.locator('#reach-home').first()).toHaveText('43%');
+});
+
+test('Flexibility: moving the 1–5 MW capture slider changes the headline', async ({ page }) => {
+  await page.goto('/flexibility');
+  const total = page.locator('#flex-total');
+  const before = await total.textContent();
+  await page.locator('#cap-focus').fill('40');
+  await expect(page).toHaveURL(/cap_focus=40/);
+  await expect(total).not.toHaveText(before as string);
+});

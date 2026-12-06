@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M5 – Flexibility and Routes** (in progress: /flexibility written, /routes next). M0–M4 done.
+**M6 – Rule, Method, About, polish** (next). M0–M5 done.
 
 ## Milestones
 
@@ -16,8 +16,8 @@ Read this first. It says where the build stands so a new session can pick up.
 | M2 Sites, bands, locations | ✅ done | see git log |
 | M3 Profiles, scoring, departments | ✅ done | see git log |
 | M4 Pages: Home, 1–5 MW, Pipeline, Departments | ✅ done | see git log |
-| M5 Flexibility and Routes | ⏳ in progress | |
-| M6 Rule, Method, About, polish | — | |
+| M5 Flexibility and Routes | ✅ done | see git log |
+| M6 Rule, Method, About, polish | ⏳ next | |
 | M7 Deploy | ⛔ not in scope for this run (user asked to stop after M6) | |
 
 ## M0 acceptance results (2026-12-05)
@@ -67,6 +67,16 @@ Read this first. It says where the build stands so a new session can pick up.
 - ✅ "In scope by size" note next to every covered-site count (hero, stat tiles, list counts, funnel).
 - ✅ Playwright smoke (`npm run test:e2e`, against `npm run preview`): **28/28** at 375 px and 1440 px — every route loads with one H1, no console errors, no horizontal overflow, no mock banner.
 - Fixed during checks: screen-reader chart tables widened the page (now wrapped in `.sr-wrap`); mobile table header overflow; long department button; priority table department column now code-only (name in tooltip); day chart and heatmap get mobile layouts.
+
+## M5 acceptance results (2026-12-05)
+
+- ✅ Formula parity: `seuil validate` writes the fixture (300 sites × 4 weight sets; flex across 4 band selections × 3 capture variants × 4 month/hour/profile cases) and vitest passes at 1e-9.
+- ✅ `/flexibility`: headline tile (total MW, 1–5 MW share in coral) and ceiling; 1–5 MW card first and open, the others under "Rest of the market"; capture sliders 0–50% with Assumption chips; export share under "Advanced"; home reach from brands in the URL with a link back to Routes; stacked day chart (P90/mean toggle, month chips, 11:00–16:00 window, hour tooltip, screen-reader table); month × hour heatmap; full assumptions table; wind/€ note. Playwright: moving the 1–5 MW capture slider changes the headline.
+- ✅ Assumptions panel complete: every term from SPEC §6 for every band, with value, type (data/assumption) and rationale.
+- ✅ Brand selection shared through the URL (`?brands=`): Playwright ticks Enphase on `/routes` → 37 extra dots, reach 43%, `/flexibility?brands=enphase` shows home reach 43%.
+- ✅ `/routes`: H1 and subhead generated from data (D-032); compare cards with dot grids; brand table (FR partners pre-ticked and locked); Enphase note (verified fact); caveats; installer choropleth (per 1,000, coral outlines on 10 flagged departments) and top-15 table from counts only (no company names anywhere); dark "open gap" card with no named firms plus the SolarEdge C&I fact.
+- ✅ No € in the build except the required note "No € values are shown on purpose" on `/flexibility` (D-033); "EUR" as a word: 0 matches (substring hits were site names such as "SECHEUR").
+- ✅ Playwright 32/32 (375 px and 1440 px); vitest 11/11; `astro check` 0 errors.
 
 ## Open issues
 

@@ -1,11 +1,223 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import CompareCard from '../components/CompareCard.astro';
+import DotGrid from '../components/DotGrid.astro';
+import FranceMap from '../components/FranceMap.astro';
+import Info from '../components/Info.astro';
+import { BRANDS, INSTALLERS, FLEX, PROFILES, HEADLINE, fact, prov, source } from '../lib/data';
+import { fmtInt, fmtPct, fmtMW, fmt1 } from '../lib/format';
+import { thresholdsFor, colorFor, BLUES } from '../lib/map';
+import type { Brand } from '../lib/types';
+
+const reg = prov('register');
+const rge = prov('rge');
+const hw = prov('hellowatt');
+const axleSrc = source('axle_public');
+const brands = BRANDS.brands;
+const frIds = BRANDS.fr_partner_ids ?? brands.filter((b) => b.status === 'fr_partner').map((b) => b.id);
+const reach = BRANDS.reach_fr_partners;
+const reachPct = Math.round(reach * 100);
+
+// ---- H1 and subhead generated from data (SPEC §8 "/routes": soften if the data disagrees) -----------
+// reach is a lower bound (SolaX sits in "Other"), so "under x%" would overstate it: say "about" instead (D-032).
+const h1 = BRANDS.reach_fr_partners_is_lower_bound
+  ? `Axle's French partners reach about ${reachPct}% of home solar.`
+  : `Axle's French partners reach under ${reachPct + 1}% of home solar.`;
+const micro = brands.filter((b) => b.type?.startsWith('micro') && typeof b.share === 'number').sort((a, b) => (b.share ?? 0) - (a.share ?? 0)).slice(0, 3);
+const top3 = BRANDS.top3_micro_share;
+const frac = (v: number) => {
+  for (const [f, w] of [[2 / 3, 'two-thirds'], [0.5, 'half'], [0.75, 'three-quarters'], [1 / 3, 'a third']] as [number, string][]) {
+    if (Math.abs(v - f) <= 0.04) return `about ${w}`;
+  }
+  return `about ${Math.round(v * 100)}%`;
+};
+const microPartners = micro.filter((b) => b.status !== 'not_partner');
+const partnerLine = microPartners.length === 0
+  ? (micro.length === 3 ? 'None is an Axle partner today.' : 'None of them is an Axle partner today.')
+  : `${microPartners.map((b) => b.name).join(' and ')} ${microPartners.length === 1 ? 'is' : 'are'} an Axle partner in some market; the others are not.`;
+const sub = `${micro.length === 3 ? 'Three' : fmtInt(micro.length)} microinverter brands (${micro.map((b) => b.name).join(', ')}) sit on ${frac(top3)} of French home installations in app-user samples. ${partnerLine}`;
+
+// ---- home flexibility per percentage point of reach (default settings) ------------------------------
+const h = FLEX.headline;
+const homeK = PROFILES.bands.home?.[h.profile]?.[h.month - 1]?.[h.hour] ?? 0;
+const homePerReach = (FLEX.installed_mw.home ?? 0) * homeK * (FLEX.export_share.home?.value ?? 0) * (FLEX.capture.home?.value ?? 0);
+
+const STATUS: Record<string, [string, string]> = {
+  fr_partner: ['FR partner', ''],
+  partner_elsewhere: ['Partner elsewhere', 'chip-outline'],
+  not_partner: ['Not a partner', 'chip-grey'],
+};
+const shareText = (b: Brand) => {
+  if (b.share === null) return '—';
+  const r = b.range && (b.range[0] !== b.range[1]) ? ` (${fmt1(b.range[0] * 100)}–${fmt1(b.range[1] * 100)}%)` : '';
+  return `${fmtPct(b.share)}${r}`;
+};
+const enphase = fact('enphase_vpp');
+const solaredgeCI = fact('axle_solaredge_fr_ci');
+const instPlaceholder = fact('axle_installers_placeholder');
+
+// ---- installers map + table (counts only) -------------------------------------------------------------
+const per = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, d.per_1000 ?? 0]));
+const th = thresholdsFor(Object.values(per));
+const fills = Object.fromEntries(Object.entries(per).map(([c, v]) => [c, colorFor(v, th)]));
+const outline = Object.fromEntries(INSTALLERS.departments.filter((d) => d.flag).map((d) => [d.code, '#EF4B45']));
+const titles = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `${d.name} (${d.code}): ${fmtInt(d.pv_installers)} PV installers, ${fmtInt(d.home_installations)} home installations, ${d.per_1000 === null ? '—' : fmt1(d.per_1000)} per 1,000${d.flag ? ' · flagged' : ''}`]));
+const hrefs = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `/departments/${d.code}`]));
+const top15 = [...INSTALLERS.departments].sort((a, b) => b.home_installations - a.home_installations).slice(0, 15);
+const flagged = INSTALLERS.departments.filter((d) => d.flag);
+const legend = [`< ${th[0]}`, `${th[0]}–${th[1]}`, `${th[1]}–${th[2]}`, `${th[2]}–${th[3]}`, `≥ ${th[3]}`];
+const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds, homePerReach, reach };
 ---
-<Base title="Routes" description="Homes through inverter brands and installers; 1–5 MW sites through the firms that build and maintain them.">
-  <Hero eyebrow="Add-on 3 · Partners &amp; channels">
-    <Fragment slot="title">Which partners and channels reach these sites.</Fragment>
-    <Fragment slot="sub">Homes through inverter brands and installers; 1–5 MW sites through the firms that build and maintain them.</Fragment>
+<Base title="Routes" description={`${h1} Homes through inverter brands and installers; 1–5 MW sites through the firms that build and maintain them.`}>
+  <Hero eyebrow="Add-on 3 · Partners & channels">
+    <Fragment slot="title">{h1}</Fragment>
+    <Fragment slot="sub">{sub}</Fragment>
   </Hero>
-  <section class="section-tight"><div class="container-x"><p class="note">Scaffold page (M0). Content arrives in a later milestone.</p></div></section>
+
+  <Section eyebrow="A · Homes through inverter brands" title="Who makes the inverters on French roofs" tight id="brands">
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <CompareCard title="Axle's French partners" tag="Today">
+        <DotGrid filled={reachPct} variant="on" label={`${reachPct} of 100 dots: share of home inverters on Axle's French partners`} />
+        <Fragment slot="caption">Reaches <strong style="color:var(--ink)">{fmtPct(reach)}</strong> of French home solar<Info what="Sum of the home inverter shares of brands publicly launched with Axle in France. A lower bound: SolaX (launched with Axle in France) sits inside 'Other' (6%)." {...hw} kind="data" />. Lower bound: SolaX sits inside "Other".</Fragment>
+      </CompareCard>
+      <CompareCard title="Plus the brands you tick" tag="With selected partners" highlight>
+        <div class="dot-panel"><div class="dot-grid" id="dots-selected" data-variant="on" role="img" aria-label={`${reachPct} of 100 dots filled`}>{Array.from({ length: 100 }, (_, i) => <span class:list={['dot', i < reachPct && 'on']}></span>)}</div></div>
+        <Fragment slot="caption">Would reach <strong style="color:var(--ink)" id="reach-selected">{fmtPct(reach)}</strong>, adding <strong style="color:var(--ink)" id="mw-selected">~0 MW</strong> of home flexibility at default settings ({h.label})<Info what="Extra home MW = installed home solar × home output profile × export share × added reach × capture, at the default home settings on Flexibility." source="Pipeline (register × PVGIS × assumptions)" kind="model" />.</Fragment>
+      </CompareCard>
+    </div>
+
+    <div class="mt-10">
+      <h3 class="h3">Brands</h3>
+      <p class="small muted mt-2">Tick brands to see how far they would extend Axle's reach. Your selection is kept in the link and carries over to <a class="prose-link" id="flex-link" href="/flexibility">Flexibility</a>.</p>
+      <table class="data-table cards mt-4" id="brand-table">
+        <thead><tr><th><span class="sr-only">Select</span></th><th>Brand</th><th class="num">Share of home inverters</th><th>Type</th><th>Status with Axle</th></tr></thead>
+        <tbody>
+          {brands.map((b) => {
+            const [label, cls] = STATUS[b.status] ?? STATUS.not_partner;
+            const locked = frIds.includes(b.id);
+            const bucket = b.id === 'other';
+            return (
+              <tr>
+                <td data-label="Select">{bucket ? <span class="small muted">—</span> : <input type="checkbox" class="brand-cb" value={b.id} aria-label={`Select ${b.name}`} checked={locked} disabled={locked} style="width:18px;height:18px;accent-color:#0870A6" />}</td>
+                <td class="card-title" data-label="Brand">{b.name}{b.in_other && <span class="small muted"> · not a brand: everything outside the top ten</span>}</td>
+                <td class="num" data-label="Share">{shareText(b)}</td>
+                <td data-label="Type">{b.type ?? '—'}</td>
+                <td data-label="Status">{bucket ? <span class="small muted">mixed</span> : <span class:list={['chip chip-sm', cls]}>{label}</span>}{b.status_source_url && !bucket && <Info what={b.status_note ?? `Partner status from Axle Energy's public pages (${axleSrc?.retrieved ?? 'Dec 2026'}).`} source="Axle Energy public blog and website" sourceUrl={b.status_source_url} kind="fact" align="right" />}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p class="small muted mt-3">Shares: {BRANDS.sample_note}<Info what="Inverter brand shares among French home installations whose owners declared a brand in an app (2025 samples). Ranges where two published samples differ." {...hw} /></p>
+    </div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      {enphase && (
+        <div class="card p-6">
+          <p class="eyebrow">Note on Enphase</p>
+          <p class="mt-3">Enphase is both a possible partner and a possible competitor. {enphase.text}</p>
+          <p class="small muted mt-3">Source: <a class="prose-link" href={enphase.source_url} target="_blank" rel="noopener">{enphase.source_name}</a> (retrieved {enphase.retrieved}).</p>
+        </div>
+      )}
+      <div class="card p-6">
+        <p class="eyebrow">Caveats</p>
+        <ul class="mt-3 flex flex-col gap-2 small">
+          {BRANDS.caveats.map((c) => <li>· {c}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="B · Homes through installers" title="Where an installer channel would matter most" tight id="installers">
+    <p class="mt-4 max-w-3xl">{instPlaceholder ? "Axle's French site has a 'for installers' link with nothing behind it. " : ''}These are the departments where an installer channel would matter most: many home installations, few certified PV installers per 1,000 of them.</p>
+    {instPlaceholder && <p class="small muted mt-2">Source: <a class="prose-link" href={instPlaceholder.source_url} target="_blank" rel="noopener">{instPlaceholder.source_name}</a> ({instPlaceholder.retrieved}).</p>}
+    <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-7">
+        <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} outline={outline} label="Map of RGE PV installers per 1,000 home solar installations by department; flagged departments outlined in coral" />
+        <p class="small muted mt-3">Installers are counted by their registered address; companies work across department lines.</p>
+      </div>
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        <div class="card p-6">
+          <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique companies (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /></p>
+          <ul class="legend mt-4 flex-col !items-start">
+            {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l}</li>)}
+            <li><span class="sw" style="background:#fff;border:2px solid #EF4B45;border-radius:2px"></span>Flagged ({fmtInt(flagged.length)}): top quarter for home installations (≥ {fmtInt(INSTALLERS.thresholds.home_top_quartile)}) and below the median installers per 1,000 ({fmt1(INSTALLERS.thresholds.per_1000_median)})</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <h3 class="h3 mt-12">Top 15 departments by home installations</h3>
+    <table class="data-table cards mt-4">
+      <thead><tr><th>Department</th><th class="num">Home installations</th><th class="num">PV installers</th><th class="num">Per 1,000</th><th>Flag</th></tr></thead>
+      <tbody>
+        {top15.map((d) => (
+          <tr>
+            <td class="card-title" data-label="Department"><a class="prose-link" href={`/departments/${d.code}`}>{d.code}</a> {d.name}</td>
+            <td class="num" data-label="Home installations">{fmtInt(d.home_installations)}</td>
+            <td class="num" data-label="PV installers">{fmtInt(d.pv_installers)}</td>
+            <td class="num" data-label="Per 1,000">{d.per_1000 === null ? '—' : fmt1(d.per_1000)}</td>
+            <td data-label="Flag">{d.flag ? <span class="chip chip-sm chip-coral">Gap</span> : <span class="small muted">—</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="small muted mt-3">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified companies for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
+  </Section>
+
+  <Section eyebrow="C · 1–5 MW sites" title="Builders and maintainers" tight id="gap">
+    <div class="dark-card mt-8 p-8 md:p-10">
+      <h3 class="h3">The open gap: who controls the 1–5 MW sites?</h3>
+      <p class="mt-4 max-w-3xl">These sites are typically reached through the firms that build them (EPC) and maintain them (O&amp;M), and through commercial inverter brands. No public brand or operator data exists for them, so this demo doesn't estimate it.</p>
+      {solaredgeCI && <p class="mt-4 max-w-3xl">One partial route is already public: {solaredgeCI.text} <a href={solaredgeCI.source_url} target="_blank" rel="noopener">Source</a>. How many 1–5 MW sites run SolarEdge inverters is not public.</p>}
+      <p class="mt-6 mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8">Two open questions for Axle's team</p>
+      <ol class="mt-3 flex flex-col gap-2 max-w-3xl" style="list-style:decimal;padding-left:1.25rem">
+        <li>Does the current control route work for commercial inverters?</li>
+        <li>Will EDF's remote-stop requirement put a controller on these sites anyway?</li>
+      </ol>
+    </div>
+  </Section>
 </Base>
+
+<script is:inline type="application/json" id="routes-init" set:html={JSON.stringify(init)}></script>
+
+<script>
+  import { homeReach } from '../lib/flex';
+  import { fromQuery, writeUrl } from '../lib/urlstate';
+  import { fmtPct, fmtMW } from '../lib/format';
+
+  const init = JSON.parse((document.getElementById('routes-init') as HTMLElement).textContent as string) as {
+    brands: { id: string; share: number | null }[]; frIds: string[]; homePerReach: number; reach: number;
+  };
+  const defaults = { brands: [] as string[] };
+  const state = fromQuery(location.search, defaults);
+  const valid = new Set(init.brands.map((b) => b.id).filter((id) => id !== 'other' && !init.frIds.includes(id)));
+  state.brands = state.brands.filter((b) => valid.has(b));
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.brand-cb')];
+  const dots = [...document.querySelectorAll<HTMLElement>('#dots-selected .dot')];
+
+  function update() {
+    for (const cb of boxes) if (!cb.disabled) cb.checked = state.brands.includes(cb.value);
+    const sel = [...init.frIds, ...state.brands];
+    const r = homeReach(init.brands, sel);
+    const n = Math.round(r * 100);
+    const base = Math.round(init.reach * 100);
+    dots.forEach((d, i) => {
+      d.classList.toggle('on', i < base);
+      d.classList.toggle('coral', i >= base && i < n);
+    });
+    (document.getElementById('dots-selected') as HTMLElement).setAttribute('aria-label', `${n} of 100 dots filled`);
+    (document.getElementById('reach-selected') as HTMLElement).textContent = fmtPct(r);
+    const extra = Math.max(0, r - init.reach) * init.homePerReach;
+    (document.getElementById('mw-selected') as HTMLElement).textContent = `~${fmtMW(extra, { dp: 0 })} MW`;
+    const q = state.brands.length ? `?brands=${[...state.brands].sort().join(',')}` : '';
+    (document.getElementById('flex-link') as HTMLAnchorElement).href = `/flexibility${q}`;
+    writeUrl(state, defaults);
+  }
+  boxes.forEach((cb) => cb.addEventListener('change', () => {
+    state.brands = cb.checked ? [...new Set([...state.brands, cb.value])] : state.brands.filter((b) => b !== cb.value);
+    update();
+  }));
+  update();
+</script>

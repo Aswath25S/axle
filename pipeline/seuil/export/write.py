@@ -181,7 +181,7 @@ def run() -> None:
         "build_date": config.SNAPSHOT_DATE.isoformat(),
         "days_to_focus_date_at_build": days,
         "availability_hours_50pct": prof["availability_hours_50pct"],
-    }, ["register", "pvgis", "hellowatt", "axle_public"], "Flexibility is MW (solar only, wind not sized), never €.")
+    }, ["register", "pvgis", "hellowatt", "axle_public"], "Flexibility is MW (solar only, wind not sized), never a money value.")
 
     # ---- funnel.json -----------------------------------------------------------------------
     solar_all_count = sum(nat[b]["solar_count"] for b in BAND_ORDER)

@@ -652,6 +652,16 @@ a.feature-card:hover {
 .compare-card .compare-title {
   padding-right: 120px;
 }
+@media (max-width: 639px) {
+  /* Long tags (e.g. WITH SELECTED PARTNERS) sit above the title instead of beside it. */
+  .compare-tag {
+    position: static;
+    align-self: flex-start;
+  }
+  .compare-card .compare-title {
+    padding-right: 0;
+  }
+}
 .dot-panel {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
