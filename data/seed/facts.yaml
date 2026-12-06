@@ -1,5 +1,6 @@
 # Every factual sentence used in site copy (SPEC §4.6). Only verified: true facts are exported (facts.json).
-# verified_by: claude-automated = checked on 2026-12-05 against the page/PDF text, quote recorded. Human review before deploy.
+# verified_by: claude-automated = checked on 2026-12-05 against the page/PDF text, quote recorded; re-checked by an
+# independent agent on 2026-12-06 (docs/FACT_CHECK.md) and corrected. Human review before deploy.
 
 facts:
   threshold_change:
@@ -23,11 +24,13 @@ facts:
     verified_by: claude-automated
 
   curtailed_2025:
-    text: "RTE: renewable output curtailed during negative-price periods nearly doubled in 2025 compared with 2024, to almost 3 TWh."
-    source_name: "pv magazine, 2 Mar 2026 (reporting RTE's 2025 electricity review)"
-    source_url: https://www.pv-magazine.com/2026/03/02/pv-curtailment-surges-in-france-as-grid-adapts-to-rising-solar-output/
-    retrieved: 2026-12-05
-    quote: "renewable energy curtailed during negative-price periods nearly doubled compared with 2024, reaching almost 3 TWh."
+    text: "RTE: solar and wind output reduced during negative spot-price periods doubled in 2025 compared with 2024, to about 3 TWh (1.6 TWh solar, 1.3 TWh onshore wind)."
+    source_name: "RTE, Bilan électrique 2025 (principaux résultats)"
+    source_url: https://assets.rte-france.com/prod/public/2026-02/Bilan-electrique-2025-principaux-resultats.pdf
+    extra_sources:
+      - {name: "pv magazine, 2 Mar 2026", url: "https://www.pv-magazine.com/2026/03/02/pv-curtailment-surges-in-france-as-grid-adapts-to-rising-solar-output/"}
+    retrieved: 2026-12-06
+    quote: "Le volume de modulation des parcs solaires et éoliens en 2025 lors d'épisodes de prix spot négatifs a doublé par rapport à l'année précédente, atteignant environ 3 TWh dont 1,3 TWh de production éolienne terrestre et 1,6 TWh de production solaire."
     verified: true
     verified_by: claude-automated
 
@@ -41,13 +44,14 @@ facts:
     verified_by: claude-automated
 
   neg_hours_2025:
-    text: "France had over 500 negative-price hours in 2025: 509 per Montel (day-ahead, via pv magazine) and 513 per Modo Energy."
-    source_name: "pv magazine, 3 Feb 2026 (Montel); Modo Energy, 30 Mar 2026"
-    source_url: https://www.pv-magazine.com/2026/02/03/germany-france-netherlands-curtail-3-9-twh-of-renewables-in-2025/
+    text: "France had over 500 negative-price hours in 2025: 513 per RTE (up from 352 in 2024), 509 per Montel (day-ahead, via pv magazine)."
+    source_name: "RTE, Bilan électrique 2025; pv magazine, 3 Feb 2026 (Montel)"
+    source_url: https://assets.rte-france.com/prod/public/2026-02/Bilan-electrique-2025-principaux-resultats.pdf
     extra_sources:
+      - {name: "pv magazine, 3 Feb 2026 (Montel)", url: "https://www.pv-magazine.com/2026/02/03/germany-france-netherlands-curtail-3-9-twh-of-renewables-in-2025/"}
       - {name: "Modo Energy, 30 Mar 2026", url: "https://modoenergy.com/research/fr/france-cre-hybrid-tender-pv-battery"}
-    retrieved: 2026-12-05
-    quote: "with Germany recording 539, France 509 and the Netherlands 584 | En 2025, la France a enregistré 513 heures de prix négatifs."
+    retrieved: 2026-12-06
+    quote: "d'heures à prix négatif (513 en 2025 contre 352 en 2024) | with Germany recording 539, France 509 and the Netherlands 584"
     verified: true
     verified_by: claude-automated
 
@@ -70,7 +74,7 @@ facts:
     verified_by: claude-automated
 
   residential_2025:
-    text: "Residential installations (under 36 kW) totalled 929 MW in 2025, down from 1,080 MW in 2024."
+    text: "New residential installations (under 36 kW) added 929 MW in 2025, down from 1,080 MW in 2024 (pv magazine, citing Enedis and RTE)."
     source_name: "pv magazine, 26 Jan 2026"
     source_url: https://www.pv-magazine.com/2026/01/26/france-deploys-5-9-gw-of-pv-in-2025/
     extra_sources:
@@ -91,8 +95,8 @@ facts:
     verified_by: claude-automated
 
   axle_fr_no_rule:
-    text: "As of 5 December 2026, Axle's French page and blog don't mention the 1 MW rule, negative prices or 1–5 MW sites. EDF OA appears once, in a note that SolaX owners' EDF OA export revenues are unaffected."
-    source_name: "axle.energy/fr and axle.energy/blog (read 5 Dec 2026)"
+    text: "As of 6 December 2026, Axle's French page and blog don't mention France's 1 MW rule, French negative prices or 1–5 MW sites. EDF OA appears once, in a note that SolaX owners' EDF OA export revenues are unaffected."
+    source_name: "axle.energy/fr and axle.energy/blog (read 6 Dec 2026)"
     source_url: https://www.axle.energy/fr
     extra_sources:
       - {name: "Axle blog", url: "https://www.axle.energy/blog"}
@@ -101,19 +105,11 @@ facts:
     quote: "existing EDF OA export revenues are unaffected"
     verified: true
     verified_by: claude-automated
-    note: "SPEC said EDF OA is not mentioned; it is mentioned once (DECISIONS)."
+    note: "SPEC said EDF OA is not mentioned; it is mentioned once (DECISIONS). The blog does mention UK negative prices (/blog/net-zero), hence 'French negative prices'. Point-in-time claim about a third party's site: re-check on publish day."
 
-  axle_installers_placeholder:
-    text: "The 'Pour les installateurs' link on Axle's French page points to '#', a placeholder (5 Dec 2026)."
-    source_name: "axle.energy/fr"
-    source_url: https://www.axle.energy/fr
-    retrieved: 2026-12-05
-    quote: "href=\"#\""
-    verified: true
-    verified_by: claude-automated
 
   axle_solaredge_fr_ci:
-    text: "SolarEdge launched with Axle as its first flexibility partner in France, starting with commercial and industrial (C&I) solar curtailment, with residential batteries to follow (18 Aug 2026)."
+    text: "SolarEdge announced it is launching with Axle as its first flexibility partner in France, starting with commercial and industrial (C&I) solar curtailment, with residential batteries to follow (18 Aug 2026)."
     source_name: "Axle blog, 18 Aug 2026"
     source_url: https://www.axle.energy/blog/solaredge-from-a-uk-trial-to-flexibility-across-markets-and-borders
     retrieved: 2026-12-05
@@ -143,9 +139,14 @@ facts:
     note: "investor.enphase.com returns 403 to automated fetches; text verified on the GlobeNewswire copy."
 
   fnccr_estimate:
-    text: "FNCCR estimates about 1,007 additional installations (2.6 GWc solar, 2 GW wind) enter the scope."
-    source_name: "WattNeuf (secondary, citing FNCCR)"
-    source_url: https://wattneuf.fr/article/prix-negatifs-des-le-1er-decembre-2026-les-centrales-de-plus-de-5-mw-sous-obligation-d-achat-peuvent-etre-arretees
-    retrieved: 2026-12-05
-    verified: false
-    note: "Seen only in a search summary of a secondary source; primary FNCCR source not read. Not used on the site."
+    text: "According to FNCCR, the order brings 1,007 more installations into the scheme: 2.6 GWc of solar PV and 2 GW of wind under purchase-obligation contracts. CRE puts the added capacity at about 4.6 GW in 2027."
+    source_name: "FNCCR news item (updated 11 Aug 2026)"
+    source_url: https://www.fnccr.asso.fr/actualites/arrete-du-20-juillet-2026-modifiant-larrete-du-22-decembre-2025-relatif-a-la-reduction-du-seuil-de-coupure-en-cas-de-prix-negatifs-pour-les-installations-de-production-enr-en-oa-a-1-mw-1mwc/
+    extra_sources:
+      - {name: "CRE délibération 2026-135 (2 Jul 2026)", url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf"}
+      - {name: "WattNeuf (secondary)", url: "https://wattneuf.fr/article/prix-negatifs-des-le-1er-decembre-2026-les-centrales-de-plus-de-5-mw-sous-obligation-d-achat-peuvent-etre-arretees"}
+    retrieved: 2026-12-06
+    quote: "Cet arrêté inclura 1007 installations supplémentaires dans le dispositif, d'une puissance cumulée de 2,6 GWc pour le photovoltaïque et 2 GW pour l'éolien bénéficiant d'un contrat d'obligation d'achat. | (CRE) représentant au total une puissance installée cumulée de 4,6 GW en 2027"
+    verified: true
+    verified_by: claude-automated
+    note: "FNCCR gives no source for its figures. Primary read by the independent fact-check (6 Dec 2026). Not currently used on the site."

@@ -111,7 +111,7 @@ const termRows = order.flatMap((b) => [
             </div>
             <p class="small mt-3">
               {b === 'home' ? (
-                <>Reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(FLEX.reach.home?.value)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what="Sum of the home inverter-brand shares of the selected brands. Default: brands launched with Axle in France. A lower bound: SolaX sits inside 'Other'." source="Hello Watt / Xpair; axle.energy blog" sourceUrl="/routes" kind="data" />. <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
+                <>Reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(FLEX.reach.home?.value)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what="Sum of the home inverter-brand shares of the selected brands. Default: brands launched with Axle in France. A lower bound: SolaX is not in Hello Watt's top ten, so any SolaX share sits in the 'Other' remainder." source="Hello Watt; axle.energy blog" sourceUrl="/routes" kind="data" />. <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
               ) : (
                 <>Reach <strong style="color:var(--ink)">{fmtPct(FLEX.reach[b]?.value)}</strong><Info what={FLEX.reach[b]?.rationale ?? ''} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /> · <span class="muted">{b === 'commercial' ? 'no public brand data for commercial inverters' : 'reached directly or through EPC/O&M firms'}</span></>
               )}
@@ -137,7 +137,7 @@ const termRows = order.flatMap((b) => [
               </div>
               <p class="small mt-3">
                 {b === 'home' ? (
-                  <>Reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(FLEX.reach.home?.value)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what="Sum of the home inverter-brand shares of the selected brands. Default: brands launched with Axle in France. A lower bound: SolaX sits inside 'Other'." source="Hello Watt / Xpair; axle.energy blog" sourceUrl="/routes" kind="data" />. <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
+                  <>Reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(FLEX.reach.home?.value)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what="Sum of the home inverter-brand shares of the selected brands. Default: brands launched with Axle in France. A lower bound: SolaX is not in Hello Watt's top ten, so any SolaX share sits in the 'Other' remainder." source="Hello Watt; axle.energy blog" sourceUrl="/routes" kind="data" />. <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
                 ) : (
                   <>Reach <strong style="color:var(--ink)">{fmtPct(FLEX.reach[b]?.value)}</strong><Info what={FLEX.reach[b]?.rationale ?? ''} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /></>
                 )}

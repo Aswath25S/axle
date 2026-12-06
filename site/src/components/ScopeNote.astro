@@ -4,4 +4,4 @@ import Info from './Info.astro';
 interface Props { align?: 'center' | 'left' | 'right' }
 const { align = 'left' } = Astro.props;
 ---
-<span class="scope-note">In scope by size<Info align={align} label="What 'in scope by size' means" what="The national register has no contract-type field, so we can't tell which sites hold a state-backed contract (OA or CR). Every site counted here meets the rule's size threshold; only those with OA/CR contracts are actually covered." source="RTE register glossary (no contract field)" kind="data" /></span>
+<span class="scope-note">In scope by size<Info align={align} label="What 'in scope by size' means" what="The national register has no contract-type field, so we can't tell which sites hold a state-backed purchase contract (obligation d'achat, OA). Every site counted here meets the rule's size threshold; only those with an OA contract are actually covered. Sites on CR contracts or with no support are counted too, but are most likely not covered." source="RTE register glossary (no contract field)" kind="data" /></span>

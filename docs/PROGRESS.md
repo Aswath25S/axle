@@ -4,7 +4,7 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Current milestone
 
-**M6 done — build complete through M6.** M7 (deploy) is out of scope for this run. See "Needs human" before deploying.
+**M6 done — build complete through M6.** M7 (deploy) is out of scope for this run. Fact-check fixes applied on 2026-12-06 (D-040). See "Needs human" before deploying.
 
 ## Milestones
 
@@ -98,8 +98,10 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Needs human
 
-- **Review automated verifications before deploy.** 42 seed rows carry `verified_by: claude-automated` (rule.yaml 12, facts.yaml 15, inverter_brands.yaml 11, national_checks.yaml 3, axle_partners.yaml 1). Each was checked by an automated agent against the source text, with the quote recorded. Spot-check them; set `verified: false` on anything you disagree with and re-run `uv run seuil export` (it disappears from the site).
-- **Still `verified: false`:** `facts.yaml → fnccr_estimate` (FNCCR's ~1,007 additional installations, seen only via a secondary source). Not used on the site.
+- **Independent fact check done (2026-12-06):** see `docs/FACT_CHECK.md` and D-040. Of 40 checkable automated rows, 31 were confirmed, 7 needed rewording and 2 were wrong. All have been fixed in the seeds and the site copy. Rows still carry `verified_by: claude-automated`, so a human should still spot-check them before deploy, starting with the rule fields on `/rule`.
+- **Still `verified: false`:** none. `fnccr_estimate` is now verified against FNCCR's own page, and it is still not shown on the site.
+- **`q_cr_contracts`:** read the current Légifrance text of Code de l'énergie L. 311-12. If 2° is still the CR contract, mark the question `resolved`.
+- **Publish-day re-checks:** `axle_fr_no_rule` and the partner statuses in `axle_partners.yaml` are point-in-time claims about Axle's site. Re-read them on the day you deploy.
 - **M2 spot-check:** open `docs/SPOT_CHECK_M2.md`, check the 20 sites against the ODRÉ links, tick the last column (~15 min).
 - **M6 two-person test:** follow `docs/HUMAN_TEST_M6.md` (~10 min).
 - **`data/seed/builder.yaml`:** fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`, then `uv run seuil export` and rebuild (links appear on /about).

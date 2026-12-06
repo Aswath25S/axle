@@ -57,3 +57,19 @@ Newest entries at the bottom of each milestone section.
 - **D-037 · Accessibility fixes.** Observable Plot puts `aria-label` on `<g>` groups without a role (axe: aria-prohibited-attr), so build-time chart SVGs are `aria-hidden` with their data in a screen-reader table; chart titles use `--coral-strong` for contrast on the cream panel; `/rule` gets a "Before and after" H2 so headings don't skip a level.
 - **D-038 · Unsourced claim kept off /rule.** "Most 1–5 MW owners have no trading desk" is not sourced; it appears only on /sites-1-5mw with a Hypothesis chip, not in the rule article.
 - **D-039 · Refresh is a forced fetch.** The ODRÉ register export is updated in place, so refreshing means `seuil fetch all --force`, updating `REGISTER_AS_OF` in `pipeline/seuil/config.py` and the register entry in `sources.yaml`, then `seuil all`.
+- **D-040 · Independent fact check applied (2026-12-06).** A separate agent re-checked every automated seed row against its source; see `docs/FACT_CHECK.md`. The two key corrections (the first arrêté's 12 MWc threshold for solar, and CRE's statement that only EDF OA sends stop requests) were then confirmed directly in CRE délibérations 2026-61 and 2026-135, and the RTE figures (3 TWh, 513 h) in RTE's Bilan électrique 2025. Changes:
+  - `stop_signal`: α values corrected (1 = full stop, 0 = no stop); "the day before delivery" added.
+  - `threshold_old`, `first_order`, timeline and `q_exactly_10mw`: the December 2025 arrêté set 12 MWc for solar PV, lowered to 10 MWc on 19 Mar 2026. Two timeline steps added (19 Mar 2026; 15 Apr 2026 start of stop requests over 10 MW, per CRE).
+  - `technologies`, `stop_orders_by` and site copy (Home sub, /rule lead): "must stop" → "can be ordered to stop". The arrêté says the purchaser « peut demander ».
+  - `q_cr_contracts` → partly resolved ("most likely not covered"; a human should read the current L. 311-12). The scope note and /rule now say only OA (purchase-contract) sites are covered, not "OA/CR".
+  - `q_contract_generations`: adds that only EDF OA sends requests today (CRE 2026-135).
+  - `q_mw_or_mwc`: now cites IEA PVPS on the register reporting AC and the 1.20 ratio for systems over 1 MW.
+  - `curtailed_2025` and `neg_hours_2025` now cite RTE (primary); `residential_2025` says "added", not "totalled".
+  - `axle_fr_no_rule`: narrowed to "French negative prices" (the blog mentions UK negative prices).
+  - `axle_installers_placeholder` removed. The link is hidden by Axle's own CSS, so presenting it as a visible placeholder would misrepresent their site. The /routes sentence that used it is gone.
+  - `fnccr_estimate`: verified against FNCCR's own page and attributed to FNCCR. Still not shown on the site.
+  - Inverter type "central" → "string" (translation of « onduleur central »). "Other" renamed "Other brands (computed remainder; would include SolaX)". This supersedes the label in D-034.
+  - FoxESS partner quote replaced with the verbatim sentence.
+  - The "Hello Watt / Xpair" source label on Home and /flexibility is now "Hello Watt": Xpair returned 403 and was never used.
+  - /rule "never had to respond to the grid" → "can be asked to stop for the first time … The rule mandates no particular control device".
+  - /routes open question "EDF's remote-stop requirement" → "EDF OA's stop requests". No remote-control requirement exists in the text.

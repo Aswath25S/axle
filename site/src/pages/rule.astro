@@ -52,7 +52,7 @@ const statusLabel: Record<string, [string, string]> = {
       <article class="article-main">
         <p>
           {F('threshold_new')
-            ? <>France has lowered the size above which state-backed solar and wind sites must stop when told to: <strong>{F('threshold_new')!.value as string}</strong>.<Info what={F('arrete_title')?.value as string ?? 'Arrêté du 20 juillet 2026'} source={F('threshold_new')!.source_name} sourceUrl={F('threshold_new')!.source_url} asOf={fmtDate(F('threshold_new')!.retrieved)} kind="fact" /></>
+            ? <>France has lowered the size above which solar and wind sites on state-backed purchase contracts can be ordered to stop: <strong>{F('threshold_new')!.value as string}</strong>.<Info what={F('arrete_title')?.value as string ?? 'Arrêté du 20 juillet 2026'} source={F('threshold_new')!.source_name} sourceUrl={F('threshold_new')!.source_url} asOf={fmtDate(F('threshold_new')!.retrieved)} kind="fact" /></>
             : <>The new threshold is <span class="chip chip-sm chip-outline">To be confirmed</span>.</>}
           {' '}Sites over 5 MW have been covered since {F('date_over_5mw') ? fmtDate(F('date_over_5mw')!.value as string) : 'a date to be confirmed'}; sites of 1–5 MW join on {F('date_1_to_5mw') ? <strong>{fmtDate(F('date_1_to_5mw')!.value as string)}</strong> : 'a date to be confirmed'}.
         </p>
@@ -83,7 +83,7 @@ const statusLabel: Record<string, [string, string]> = {
         <h2>Who's covered</h2>
         <p>
           {F('technologies') ? <>{F('technologies')!.value as string}.<Info what="Scope of the stop obligation by technology." source={F('technologies')!.source_name} sourceUrl={F('technologies')!.source_url} asOf={fmtDate(F('technologies')!.retrieved)} kind="fact" /></> : <span class="chip chip-sm chip-outline">To be confirmed</span>}
-          {' '}Only sites with a state-backed contract are covered. The national register has no contract-type field, so the counts on this site are <em>in scope by size</em>: {fmtInt(b.mid.count)} sites of 5–10 MW and {fmtInt(b.focus.count)} sites of 1–5 MW ({fmtInt(b.focus.solar_count)} of them solar).<Info what="Mainland sites in service, by installed capacity as reported in the register (AC)." {...reg} />
+          {' '}Only sites with a state-backed purchase contract (obligation d'achat) are covered; sites on CR (complément de rémunération) contracts most likely are not, and today only EDF OA sends stop requests. The national register has no contract-type field, so the counts on this site are <em>in scope by size</em>: {fmtInt(b.mid.count)} sites of 5–10 MW and {fmtInt(b.focus.count)} sites of 1–5 MW ({fmtInt(b.focus.solar_count)} of them solar).<Info what="Mainland sites in service, by installed capacity as reported in the register (AC)." {...reg} />
         </p>
 
         <h2>What they must do</h2>
@@ -96,7 +96,7 @@ const statusLabel: Record<string, [string, string]> = {
 
         <h2>Why this matters for flexibility</h2>
         <p>
-          A site that can stop on command is a controllable site. From {F('date_1_to_5mw') ? fmtDate(F('date_1_to_5mw')!.value as string) : 'the March date'}, {fmtInt(b.focus.solar_count)} solar sites of 1–5 MW that never had to respond to the grid will need a way to do it.
+          A site that can stop on command is a controllable site. From {F('date_1_to_5mw') ? fmtDate(F('date_1_to_5mw')!.value as string) : 'the March date'}, up to {fmtInt(b.focus.solar_count)} solar sites of 1–5 MW (those on purchase contracts) can be asked to stop for the first time, and will need a reliable way to do it. The rule mandates no particular control device.
           {facts.map((f) => f && <> {f.text}<Info what={f.text} source={f.source_name} sourceUrl={f.source_url} asOf={f.retrieved} kind="fact" /></>)}
         </p>
         <p><a class="prose-link" href="/sites-1-5mw">See the 1–5 MW sites →</a></p>

@@ -25,7 +25,7 @@ const fd = FLEX.headline;
 <Base title="seuil" description="Which French solar sites the new 1 MW rule makes controllable, how much flexibility they hold, and how to reach them.">
   <Hero eyebrow="France · the 1 MW rule">
     <Fragment slot="title">{headlineTitle}</Fragment>
-    <Fragment slot="sub">From 1 March 2027, solar sites between 1 and 5 MW on state-backed contracts must be able to stop on command. This site lists them, sizes the flexibility they hold, and shows how Axle could reach them.</Fragment>
+    <Fragment slot="sub">From 1 March 2027, solar sites between 1 and 5 MW on state-backed purchase contracts can be ordered to stop when prices turn negative. This site lists them, sizes the flexibility they hold, and shows how Axle could reach them.</Fragment>
     <div class="mt-8 flex flex-wrap gap-3">
       <a class="btn btn-primary" href="/sites-1-5mw">See the 1–5 MW sites</a>
       <a class="btn btn-secondary" href="/method">How this was built</a>
@@ -42,7 +42,7 @@ const fd = FLEX.headline;
         <StatTile value={fmtInt(focus.solar_count)} label="1–5 MW solar sites" scope what={`Individual in-service solar installations in mainland France with installed capacity of 1–5 MW. Plus ${fmtInt(focus.wind_count)} onshore-wind sites of 1–5 MW, listed but not sized.`} {...reg} note={`+ ${fmtInt(focus.wind_count)} onshore-wind sites`} />
         <StatTile value={fmtMW(focus.solar_mw, { dp: 0 })} unit="MW" label="1–5 MW solar capacity" scope what={`Sum of installed capacity (puisMaxInstallee, reported as AC) of those solar sites. Onshore wind 1–5 MW adds ${fmtMW(focus.wind_mw, { dp: 0 })} MW.`} {...reg} />
         <StatTile value={fmtMW(HEADLINE.flex_default.total_mw, { dp: 0 })} unit="MW" label={`Flexibility, ${fd.label}`} kind="model" what={`Solar MW Axle could offer RTE at default sign-up rates, at the P90 profile for ${fd.label} (May, 13:00). Model: register capacity × PVGIS output × assumptions.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} />
-        <StatTile value={fmtPct(HEADLINE.reach_fr_partners)} label="Home solar on Axle's French partners" what="Share of French home inverters (2025 app-user samples) made by brands publicly launched with Axle in France. A lower bound: SolaX sits inside 'Other'." source="Hello Watt / Xpair; axle.energy blog" sourceUrl="/routes" kind="data" />
+        <StatTile value={fmtPct(HEADLINE.reach_fr_partners)} label="Home solar on Axle's French partners" what="Share of French home inverters (2025 app-user samples) made by brands publicly launched with Axle in France. A lower bound: SolaX is not in Hello Watt's top ten, so any SolaX share sits in the 'Other' remainder." source="Hello Watt; axle.energy blog" sourceUrl="/routes" kind="data" />
       </div>
     </div>
   </section>

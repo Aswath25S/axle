@@ -1,6 +1,7 @@
 # The 1 MW curtailment rule (SPEC §2, §4.6). Thresholds are config, never hard-coded in the pipeline.
 # verified: true = checked against the source text by an automated agent (verified_by: claude-automated,
-# 2026-12-05) with the supporting quote recorded. A human should re-check before deploy.
+# 2026-12-05), then re-checked by an independent agent on 2026-12-06 (docs/FACT_CHECK.md) and corrected.
+# A human should re-check before deploy.
 # Only fields with verified: true are exported to the site (rule.json).
 
 thresholds:
@@ -17,6 +18,7 @@ bands:
   commercial: {label: "Commercial (36 kW–1 MW)", rule_status: "Not covered", rule_date: null}
   focus: {label: "1–5 MW (focus)", rule_status: "Covered from 1 Mar 2027", rule_date: "2027-03-01"}
   mid: {label: "5–10 MW", rule_status: "Covered since 1 Dec 2026", rule_date: "2026-12-01"}
+# "Covered" = can be asked to stop by the obligated purchaser (the arrêté says "peut demander"), not a standing duty.
   large: {label: "10 MW and above", rule_status: "Already covered before the change", rule_date: null}
 
 covered_technologies: [solar, wind_onshore]   # pipeline scope; offshore wind is also covered by the rule but excluded here (not on scope)
@@ -28,7 +30,7 @@ fields:
     published: "JORF n°0171 du 24 juillet 2026, texte n°22"
     source_name: Légifrance
     source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   threshold_new:
@@ -36,15 +38,18 @@ fields:
     quote: "les mots : « 10 mégawatts-crête » sont remplacés par les mots : « 1 mégawatt-crête »"
     source_name: Légifrance, arrêté du 20 juillet 2026, art. 1
     source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   threshold_old:
-    value: "10 MW (10 MWc for solar PV)"
-    quote: "« 10 mégawatts-crête » sont remplacés"
-    source_name: Légifrance, arrêté du 20 juillet 2026, art. 1
+    value: "10 MW (10 MWc for solar PV since the arrêté of 19 March 2026; the December 2025 arrêté had set 12 MWc for solar PV)"
+    quote: "« 10 mégawatts-crête » sont remplacés | (CRE 2026-61) supérieure à 10 MWc (au lieu de 12 MWc à ce jour)"
+    source_name: Légifrance, arrêté du 20 juillet 2026, art. 1; CRE délibérations 2026-61 and 2026-135
     source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
-    retrieved: 2026-12-05
+    extra_sources:
+      - {name: "CRE délibération 2026-135 (2 Jul 2026)", url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf"}
+      - {name: "CRE délibération 2026-61 (12 Mar 2026)", url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260312_2026-61_Avis_arrete_prix_negatifs.pdf"}
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   date_over_5mw:
@@ -52,7 +57,7 @@ fields:
     quote: "entre en vigueur le 1er décembre 2026 pour les installations dont la puissance installée est supérieure à 5 mégawatts crête"
     source_name: Légifrance, arrêté du 20 juillet 2026, art. 2
     source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   date_1_to_5mw:
@@ -60,31 +65,31 @@ fields:
     quote: "entre en vigueur le 1er mars 2027 pour les installations dont la puissance installée est comprise entre 1 et 5 mégawatts crête"
     source_name: Légifrance, arrêté du 20 juillet 2026, art. 2
     source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   technologies:
-    value: "Solar PV (ground, building, barn/hangar and car-park canopy) and onshore wind must stop; offshore wind can be stopped or limited"
+    value: "Solar PV (ground-mounted, on buildings, sheds/hangars or shade canopies) and onshore wind can be ordered to stop fully; offshore wind can be ordered to stop or to limit output"
     quote: "installations utilisant l'énergie solaire photovoltaïque, implantées au sol ou sur bâtiment, hangar ou ombrière ainsi qu'aux installations utilisant l'énergie mécanique du vent implantées à terre"
     source_name: Légifrance, arrêté du 22 décembre 2025 (consolidated), art. 2 I
     source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   stop_orders_by:
-    value: "The obligated purchaser (acheteur obligé, e.g. EDF Obligation d'Achat) asks the installation to stop; the arrêté does not name EDF OA"
+    value: "The obligated purchaser (acheteur obligé, e.g. EDF Obligation d'Achat) can ask the installation to stop; the arrêté does not name EDF OA"
     quote: "l'acheteur obligé peut demander l'arrêt ou la limitation aux installations de production"
     source_name: Légifrance, arrêté du 22 décembre 2025 (consolidated), art. 2 III
     source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   stop_signal:
-    value: "For solar PV and onshore wind the order is binary: a full stop (α = 0) or no stop (α = 1). Until 31 Dec 2027 orders arrive at least 30 minutes before the network access deadline; from 1 Jan 2028 at least two hours before the period."
-    quote: "un indicateur α qui est égal soit à 0 ... soit à 1, correspondant à une consigne d'arrêt total de l'installation"
+    value: "For solar PV and onshore wind the order is binary: a full stop (α = 1) or no stop (α = 0). Until 31 Dec 2027 the purchaser sends orders no later than 30 minutes before the network-access deadline on the day before delivery; from 1 Jan 2028, no later than two hours before the start of the period concerned."
+    quote: "un indicateur α qui est égal soit à 0, correspondant à un fonctionnement de l'installation de production sans consigne d'arrêt, soit à 1, correspondant à une consigne d'arrêt total de l'installation"
     source_name: Légifrance, arrêté du 22 décembre 2025 (consolidated), art. 2 III
     source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   compensation:
@@ -92,15 +97,15 @@ fields:
     quote: "le volume injecté n'est pas rémunéré au titre du contrat d'achat ... La compensation ... est versée mensuellement"
     source_name: Légifrance, arrêté du 22 décembre 2025 (consolidated), art. 2 V; pv magazine, 10 Aug 2026
     source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   first_order:
-    value: "Arrêté du 22 décembre 2025 (JORF 24 December 2025), applying article 175 of the 2025 finance law (loi n° 2025-127)"
+    value: "Arrêté du 22 décembre 2025 (JORF 24 December 2025), applying article 175 of the 2025 finance law (loi n° 2025-127); initial thresholds 12 MWc for solar PV and 10 MW for wind"
     quote: "Arrêté du 22 décembre 2025 relatif à l'application des II et IV C de l'article 175 de la loi n° 2025-127"
     source_name: Légifrance
     source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
   edf_preparing:
@@ -108,13 +113,15 @@ fields:
     quote: "EDF preparing affected operators for remote shutdowns while maintaining existing compensation arrangements."
     source_name: pv magazine, 10 Aug 2026
     source_url: https://www.pv-magazine.com/2026/08/10/france-expands-renewable-curtailment-mechanism-amid-negative-prices-lowers-threshold-to-1-mw/
-    retrieved: 2026-12-05
+    retrieved: 2026-12-06
     verified: true
     verified_by: claude-automated
     note: "Remote control is pv magazine's description; the arrêté itself does not use the words 'à distance' or 'pilotable'."
 
 timeline:
-  - {date: "2025-12-22", label: "First arrêté (10 MW threshold)", source_url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242", verified: true}
+  - {date: "2025-12-22", label: "First arrêté (12 MWc solar, 10 MW wind)", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053158242", verified: true}
+  - {date: "2026-03-19", label: "Solar threshold lowered from 12 MWc to 10 MWc", source_url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf", verified: true}
+  - {date: "2026-04-15", label: "Stop requests start for sites over 10 MW (EDF OA, per CRE)", source_url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf", verified: true}
   - {date: "2026-07-20", label: "Arrêté signed (published in the Journal officiel on 24 Jul 2026)", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
   - {date: "2026-12-01", label: "Over 5 MW covered", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
   - {date: "2027-03-01", label: "1–5 MW covered", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
@@ -123,25 +130,25 @@ open_questions:
   - id: q_mw_or_mwc
     question: "Are thresholds MW or MWc?"
     status: partly_resolved
-    answer: "MWc (peak DC) for solar PV, MW for other technologies. But the national register reports PV capacity as AC (official French statistics report AC power, per IEA PVPS), so sites near 1 MW and 5 MW may sit on the other side of the line in DC terms. This site applies the thresholds to the register's figure as published; the Method page shows how many sites sit in the uncertain zone."
-    source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
+    answer: "MWc (peak DC) for solar PV, MW for other technologies, as defined in the site's contract. But the national register reports PV capacity as AC (IEA PVPS: 'Capacity data published by the SDES and in the National register … is given as the AC power of systems'; it uses a DC/AC ratio of 1.20 for systems over 1 MW). So a register site of about 0.83–1 MW AC may well be 1 MWc or more, and one of about 4.2–5 MW AC may be over 5 MWc. This site applies the thresholds to the register's figure as published; the Method page shows how many sites sit in the uncertain zone."
+    source_url: https://iea-pvps.org/wp-content/uploads/2026/08/National-Survey-Report-of-PV-Power-Applications-in-France-2025.pdf
   - id: q_exactly_5mw
     question: "Are sites of exactly 5 MW in the December or the March group?"
     status: partly_resolved
-    answer: "The December group is 'supérieure à 5' (strictly above), so exactly 5 MW falls in the March group ('comprise entre 1 et 5'). The text does not define whether 'comprise entre' includes its ends; this site treats 1 and 5 as included."
+    answer: "The December group is 'supérieure à 5' (strictly above), so exactly 5 MW falls in the March group ('comprise entre 1 et 5'). Exactly 1 MW is covered: the consolidated text reads 'supérieure ou égale à 1 mégawatt-crête'. Only the 5 MW end depends on how 'comprise entre' is read; this site treats 5 as included."
     source_url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154
   - id: q_contract_generations
     question: "Are all existing OA contracts covered, or only some contract generations?"
     status: open
-    answer: "The arrêté defines scope by reference to purchase contracts under article L. 311-12 1° (tenders) and L. 314-1 (feed-in) of the Code de l'énergie and the old 2000 law; it states no contract-date cut-off. Whether every generation of older contracts actually receives stop orders is not stated."
-    source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242
+    answer: "The arrêté defines scope by reference to purchase contracts under article L. 311-12 1° (tenders) and L. 314-1 (feed-in) of the Code de l'énergie and the old 2000 law; it states no contract-date cut-off. In practice only EDF OA sends stop requests today: CRE says OA contracts held by local distribution companies (ELD) and approved bodies are not being asked, even above 10 MW, and it will study asking them in 2027 (about 0.9 GW eligible). Whether every generation of older contracts actually receives stop orders is not stated."
+    source_url: https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf
   - id: q_cr_contracts
     question: "How does the rule apply to CR (complément de rémunération) contracts?"
-    status: open
-    answer: "Not stated in the arrêté text. CR producers already face a negative-price incentive under their contracts (CRE)."
+    status: partly_resolved
+    answer: "Most likely not covered. The arrêté's scope cites only purchase-obligation contracts (L. 311-12 1° and L. 314-1), while CR contracts come under L. 311-12 2°, and CRE describes the mechanism as applying to OA contract holders. CR producers already face an incentive to stop during negative prices under their contracts (CRE). Not marked resolved until the current text of L. 311-12 has been checked by a person."
     source_url: https://www.cre.fr/fileadmin/Documents/Rapports_et_etudes/2026/260305_Note_PV_Stockage.pdf
   - id: q_exactly_10mw
     question: "Was a site of exactly 10 MW already covered before the change?"
     status: resolved
-    answer: "Yes. Article 1 only replaced the words '10 mégawatts-crête' with '1 mégawatt-crête', and the consolidated text reads 'supérieure ou égale à 1 mégawatt-crête', so the original read 'supérieure ou égale à 10'."
+    answer: "Yes. Just before the July 2026 order, the text read 'supérieure ou égale à 10 mégawatts-crête' for solar PV (since the arrêté of 19 March 2026; the December 2025 original said 12 MWc) and '10 mégawatts' for other technologies. Article 1 of the July order replaced exactly those words with '1 mégawatt-crête' and '1 mégawatt'."
     source_url: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000053158242

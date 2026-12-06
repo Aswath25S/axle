@@ -38,5 +38,5 @@ cluster_radius_km: 15
 dc_ac_ratio:
   value: 1.2
   label: assumption
-  rationale: "IEA PVPS France 2025 converts AC to DC with a standard ratio of 1.2."
+  rationale: "IEA PVPS France 2025: \"For systems > 1 MW, the conversion coefficient is 1.20\" (AC to DC)."
   source_url: https://iea-pvps.org/wp-content/uploads/2026/08/National-Survey-Report-of-PV-Power-Applications-in-France-2025.pdf
