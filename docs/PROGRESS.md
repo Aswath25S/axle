@@ -98,6 +98,9 @@ Read this first. It says where the build stands so a new session can pick up.
 
 ## Needs human
 
+**Start with `docs/BEFORE_DEPLOY.md`**: the full checklist and publishing precautions.
+
+
 - **Independent fact check done (2026-12-06):** see `docs/FACT_CHECK.md` and D-040. Of 40 checkable automated rows, 31 were confirmed, 7 needed rewording and 2 were wrong. All have been fixed in the seeds and the site copy. Rows still carry `verified_by: claude-automated`, so a human should still spot-check them before deploy, starting with the rule fields on `/rule`.
 - **Still `verified: false`:** none. `fnccr_estimate` is now verified against FNCCR's own page, and it is still not shown on the site.
 - **`q_cr_contracts`:** read the current Légifrance text of Code de l'énergie L. 311-12. If 2° is still the CR contract, mark the question `resolved`.
