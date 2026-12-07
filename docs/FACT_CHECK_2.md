@@ -23,7 +23,7 @@ Their reports are reproduced in full below. Decisions: D-041 to D-045 in `docs/D
 | EDF OA notice that stop requests to sites over 5 MW began on 1 Dec 2026 | None found. EDF OA's Smart OA page (13 Oct 2026) covers ≥ 10 MW/MWc and has only an information note for 1–10 MW. | 5–10 MW status changed to "Can be asked to stop since 1 Dec 2026" (D-045). |
 | Décret n° 2026-997 | Neither "article 175" nor "L. 121-7" appears in it. | None: it doesn't touch the rule. |
 | Axle logo wall | Deye, Sigenergy and GivEnergy are shown. | Confirms the three "partner elsewhere" statuses. The absence of the eight non-partner brands was not separately confirmed. |
-| Enphase release in a browser | Pending. | — |
+| Enphase release in a browser | Confirmed: dated 16 Mar 2026, title mentions Ensol and France, and both quoted sentences are present. A third "virtual power plant" match is in the forward-looking-statements boilerplate and is not used. | `enphase_vpp` note updated. |
 
 ## Applied
 

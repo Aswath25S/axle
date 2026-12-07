@@ -136,7 +136,7 @@ facts:
     quote: "world's leading supplier of microinverter-based solar and battery systems ... and virtual power plant (VPP) solutions | Ensol also aggregates enrolled batteries into a virtual power plant (VPP)"
     verified: true
     verified_by: claude-automated
-    note: "investor.enphase.com returns 403 to automated fetches; both quoted sentences and the date verified on the GlobeNewswire copy (6 Dec 2026). A browser check of the primary page is still pending."
+    note: "investor.enphase.com returns 403 to automated fetches; both quoted sentences and the date verified on the GlobeNewswire copy (6 Dec 2026), then on the primary page in a browser by the builder (7 Dec 2026): dated 16 Mar 2026, both sentences present; a third 'virtual power plant' match is in the forward-looking-statements boilerplate."
 
   fnccr_estimate:
     text: "According to FNCCR, the order brings 1,007 more installations into the scheme: 2.6 GWc of solar PV and 2 GW of wind under purchase-obligation contracts. CRE puts the added capacity at about 4.6 GW in 2027."
