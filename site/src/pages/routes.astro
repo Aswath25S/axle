@@ -6,6 +6,7 @@ import CompareCard from '../components/CompareCard.astro';
 import DotGrid from '../components/DotGrid.astro';
 import FranceMap from '../components/FranceMap.astro';
 import Info from '../components/Info.astro';
+import Chip from '../components/Chip.astro';
 import { BRANDS, INSTALLERS, FLEX, PROFILES, HEADLINE, fact, prov, source } from '../lib/data';
 import { fmtInt, fmtPct, fmtMW, fmt1 } from '../lib/format';
 import { thresholdsFor, colorFor, BLUES } from '../lib/map';
@@ -21,10 +22,15 @@ const reach = BRANDS.reach_fr_partners;
 const reachPct = Math.round(reach * 100);
 
 // ---- H1 and subhead generated from data (SPEC §8 "/routes": soften if the data disagrees) -----------
-// reach is a lower bound (SolaX sits in "Other"), so "under x%" would overstate it: say "about" instead (D-032).
-const h1 = BRANDS.reach_fr_partners_is_lower_bound
-  ? `Axle's French partners reach about ${reachPct}% of home solar.`
-  : `Axle's French partners reach under ${reachPct + 1}% of home solar.`;
+// Home-solar reach counts only French launches that cover home solar (D-041). SolaX is the only one and its share
+// sits inside "Other", so the reach is a ceiling: "at most" (supersedes D-032's "about").
+const upper = BRANDS.reach_fr_partners_is_upper_bound;
+const h1 = upper
+  ? `Axle's French partners reach at most about ${reachPct}% of home solar.`
+  : `Axle's French partners reach about ${reachPct}% of home solar.`;
+const otherShare = brands.find((b) => b.id === 'other')?.share ?? null;
+const frOther = brands.filter((b) => b.status === 'fr_partner_other_scope');
+const nameList = (xs: { name: string }[]) => xs.length <= 1 ? (xs[0]?.name ?? '') : `${xs.slice(0, -1).map((x) => x.name).join(', ')} and ${xs[xs.length - 1].name}`;
 const micro = brands.filter((b) => b.type?.startsWith('micro') && typeof b.share === 'number').sort((a, b) => (b.share ?? 0) - (a.share ?? 0)).slice(0, 3);
 const top3 = BRANDS.top3_micro_share;
 const frac = (v: number) => {
@@ -33,10 +39,15 @@ const frac = (v: number) => {
   }
   return `about ${Math.round(v * 100)}%`;
 };
-const microPartners = micro.filter((b) => b.status !== 'not_partner');
-const partnerLine = microPartners.length === 0
-  ? (micro.length === 3 ? 'None is an Axle partner today.' : 'None of them is an Axle partner today.')
-  : `${microPartners.map((b) => b.name).join(' and ')} ${microPartners.length === 1 ? 'is' : 'are'} an Axle partner in some market; the others are not.`;
+const byStatus = (s: string) => micro.filter((b) => b.status === s);
+const verb = (xs: unknown[], one: string, many: string) => (xs.length === 1 ? one : many);
+const partnerParts = [
+  byStatus('fr_partner').length && `${nameList(byStatus('fr_partner'))} ${verb(byStatus('fr_partner'), 'is an Axle partner', 'are Axle partners')} for home solar in France`,
+  byStatus('fr_partner_other_scope').length && `${nameList(byStatus('fr_partner_other_scope'))} ${verb(byStatus('fr_partner_other_scope'), 'is an Axle partner', 'are Axle partners')} in France, but not for home-solar curtailment`,
+  byStatus('partner_elsewhere').length && `${nameList(byStatus('partner_elsewhere'))} ${verb(byStatus('partner_elsewhere'), 'is an Axle partner', 'are Axle partners')} outside France`,
+  byStatus('not_partner').length && `${nameList(byStatus('not_partner'))} ${verb(byStatus('not_partner'), 'has', 'have')} no public Axle partnership`,
+].filter(Boolean) as string[];
+const partnerLine = partnerParts.length ? `${partnerParts.join('; ')}.` : '';
 const sub = `${micro.length === 3 ? 'Three' : fmtInt(micro.length)} microinverter brands (${micro.map((b) => b.name).join(', ')}) sit on ${frac(top3)} of French home installations in app-user samples. ${partnerLine}`;
 
 // ---- home flexibility per percentage point of reach (default settings) ------------------------------
@@ -45,9 +56,10 @@ const homeK = PROFILES.bands.home?.[h.profile]?.[h.month - 1]?.[h.hour] ?? 0;
 const homePerReach = (FLEX.installed_mw.home ?? 0) * homeK * (FLEX.export_share.home?.value ?? 0) * (FLEX.capture.home?.value ?? 0);
 
 const STATUS: Record<string, [string, string]> = {
-  fr_partner: ['FR partner', ''],
+  fr_partner: ['FR partner · home solar', ''],
+  fr_partner_other_scope: ['FR partner · not home solar', 'chip-outline'],
   partner_elsewhere: ['Partner elsewhere', 'chip-outline'],
-  not_partner: ['Not a partner', 'chip-grey'],
+  not_partner: ['No public partnership', 'chip-grey'],
 };
 const shareText = (b: Brand) => {
   if (b.share === null) return '—';
@@ -78,8 +90,8 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
   <Section eyebrow="A · Homes through inverter brands" title="Who makes the inverters on French roofs" tight id="brands">
     <div class="mt-8 grid gap-6 md:grid-cols-2">
       <CompareCard title="Axle's French partners" tag="Today">
-        <DotGrid filled={reachPct} variant="on" label={`${reachPct} of 100 dots: share of home inverters on Axle's French partners`} />
-        <Fragment slot="caption">Reaches <strong style="color:var(--ink)">{fmtPct(reach)}</strong> of French home solar<Info what="Sum of the home inverter shares of brands publicly launched with Axle in France. A lower bound: SolaX (launched with Axle in France) is not in Hello Watt's top ten, so any SolaX share sits in the computed 'Other' remainder (6%)." {...hw} kind="data" />. Lower bound: any SolaX share sits in "Other".</Fragment>
+        <DotGrid filled={reachPct} variant="on" label={`${reachPct} of 100 dots: the most home solar Axle's French partners can reach`} />
+        <Fragment slot="caption">Reaches {upper ? 'at most ' : ''}<strong style="color:var(--ink)">{fmtPct(reach)}</strong> of French home solar<Info what={`Counts only brands whose French launch with Axle covers home solar: SolaX ("In France, the partnership covers both batteries and solar curtailment", Axle blog, 17 Jul 2026). SolaX is not in Hello Watt's top ten, so its share sits inside the computed 'Other' remainder (${fmtPct(otherShare)}), which is the most it can be.${frOther.length ? ` ${nameList(frOther)} ${frOther.length === 1 ? 'is a French partner' : 'are French partners'} for other uses (business sites or home batteries) and ${frOther.length === 1 ? 'is' : 'are'} not counted.` : ''}`} {...hw} kind="data" />.{upper && <> Upper bound: SolaX's share sits inside "Other".</>}</Fragment>
       </CompareCard>
       <CompareCard title="Plus the brands you tick" tag="With selected partners" highlight>
         <div class="dot-panel"><div class="dot-grid" id="dots-selected" data-variant="on" role="img" aria-label={`${reachPct} of 100 dots filled`}>{Array.from({ length: 100 }, (_, i) => <span class:list={['dot', i < reachPct && 'on']}></span>)}</div></div>
@@ -138,7 +150,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
       </div>
       <div class="lg:col-span-5 flex flex-col gap-6">
         <div class="card p-6">
-          <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique companies (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /></p>
+          <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /></p>
           <ul class="legend mt-4 flex-col !items-start">
             {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l}</li>)}
             <li><span class="sw" style="background:#fff;border:2px solid #EF4B45;border-radius:2px"></span>Flagged ({fmtInt(flagged.length)}): top quarter for home installations (≥ {fmtInt(INSTALLERS.thresholds.home_top_quartile)}) and below the median installers per 1,000 ({fmt1(INSTALLERS.thresholds.per_1000_median)})</li>
@@ -161,14 +173,14 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
         ))}
       </tbody>
     </table>
-    <p class="small muted mt-3">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified companies for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
+    <p class="small muted mt-3">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified establishments for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
   </Section>
 
   <Section eyebrow="C · 1–5 MW sites" title="Builders and maintainers" tight id="gap">
     <div class="dark-card mt-8 p-8 md:p-10">
       <h3 class="h3">The open gap: who controls the 1–5 MW sites?</h3>
-      <p class="mt-4 max-w-3xl">These sites are typically reached through the firms that build them (EPC) and maintain them (O&amp;M), and through commercial inverter brands. No public brand or operator data exists for them, so this demo doesn't estimate it.</p>
-      {solaredgeCI && <p class="mt-4 max-w-3xl">One partial route is already public: {solaredgeCI.text} <a href={solaredgeCI.source_url} target="_blank" rel="noopener">Source</a>. How many 1–5 MW sites run SolarEdge inverters is not public.</p>}
+      <p class="mt-4 max-w-3xl">We assume these sites are reached through the firms that build them (EPC) and maintain them (O&amp;M), and through commercial inverter brands. <Chip variant="hypothesis" small title="Not backed by a source">Hypothesis</Chip> We found no public brand or operator data for them, so this demo doesn't estimate it.</p>
+      {solaredgeCI && <p class="mt-4 max-w-3xl">One partial route is already public: {solaredgeCI.text} <a href={solaredgeCI.source_url} target="_blank" rel="noopener">Source</a>. We found no public figure for how many 1–5 MW sites run SolarEdge inverters.</p>}
       <p class="mt-6 mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8">Two open questions for Axle's team</p>
       <ol class="mt-3 flex flex-col gap-2 max-w-3xl" style="list-style:decimal;padding-left:1.25rem">
         <li>Does the current control route work for commercial inverters?</li>

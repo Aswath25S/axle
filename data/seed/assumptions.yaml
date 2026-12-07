@@ -12,7 +12,7 @@ reach:
   mid: {value: 1.0, label: assumption, rationale: "Reached directly or through EPC/O&M firms; no brand barrier assumed (see Routes)."}
   focus: {value: 1.0, label: assumption, rationale: "Reached directly or through EPC/O&M firms; no brand barrier assumed (see Routes)."}
   commercial: {value: 0.10, label: assumption, rationale: "No public brand data for commercial inverters; a low placeholder."}
-  home: {value: null, label: data, rationale: "Sum of home inverter-brand shares for the selected brands (default: Axle's French partners)."}
+  home: {value: null, label: data, rationale: "Sum of home inverter-brand shares for the selected brands. Default: brands whose French launch with Axle covers home solar (SolaX only, whose share sits inside 'Other', so the default is an upper bound)."}
 
 capture:
   focus: {value: 0.15, label: assumption, rationale: "Share of reachable 1–5 MW capacity that signs up; newly controllable sites with no incumbent aggregator."}

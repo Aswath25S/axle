@@ -101,14 +101,17 @@ Read this first. It says where the build stands so a new session can pick up.
 **Start with `docs/BEFORE_DEPLOY.md`**: the full checklist and publishing precautions.
 
 
-- **Independent fact check done (2026-12-06):** see `docs/FACT_CHECK.md` and D-040. Of 40 checkable automated rows, 31 were confirmed, 7 needed rewording and 2 were wrong. All have been fixed in the seeds and the site copy. Rows still carry `verified_by: claude-automated`, so a human should still spot-check them before deploy, starting with the rule fields on `/rule`.
-- **Still `verified: false`:** none. `fnccr_estimate` is now verified against FNCCR's own page, and it is still not shown on the site.
-- **`q_cr_contracts`:** read the current Légifrance text of Code de l'énergie L. 311-12. If 2° is still the CR contract, mark the question `resolved`.
-- **Publish-day re-checks:** `axle_fr_no_rule` and the partner statuses in `axle_partners.yaml` are point-in-time claims about Axle's site. Re-read them on the day you deploy.
+- **Fact checks:** two independent passes (`docs/FACT_CHECK.md`, D-040; `docs/FACT_CHECK_2.md`, D-041 to D-045). The second pass found no wrong legal fact. It found two partner errors (APsystems status; the "6% lower bound") and some overstated headlines, all fixed on 2026-12-07. `q_cr_contracts` is resolved.
+- **Still open from fact check 2 (builder):**
+  - **PLF 2027 art. 82:** re-check after the Senate vote (around 9 Dec 2026) and after the Conseil constitutionnel decision (late Dec). If the 0.1 MW extension is adopted, update `q_plf2027_extension` and the "under 1 MW: not covered" wording.
+  - **Enphase release:** open it in a browser and confirm that "virtual power plant (VPP)" appears twice.
+  - **Logo wall:** the three partner logos are confirmed; check that none of the eight non-partner brands appears.
+- **Still `verified: false`:** none. `fnccr_estimate` is verified against FNCCR's own page, and it is still not shown on the site.
+- **Publish-day re-checks:** `axle_fr_no_rule` and the partner statuses in `axle_partners.yaml` are point-in-time claims. Re-read Axle's blog, axle.energy/fr **and partners' own press releases** (APsystems was found only there). Re-check EDF OA for a notice about stop requests to sites over 5 MW.
 - **M6 two-person test:** follow `docs/HUMAN_TEST_M6.md` (~10 min).
 - **`data/seed/builder.yaml`:** fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`, then `uv run seuil export` and rebuild (links appear on /about).
 - **Edit the "Why I built this" text** on `/about` (`site/src/pages/about.astro`): it's a first-person draft.
-- **Wording to confirm:** Home H1 "Nearly 1,800 French solar sites…" (D-027) and Routes H1 "about 6%" instead of the draft "under x%" (D-032).
+- **Wording to confirm:** Home H1 "Up to 1,800 French solar sites could soon be asked to stop at negative prices." (D-042) and Routes H1 "at most about 6%" (D-041).
 
 ## How to run
 

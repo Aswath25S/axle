@@ -58,7 +58,7 @@ export interface HeadlineFile {
     by_band: Record<BandId, number>;
   };
   reach_fr_partners: number;
-  reach_fr_partners_is_lower_bound: boolean;
+  reach_fr_partners_is_upper_bound: boolean;
   reach_with_elsewhere: number;
   top3_micro_share: number;
   focus_date: string;
@@ -170,7 +170,7 @@ export interface FlexInputsFile {
   dc_ac_ratio?: AssumptionValue & { source_url?: string };
 }
 
-export type PartnerStatus = 'fr_partner' | 'partner_elsewhere' | 'not_partner';
+export type PartnerStatus = 'fr_partner' | 'fr_partner_other_scope' | 'partner_elsewhere' | 'not_partner';
 export interface Brand {
   id: string;
   name: string;
@@ -187,11 +187,13 @@ export interface BrandsFile {
   meta: Meta;
   brands: Brand[];
   reach_fr_partners: number;
-  reach_fr_partners_is_lower_bound: boolean;
+  reach_fr_partners_is_upper_bound: boolean;
   reach_with_elsewhere: number;
   top3_micro_share: number;
   caveats: string[];
   fr_partner_ids?: string[];
+  fr_partner_other_scope_ids?: string[];
+  reach_fr_partners_hidden?: string[];
   partner_elsewhere_ids?: string[];
   sample_note?: string;
 }
@@ -234,7 +236,7 @@ export interface RuleFile {
   meta: Meta;
   fields: Record<string, RuleField>;
   open_questions: { id: string; question: string; status: string; answer: string | null; source_url: string | null }[];
-  timeline: { date: string; label: string; source_url: string }[];
+  timeline: { date: string; label: string; source_url: string; source_name?: string }[];
   thresholds_kw: { focus_min: number; focus_max: number; mid_max: number; commercial_min: number };
 }
 

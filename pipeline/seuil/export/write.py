@@ -173,7 +173,7 @@ def run() -> None:
                          "ceiling_mw": round(sum_bands(ceil), 3), "ceiling_focus_mw": round(ceil["focus"], 3),
                          "by_band": {k: round(v, 3) for k, v in by_band.items()}},
         "reach_fr_partners": brands["reach_fr_partners"],
-        "reach_fr_partners_is_lower_bound": brands["reach_fr_partners_is_lower_bound"],
+        "reach_fr_partners_is_upper_bound": brands["reach_fr_partners_is_upper_bound"],
         "reach_with_elsewhere": brands["reach_with_elsewhere"],
         "top3_micro_share": brands["top3_micro_share"],
         "focus_date": focus_date,
@@ -225,8 +225,8 @@ def run() -> None:
     }, ["register", "pvgis"], "installed_mw is solar MW per band (wind is listed but not sized).")
 
     # ---- routes ----------------------------------------------------------------------------
-    _w("inverter_brands.json", {k: brands[k] for k in ("brands", "reach_fr_partners", "reach_fr_partners_is_lower_bound", "reach_with_elsewhere",
-                                                        "top3_micro_share", "caveats", "fr_partner_ids", "partner_elsewhere_ids", "sample_note")},
+    _w("inverter_brands.json", {k: brands[k] for k in ("brands", "reach_fr_partners", "reach_fr_partners_is_upper_bound", "reach_fr_partners_hidden", "reach_with_elsewhere",
+                                                        "top3_micro_share", "caveats", "fr_partner_ids", "fr_partner_other_scope_ids", "partner_elsewhere_ids", "sample_note")},
        ["hellowatt", "axle_public"])
     inst = routes["installers"]
     _w("installers_by_dept.json", {k: inst[k] for k in ("departments", "thresholds", "domain_label", "unique_sirets_mainland", "retrieved")},

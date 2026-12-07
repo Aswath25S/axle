@@ -32,7 +32,7 @@ const fills = Object.fromEntries(DEPTS.departments.map((x) => [x.code, x.code ==
 const outline = { [d.code]: '#4FBFF5' };
 const hrefs = Object.fromEntries(DEPTS.departments.filter((x) => x.code !== d.code).map((x) => [x.code, `/departments/${x.code}`]));
 const lead = f.solar_count
-  ? `${fmtInt(f.solar_count)} solar site${f.solar_count === 1 ? '' : 's'} of 1–5 MW (${fmtMW(f.solar_mw)} MW) join the rule here on 1 March 2027.`
+  ? `${fmtInt(f.solar_count)} solar site${f.solar_count === 1 ? '' : 's'} of 1–5 MW (${fmtMW(f.solar_mw)} MW) are in scope by size here from 1 March 2027.`
   : `No solar sites of 1–5 MW in ${d.name}.`;
 ---
 <Base title={`${d.name} (${d.code})`} description={`${d.name}: solar sites covered by the French 1 MW curtailment rule, with the 1–5 MW sites ranked.`}>
@@ -57,7 +57,7 @@ const lead = f.solar_count
       <div class="stats cols-3" style="border-top:0">
         <StatTile value={fmtInt(d.home.installations)} label="Home installations <36 kW" what="Installations under 36 kW, from the register's aggregate rows (sum of nbInstallations)." {...reg} note={`${fmtMW(d.home.mw)} MW · not covered`} />
         <StatTile value={fmtInt(d.yield_kwh_kwp)} unit="kWh/kWp" label="Annual solar yield" kind="model" what="Modelled annual output per kWp at the capacity-weighted centre of the department's solar sites (PVGIS, 30° south, 14% losses, 2019–2023 mean)." {...pv} />
-        <StatTile value={fmtInt(d.pv_installers)} label="RGE PV installers" what="Unique companies (SIRET) holding a current RGE qualification for solar PV panels, by address postcode. Counts only." {...rge} />
+        <StatTile value={fmtInt(d.pv_installers)} label="RGE PV installers" what="Unique establishments (SIRET) holding a current RGE qualification for solar PV panels, by address postcode. Counts only." {...rge} />
       </div>
     </div>
   </section>
@@ -105,7 +105,7 @@ const lead = f.solar_count
         </tbody>
       </table>
     ) : <p class="note mt-6">No 1–5 MW sites in this department.</p>}
-    <p class="mt-6"><a class="btn btn-secondary btn-sm max-w-full" style="white-space:normal;height:auto;min-height:36px" href={`/pipeline?dept=${d.code}#list`}>All covered sites in {d.code} on the map →</a></p>
+    <p class="mt-6"><a class="btn btn-secondary btn-sm max-w-full" style="white-space:normal;height:auto;min-height:36px" href={`/pipeline?dept=${d.code}#list`}>All sites in scope in {d.code} on the map →</a></p>
     <p class="small muted mt-6">Register as of {REGISTER_AS_OF_LABEL}. 36 kW–1 MW sites aren't covered by the rule and appear here only as totals.</p>
   </Section>
 </Base>

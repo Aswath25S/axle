@@ -75,7 +75,7 @@ const statusLabel: Record<string, [string, string]> = {
           {tl.map((t) => (
             <li class:list={['timeline-item', t.date <= today && 'past']}>
               <span class="mono timeline-date">{fmtDate(t.date)}</span>
-              <span class="timeline-label">{t.label}<Info what={t.label} source="Légifrance" sourceUrl={t.source_url} kind="fact" /></span>
+              <span class="timeline-label">{t.label}<Info what={t.label} source={t.source_name ?? 'Légifrance'} sourceUrl={t.source_url} kind="fact" /></span>
             </li>
           ))}
         </ol>
@@ -83,7 +83,7 @@ const statusLabel: Record<string, [string, string]> = {
         <h2>Who's covered</h2>
         <p>
           {F('technologies') ? <>{F('technologies')!.value as string}.<Info what="Scope of the stop obligation by technology." source={F('technologies')!.source_name} sourceUrl={F('technologies')!.source_url} asOf={fmtDate(F('technologies')!.retrieved)} kind="fact" /></> : <span class="chip chip-sm chip-outline">To be confirmed</span>}
-          {' '}Only sites with a state-backed purchase contract (obligation d'achat) are covered; sites on CR (complément de rémunération) contracts most likely are not, and today only EDF OA sends stop requests. The national register has no contract-type field, so the counts on this site are <em>in scope by size</em>: {fmtInt(b.mid.count)} sites of 5–10 MW and {fmtInt(b.focus.count)} sites of 1–5 MW ({fmtInt(b.focus.solar_count)} of them solar).<Info what="Mainland sites in service, by installed capacity as reported in the register (AC)." {...reg} />
+          {' '}Only sites with a state-backed purchase contract (obligation d'achat) are covered; sites on CR (complément de rémunération) contracts are not (Code de l'énergie, art. L. 311-12), and as of July 2026 only EDF OA was sending stop requests (CRE). The national register has no contract-type field, so the counts on this site are <em>in scope by size</em>: {fmtInt(b.mid.count)} sites of 5–10 MW and {fmtInt(b.focus.count)} sites of 1–5 MW ({fmtInt(b.focus.solar_count)} of them solar).<Info what="Mainland sites in service, by installed capacity as reported in the register (AC)." {...reg} />
         </p>
 
         <h2>What they must do</h2>

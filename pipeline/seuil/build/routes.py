@@ -39,18 +39,25 @@ def brands_table() -> dict[str, Any]:
             "sources": [s for s in ib["sources"] if s["id"] in b.get("sources", [])],
             "in_other": b["id"] == "other",
         })
+    # Home-solar reach counts only brands whose French launch with Axle covers home solar (status fr_partner).
+    # French partners for other scopes (C&I sites, home batteries) are fr_partner_other_scope and not counted (D-041).
     fr = [b for b in out if b["status"] == "fr_partner"]
-    elsewhere = [b for b in out if b["status"] in ("fr_partner", "partner_elsewhere")]
-    # SolaX (fr_partner) sits inside "Other" with an unknown share → partner reach is a lower bound.
-    solax_hidden = any("solax" in (b.get("contains") or []) for b in ib["brands"]) and partners.get("solax", {}).get("status") == "fr_partner"
+    # A fr_partner with no published share (SolaX) sits inside "Other": its share is at most that remainder, so the
+    # "Other" bucket is counted in full and the reach becomes an upper bound.
+    hidden = [pid for b in ib["brands"] if b.get("verified") for pid in (b.get("contains") or [])
+              if partners.get(pid, {}).get("status") == "fr_partner"]
+    reach_ids = [b["id"] for b in fr] + (["other"] if hidden else [])
+    elsewhere = [b for b in out if b["status"] in ("fr_partner", "fr_partner_other_scope", "partner_elsewhere")]
     top3 = [b for b in out if b["id"] in ("enphase", "apsystems", "hoymiles")]
     return {
         "brands": out,
-        "reach_fr_partners": round(sum(b["share"] for b in fr), 6),
-        "reach_fr_partners_is_lower_bound": bool(solax_hidden),
-        "reach_with_elsewhere": round(sum(b["share"] for b in elsewhere), 6),
+        "reach_fr_partners": round(sum(b["share"] for b in out if b["id"] in reach_ids), 6),
+        "reach_fr_partners_is_upper_bound": bool(hidden),
+        "reach_fr_partners_hidden": hidden,
+        "reach_with_elsewhere": round(sum(b["share"] for b in elsewhere) + (sum(b["share"] for b in out if b["id"] == "other") if hidden else 0), 6),
         "top3_micro_share": round(sum(b["share"] for b in top3), 6),
-        "fr_partner_ids": [b["id"] for b in fr],
+        "fr_partner_ids": reach_ids,
+        "fr_partner_other_scope_ids": [b["id"] for b in out if b["status"] == "fr_partner_other_scope"],
         "partner_elsewhere_ids": [b["id"] for b in out if b["status"] == "partner_elsewhere"],
         "caveats": [
             "Sample of Hello Watt app users who declared their inverter brand (about 70,000 installations).",
@@ -128,7 +135,7 @@ def run() -> dict[str, Any]:
     out = {"brands": brands_table(), "installers": installers_by_dept(home_counts)}
     jsonio.write(INTERIM / "routes.json", out, indent=1)
     b = out["brands"]
-    log.info("reach FR partners %.1f%% (lower bound=%s), with elsewhere %.1f%%, top-3 micro %.1f%%; installers mainland %d, flagged %d",
-             b["reach_fr_partners"] * 100, b["reach_fr_partners_is_lower_bound"], b["reach_with_elsewhere"] * 100, b["top3_micro_share"] * 100,
+    log.info("reach FR home-solar partners %.1f%% (upper bound=%s), with elsewhere %.1f%%, top-3 micro %.1f%%; installers mainland %d, flagged %d",
+             b["reach_fr_partners"] * 100, b["reach_fr_partners_is_upper_bound"], b["reach_with_elsewhere"] * 100, b["top3_micro_share"] * 100,
              out["installers"]["unique_sirets_mainland"], sum(r["flag"] for r in out["installers"]["departments"]))
     return out

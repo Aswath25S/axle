@@ -109,7 +109,7 @@ facts:
 
 
   axle_solaredge_fr_ci:
-    text: "SolarEdge announced it is launching with Axle as its first flexibility partner in France, starting with commercial and industrial (C&I) solar curtailment, with residential batteries to follow (18 Aug 2026)."
+    text: "Axle's blog says SolarEdge is launching with Axle as its first flexibility partner in France, starting with commercial and industrial (C&I) solar curtailment, with residential batteries to follow (18 Aug 2026)."
     source_name: "Axle blog, 18 Aug 2026"
     source_url: https://www.axle.energy/blog/solaredge-from-a-uk-trial-to-flexibility-across-markets-and-borders
     retrieved: 2026-12-05
@@ -131,12 +131,12 @@ facts:
     source_name: "Enphase Energy press release, 16 Mar 2026"
     source_url: https://investor.enphase.com/news-releases/news-release-details/enphase-energy-and-ensol-partner-expand-home-battery-adoption
     extra_sources:
-      - {name: "GlobeNewswire copy (StockTitan)", url: "https://www.stocktitan.net/news/ENPH/enphase-energy-and-ensol-partner-to-expand-home-battery-adoption-in-xwde3gfqv1hc.html"}
-    retrieved: 2026-12-05
+      - {name: "GlobeNewswire copy (finanznachrichten.de)", url: "https://www.finanznachrichten.de/nachrichten-2026-03/67951732-enphase-energy-inc-enphase-energy-and-ensol-partner-to-expand-home-battery-adoption-in-france-399.htm"}
+    retrieved: 2026-12-06
     quote: "world's leading supplier of microinverter-based solar and battery systems ... and virtual power plant (VPP) solutions | Ensol also aggregates enrolled batteries into a virtual power plant (VPP)"
     verified: true
     verified_by: claude-automated
-    note: "investor.enphase.com returns 403 to automated fetches; text verified on the GlobeNewswire copy."
+    note: "investor.enphase.com returns 403 to automated fetches; both quoted sentences and the date verified on the GlobeNewswire copy (6 Dec 2026). A browser check of the primary page is still pending."
 
   fnccr_estimate:
     text: "According to FNCCR, the order brings 1,007 more installations into the scheme: 2.6 GWc of solar PV and 2 GW of wind under purchase-obligation contracts. CRE puts the added capacity at about 4.6 GW in 2027."

@@ -20,8 +20,8 @@ checks:
     verified: true
     verified_by: claude-automated
   wind_onshore_mw:
-    description: "Onshore wind capacity at 30 Sep 2026 (scope not stated on the page; read as national)."
-    value_mw: 24600
+    description: "Onshore wind capacity, mainland France excluding Corsica, at 30 Sep 2026: SDES xlsx 'Total métropole' 24,502.1 MW minus 'Corse' 29.7 MW (the page's headline 24.6 GW is the France total, 24,616.7 MW)."
+    value_mw: 24472.4
     as_of: 2026-09-30
     source_name: "SDES — Tableau de bord éolien, T3 2026"
     source_url: https://www.statistiques.developpement-durable.gouv.fr/tableau-de-bord-eolien-troisieme-trimestre-2026

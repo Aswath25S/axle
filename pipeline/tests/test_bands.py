@@ -33,6 +33,6 @@ def test_missing_capacity_has_no_band():
 def test_rule_status_and_dates():
     r = seed.rule()
     assert rule_info("focus", r) == ("Covered from 1 Mar 2027", "2027-03-01")
-    assert rule_info("mid", r) == ("Covered since 1 Dec 2026", "2026-12-01")
+    assert rule_info("mid", r) == ("Can be asked to stop since 1 Dec 2026", "2026-12-01")
     assert rule_info("large", r)[1] is None
     assert rule_info("commercial", r)[0] == "Not covered"

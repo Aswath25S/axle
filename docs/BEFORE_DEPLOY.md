@@ -111,15 +111,13 @@ These come from SPEC §0 and are easy to break by accident:
   - `axle_partners.yaml`, against Axle's blog posts
 - [ ] **Turn off anything you disagree with.** Set `verified: false` and run `uv run seuil export`; it disappears from the site.
   - Optional: change `verified_by: claude-automated` to your name on the rows you checked.
-- [ ] **Settle the CR-contract question.**
-  - Read the **current** Légifrance text of Code de l'énergie, article L. 311-12. The checker could only see the 2015 version.
-  - If 1° is still purchase contracts (OA) and 2° is still CR, set `q_cr_contracts` → `status: resolved` in `rule.yaml`.
+- [x] **Settle the CR-contract question.** Done 2026-12-07: the current L. 311-12 (in force since 12 Mar 2023) has 1° = purchase contract and 2° = CR, so `q_cr_contracts` is resolved (D-043).
 - [x] **20-site spot-check:** `docs/SPOT_CHECK_M2.md`. Done 2026-12-06: 20/20, plus a full recount against an independent ODRÉ download.
 - [ ] **Your links:** fill `{{EMAIL}}`, `{{LINKEDIN}}` and `{{GITHUB}}` in `data/seed/builder.yaml`, then run `uv run seuil export`.
 - [ ] **About page:** edit the "Why I built this" draft in `site/src/pages/about.astro`.
 - [ ] **Two headlines** (approve or change them):
   - **Home H1:** "Nearly 1,800 French solar sites are about to become controllable." (D-027)
-  - **Routes H1:** "Axle's French partners reach about 6% of home solar." 6% is a minimum, so "under" would be wrong (D-032).
+  - **Routes H1:** "Axle's French partners reach at most about 6% of home solar." Only SolaX's French launch covers home solar, and its share sits inside the 6% "Other" (D-041).
 
 ---
 
@@ -203,7 +201,7 @@ Vercel Analytics is off by default. Leave it off: the spec says no tracking.
    - If you mention EDF OA preparing operators, attribute it to pv magazine. No primary source was found.
 5. **The brand shares are a sample.**
    - They come from Hello Watt app users and cover homes only, nationally.
-   - The 6% partner reach is a minimum, because SolaX's share is unknown.
+   - The 6% partner reach is a ceiling. Only SolaX's French launch covers home solar, and its share sits inside the 6% "Other". SolarEdge (C&I sites) and APsystems (home batteries) are French partners, but not for home solar (D-041).
    - Nothing public says which inverters the 1–5 MW sites use (the "open gap").
 6. **The flexibility numbers are model outputs, not forecasts.**
    - About 1,138 MW at default settings ("a sunny May lunchtime"), of which about 562 MW is from 1–5 MW sites.
@@ -222,10 +220,10 @@ Vercel Analytics is off by default. Leave it off: the spec says no tracking.
    - The /sites-1-5mw countdown switches automatically after 1 March 2027.
    - Around that date, check for a new arrêté.
 10. **Still open,** and shown on /rule under "Still to confirm":
-    - which older contract generations are covered;
-    - CR contracts, until you settle the question in Phase B;
+    - which older contract generations actually receive stop requests (legally all are covered);
     - MW vs MWc;
-    - whether a site of exactly 5 MW falls in the December or March group.
+    - whether the 2027 budget law extends the rule below 1 MW (PLF 2027 art. 82; re-check after the Senate vote and the Conseil constitutionnel decision).
+    - Resolved on 7 Dec 2026: CR contracts are not covered, and a site of exactly 5 MW is in the March group (D-043).
 
 ---
 
@@ -235,9 +233,9 @@ Vercel Analytics is off by default. Leave it off: the spec says no tracking.
 |---|---|
 | 1–5 MW solar sites | 1,789 (4,836 MW) |
 | 1–5 MW onshore wind sites | 258 (listed, not sized) |
-| Sites ≥ 1 MW (all covered bands) | 5,126 (39,074 MW) |
+| Sites ≥ 1 MW (in scope by size) | 5,126 (39,074 MW) |
 | Sites ≥ 10 MW (before the change) | 1,825 |
 | Flexibility, default | ~1,138 MW (1–5 MW: ~562 MW) |
 | Flexibility ceiling | ~21,180 MW |
-| Axle FR partners' share of home inverters | ~6% (minimum) |
-| Top 3 micro brands (none are partners) | ~69% |
+| Home solar Axle's French partners can reach | ≤ ~6% (SolaX only; inside "Other") |
+| Top 3 micro brands (APsystems: French partner for batteries only; Enphase, Hoymiles: no public partnership) | ~69% |

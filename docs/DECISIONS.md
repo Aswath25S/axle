@@ -73,3 +73,31 @@ Newest entries at the bottom of each milestone section.
   - The "Hello Watt / Xpair" source label on Home and /flexibility is now "Hello Watt": Xpair returned 403 and was never used.
   - /rule "never had to respond to the grid" → "can be asked to stop for the first time … The rule mandates no particular control device".
   - /routes open question "EDF's remote-stop requirement" → "EDF OA's stop requests". No remote-control requirement exists in the text.
+
+## Fact check 2 (6–7 Dec 2026; see docs/FACT_CHECK_2.md)
+
+- **D-041 · Partner reach counts only home-solar launches (supersedes D-032).** APsystems announced a partnership with Axle covering France, but for home batteries only (APsystems press release, 22 Sep 2026; Axle's own pages don't list it). SolarEdge's French launch covers C&I curtailment, with home batteries to follow.
+  - **Consistent rule:** a brand counts toward home-solar reach only if its French launch covers home solar.
+  - **New status `fr_partner_other_scope`** ("FR partner · not home solar") for SolarEdge and APsystems. They are not counted, but they can be ticked on Routes to show "what if".
+  - **SolaX** (France covers "both batteries and solar curtailment") is the only `fr_partner`. Its share is unpublished and sits inside the computed "Other" remainder (6%), so the default reach counts all of "Other" and is an **upper bound**.
+  - **Wording:** the Routes H1 reads "at most about 6%", the Home tile shows "≤ 6%", and "None is an Axle partner today" is replaced by a status-by-status line.
+  - **Effect on numbers:** the reach value is unchanged (6%), so the flexibility figures don't move. `not_partner` is labelled "No public partnership", since it rests on the absence of an announcement.
+- **D-042 · "In scope" wording in headlines (supersedes D-027's wording).**
+  - **Home H1:** now "Up to 1,800 French solar sites could soon be asked to stop at negative prices." The register has no contract field, and the law only lets the buyer request a stop.
+  - **Pipeline hero:** "Sites in scope / Every site in the rule's size range".
+  - **1–5 MW and department leads:** "on purchase contracts" and "in scope by size".
+- **D-043 · Rule seed corrections from the second legal check.**
+  - **`q_cr_contracts` resolved:** the current L. 311-12 (in force since 12 Mar 2023) has 1° = purchase contract and 2° = CR. Art. 175 II and the arrêté cite only 1° and L. 314-1.
+  - **`q_exactly_5mw` resolved:** "supérieure à 5" (strictly above) for December leaves 5 MW only in the March group.
+  - **`q_contract_generations`:** adds the law's "y compris si le contrat a été conclu avant…" clause (contracts signed before the law are included), and dates CRE's review to H2 2026.
+  - **Timeline:** rows carry their own source names (two come from CRE, not Légifrance). The 15 Apr 2026 row is sourced to CRE 2026-68 and limited to solar and onshore wind, because offshore wind had stop requests from May 2025.
+  - **New open question `q_plf2027_extension`:** PLF 2027 art. 82 would extend stop requests down to 0.1 MW during 2027. It is pending, not law, as of 7 Dec 2026.
+- **D-044 · Other copy precision.**
+  - **Aggregation wording:** "MW Axle could offer RTE" becomes "MW Axle could aggregate". No source shows Axle selling into RTE mechanisms in France.
+  - **SIRET:** "Unique companies (SIRET)" becomes "Unique establishments (SIRET)".
+  - **Map legend:** notes the fixed point size for 10 MW and over.
+  - **Routes section C:** its absolute claims ("No public … data exists", "is not public") become "We found no public…", with a Hypothesis chip on the EPC/O&M route.
+  - **Flexibility:** "no incumbent aggregator" is labelled as assumed, and the 11:00–16:00 window as illustrative.
+  - **Rule page:** "today only EDF OA sends stop requests" becomes "as of July 2026 … (CRE)".
+  - **Onshore-wind national check:** now mainland excluding Corsica (24,472.4 MW, SDES xlsx), like the solar check. It was the France total of 24.6 GW.
+- **D-045 · 5–10 MW status: "Can be asked to stop since 1 Dec 2026".** The legal step is in force, but on 7 Dec 2026 the builder found no EDF OA notice that stop requests to sites over 5 MW had started. "Covered since" would imply that they had. The Home chip "In force since 1 Dec 2026" stays, because it states the legal fact.

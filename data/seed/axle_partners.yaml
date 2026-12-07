@@ -1,21 +1,25 @@
-# Axle partner status per brand (SPEC §4.6). Read 2026-12-05 (verified_by: claude-automated).
-# fr_partner: publicly launched with Axle in France (sentence naming France recorded).
+# Axle partner status per brand (SPEC §4.6). Read 2026-12-05, re-checked 2026-12-06 (docs/FACT_CHECK_2.md; D-041).
+# fr_partner: publicly launched with Axle in France, and the French launch covers home solar (sentence recorded).
+#   Only these brands count toward home-solar reach.
+# fr_partner_other_scope: publicly launched with Axle in France, but not for home solar (e.g. C&I sites or home
+#   batteries only). Not counted toward home-solar reach.
 # partner_elsewhere: Axle partner (blog or logo wall) but France not confirmed.
-# not_partner: not mentioned on any Axle page read (homepage, /fr, blog index, partner posts, logo wall).
+# not_partner: no partnership found on Axle's pages (homepage, /fr, blog index, partner posts, logo wall) or in a
+#   web search for the brand's own announcements.
 
 partners:
   solaredge:
-    status: fr_partner
+    status: fr_partner_other_scope
     source_url: https://www.axle.energy/blog/solaredge-from-a-uk-trial-to-flexibility-across-markets-and-borders
     date: 2026-08-18
-    quote: "SolarEdge is now launching with Axle as its first flexibility partner in France"
-    note: "France launch starts with commercial and industrial (C&I) solar curtailment; residential batteries to follow."
+    quote: "SolarEdge is now launching with Axle as its first flexibility partner in France, starting with C&I curtailment and with residential batteries to follow."
+    note: "French partner for commercial and industrial (C&I) solar curtailment, with home batteries to follow (Axle blog, 18 Aug 2026). Its French launch does not cover home solar, so it is not counted in home-solar reach."
   solax:
     status: fr_partner
     source_url: https://www.axle.energy/blog/solax-vpp-as-a-service
     date: 2026-07-17
-    quote: "The partnership launched in the UK and France, with more European markets to follow."
-    note: "Also announced 25 Feb 2026: https://www.axle.energy/blog/solax-and-axle-announce-global-partnership. SolaX has no separate share in the brand data (inside 'Other')."
+    quote: "The partnership launched in the UK and France, with more European markets to follow. | In France, the partnership covers both batteries and solar curtailment."
+    note: "The only French launch that covers solar curtailment for homes. Also announced 25 Feb 2026: https://www.axle.energy/blog/solax-and-axle-announce-global-partnership. SolaX has no separate share in the brand data (inside 'Other'), so its share is at most the 'Other' remainder."
   deye:
     status: partner_elsewhere
     source_url: https://www.axle.energy/
@@ -49,12 +53,17 @@ partners:
     source_url: https://www.axle.energy/blog/luxpower
     date: 2026-11-20
     quote: "to give UK homeowners with a LuxPower system access to Axle Energy's Virtual Power Plant"
-  enphase: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  apsystems: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  hoymiles: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  huawei: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  sma: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  bourgeois_global: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  fronius: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  sofar: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (5 Dec 2026)."}
-  other: {status: not_partner, source_url: null, quote: "Bucket of other brands; contains SolaX (fr_partner) with an unknown share, so partner reach is a lower bound."}
+  enphase: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  apsystems:
+    status: fr_partner_other_scope
+    source_url: https://apsystems.com/apsystems-and-axle-energy-announce-strategic-partnership-to-accelerate-vpp-integration/
+    date: 2026-09-22
+    quote: "APsystems ... has entered into a strategic partnership with Axle Energy ... to accelerate the integration of residential energy storage systems into VPP services for APsystems solar powered households in the UK , France and the Netherlands"
+    note: "French partner for home batteries only (APsystems press release, 22 Sep 2026; not listed on Axle's own pages). Microinverters and solar curtailment are not mentioned, so it is not counted in home-solar reach."
+  hoymiles: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  huawei: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  sma: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  bourgeois_global: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  fronius: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  sofar: {status: not_partner, source_url: https://www.axle.energy/blog, quote: "Not mentioned on any Axle page read (re-read 6 Dec 2026); no partnership announcement found."}
+  other: {status: not_partner, source_url: null, quote: "Bucket of other brands; contains SolaX (fr_partner) with an unknown share. SolaX's share is at most this remainder, so home-solar reach is an upper bound."}
