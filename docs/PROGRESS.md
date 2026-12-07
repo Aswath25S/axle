@@ -43,7 +43,7 @@ Read this first. It says where the build stands so a new session can pick up.
 - ✅ Funnel log: `data/interim/funnel_log.json` (143,712 rows → 137,390 solar+onshore wind → 137,382 in service → 134,124 mainland → 33,227 aggregate home rows + 100,897 individual → 5,126 sites ≥ 1 MW).
 - ✅ Located: **100%** of 5,126 sites ≥ 1 MW (target > 98%); 0 unlocated.
 - ✅ Band counts: focus 2,047 (1,789 solar / 258 wind; 5,698 MW), mid 1,254 (9,871 MW), large 1,825 (23,505 MW); commercial 95,744 (14,415 MW); home 1,174,087 installations (6,092 MW). Onshore wind ≥ 1 MW = 24.6 GW, matching SDES's 24.6 GW.
-- ✅ 20-site spot-check list prepared: `docs/SPOT_CHECK_M2.md` (automated re-read 20/20 match; one row also confirmed against ODRÉ's live API). **Human check pending.**
+- ✅ 20-site spot-check list prepared: `docs/SPOT_CHECK_M2.md` (automated re-read 20/20 match; one row also confirmed against ODRÉ's live API). **Done 2026-12-06:** 20/20 against an independent ODRÉ download, plus a full recount (see the result log).
 - ✅ Soft check: register mainland solar 34,918.5 MW vs SDES 34,397.5 MW (excl. Corsica) → **+1.51%** (within 10%).
 - ✅ pytest 16/16 (band boundaries at 36 kW, 1/5/10 MW; mainland filter; aggregation; jitter determinism and ≤ 1.5 km).
 
@@ -105,7 +105,6 @@ Read this first. It says where the build stands so a new session can pick up.
 - **Still `verified: false`:** none. `fnccr_estimate` is now verified against FNCCR's own page, and it is still not shown on the site.
 - **`q_cr_contracts`:** read the current Légifrance text of Code de l'énergie L. 311-12. If 2° is still the CR contract, mark the question `resolved`.
 - **Publish-day re-checks:** `axle_fr_no_rule` and the partner statuses in `axle_partners.yaml` are point-in-time claims about Axle's site. Re-read them on the day you deploy.
-- **M2 spot-check:** open `docs/SPOT_CHECK_M2.md`, check the 20 sites against the ODRÉ links, tick the last column (~15 min).
 - **M6 two-person test:** follow `docs/HUMAN_TEST_M6.md` (~10 min).
 - **`data/seed/builder.yaml`:** fill `{{EMAIL}}`, `{{LINKEDIN}}`, `{{GITHUB}}`, then `uv run seuil export` and rebuild (links appear on /about).
 - **Edit the "Why I built this" text** on `/about` (`site/src/pages/about.astro`): it's a first-person draft.

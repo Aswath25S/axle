@@ -114,7 +114,7 @@ These come from SPEC §0 and are easy to break by accident:
 - [ ] **Settle the CR-contract question.**
   - Read the **current** Légifrance text of Code de l'énergie, article L. 311-12. The checker could only see the 2015 version.
   - If 1° is still purchase contracts (OA) and 2° is still CR, set `q_cr_contracts` → `status: resolved` in `rule.yaml`.
-- [ ] **20-site spot-check:** `docs/SPOT_CHECK_M2.md` (~15 min). Compare each site with its ODRÉ link.
+- [x] **20-site spot-check:** `docs/SPOT_CHECK_M2.md`. Done 2026-12-06: 20/20, plus a full recount against an independent ODRÉ download.
 - [ ] **Your links:** fill `{{EMAIL}}`, `{{LINKEDIN}}` and `{{GITHUB}}` in `data/seed/builder.yaml`, then run `uv run seuil export`.
 - [ ] **About page:** edit the "Why I built this" draft in `site/src/pages/about.astro`.
 - [ ] **Two headlines** (approve or change them):
