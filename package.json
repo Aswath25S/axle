@@ -1,0 +1,19 @@
+{
+  "name": "seuil",
+  "private": true,
+  "description": "Root shortcuts: every script runs the same-named script in site/ (the Astro site). Extra arguments pass through, e.g. npm run dev -- --host.",
+  "scripts": {
+    "dev": "npm --prefix site run dev --",
+    "build": "npm --prefix site run build --",
+    "preview": "npm --prefix site run preview --",
+    "check": "npm --prefix site run check --",
+    "test": "npm --prefix site run test --",
+    "test:e2e": "npm --prefix site run test:e2e --",
+    "feedback:open": "npm --prefix site run feedback:open --",
+    "feedback:show": "npm --prefix site run feedback:show --",
+    "feedback:kind": "npm --prefix site run feedback:kind --",
+    "feedback:done": "npm --prefix site run feedback:done --",
+    "feedback:prune": "npm --prefix site run feedback:prune --",
+    "setup": "npm --prefix site install"
+  }
+}

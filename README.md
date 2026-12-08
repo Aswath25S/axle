@@ -12,6 +12,8 @@
 
 ## Run the site
 
+From the repo root, `npm run dev`, `build`, `preview`, `test`, `test:e2e` and the `feedback:*` scripts are shortcuts for the same scripts in `site/` (root `package.json`). Install once with `npm run setup`. Or work inside `site/`:
+
 ```sh
 cd site
 npm install
