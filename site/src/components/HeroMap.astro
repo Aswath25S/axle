@@ -1,0 +1,27 @@
+---
+// Home hero map (feedback F-005, D-050): every 1–5 MW solar site as a coral dot on mainland France, rendered at
+// build time. All dots are drawn as one SVG path (one DOM node) to keep the page light. Locations are approximate
+// (commune centre, small offset where sites share a commune).
+import geoRaw from '../../public/data/departments.geojson?raw';
+import { rewind, fitProjection, makeProjection, pathFor, MAP_W, MAP_H } from '../lib/map';
+
+interface Props { points: { lat: number; lon: number }[]; label: string }
+const { points, label } = Astro.props;
+const geo = rewind(JSON.parse(geoRaw));
+const proj = makeProjection(fitProjection(geo, MAP_W, MAP_H, 8));
+const path = pathFor(proj);
+const depts = geo.features.map((f: unknown) => path(f as never) ?? '').filter(Boolean).join('');
+const R = 2.6;
+const dots = points
+  .map((p) => proj([p.lon, p.lat]))
+  .filter((xy): xy is [number, number] => !!xy)
+  .map(([x, y]) => `M${(x - R).toFixed(1)} ${y.toFixed(1)}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0`)
+  .join('');
+---
+<figure class="hero-map">
+  <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <path d={depts} fill="#EAF2F8" stroke="#ffffff" stroke-width="1" />
+    <path d={dots} fill="var(--coral)" fill-opacity="0.7" stroke="#ffffff" stroke-width="0.4" />
+  </svg>
+  <figcaption><slot /></figcaption>
+</figure>

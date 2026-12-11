@@ -1,6 +1,6 @@
-# axle
+# French Solar Curtailment Map
 
-**seuil** — an independent, fully static demo showing which French solar sites the new 1 MW curtailment rule makes controllable, how much flexibility they hold (MW only), and which partners and channels reach them. Built from public open data. Not affiliated with or endorsed by Axle Energy.
+An independent, fully static demo showing which French solar sites the new 1 MW curtailment rule makes controllable, how much flexibility they hold (MW only), and which partners and channels reach them. Built from public open data. Not affiliated with or endorsed by Axle Energy.
 
 - Build spec: [SPEC.md](SPEC.md) · progress: [docs/PROGRESS.md](docs/PROGRESS.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 

@@ -1,13 +1,18 @@
 ---
 // Every page opens with eyebrow, conclusion H1 and one-sentence subhead before any controls (SPEC §8.1).
+// Optional "aside" slot: a visual in the right half on wide screens (Home map, feedback F-005).
 interface Props { eyebrow: string; wash?: boolean; compact?: boolean }
 const { eyebrow, wash = true, compact = false } = Astro.props;
+const hasAside = Astro.slots.has('aside');
 ---
 <section class:list={[wash && 'wash', compact ? 'pt-12 pb-10 md:pt-16 md:pb-14' : 'pt-14 pb-14 md:pt-24 md:pb-20']}>
-  <div class="container-x">
-    <span class="eyebrow">{eyebrow}</span>
-    <h1 class="h1" style="max-width:20ch"><slot name="title" /></h1>
-    <p class="subhead mt-6"><slot name="sub" /></p>
-    <slot />
+  <div class:list={['container-x', hasAside && 'hero-split']}>
+    <div>
+      <span class="eyebrow">{eyebrow}</span>
+      <h1 class="h1" style="max-width:20ch"><slot name="title" /></h1>
+      <p class="subhead mt-6"><slot name="sub" /></p>
+      <slot />
+    </div>
+    {hasAside && <div class="hero-aside"><slot name="aside" /></div>}
   </div>
 </section>

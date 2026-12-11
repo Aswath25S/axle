@@ -123,7 +123,7 @@ a {
   font-weight: 600;
 }
 .h1 {
-  font-size: 40px;
+  font-size: 36px;
   font-weight: 600;
   text-wrap: balance;
 }
@@ -138,8 +138,9 @@ a {
   font-weight: 600;
 }
 @media (min-width: 768px) {
+  /* 64 → 54 px (feedback F-007, D-051). */
   .h1 {
-    font-size: 64px;
+    font-size: 54px;
   }
   .h2 {
     font-size: 48px;
@@ -200,12 +201,15 @@ a {
   text-decoration: none;
 }
 .wordmark-text {
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 26px;
-  letter-spacing: -0.05em;
+  font-size: 17px;
+  letter-spacing: -0.03em;
   color: var(--ink);
-  line-height: 1;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
 /* ---------- Header ---------- */
@@ -265,7 +269,7 @@ a {
 @media (min-width: 1180px) {
   .nav-main {
     display: flex;
-    gap: 22px;
+    gap: 20px;
   }
   .header-actions {
     display: flex;
@@ -765,15 +769,25 @@ a.feature-card:hover {
 }
 .stat-label {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  margin-top: 12px;
+  align-items: flex-end;
+  margin-bottom: 14px;
+  line-height: 1.5;
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+/* In a row of tiles, labels sit on a common baseline so the numbers line up (up to two label lines). */
+@media (min-width: 640px) {
+  .stats .stat-label {
+    min-height: 3em;
+  }
+}
+.stat-label > span > * {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 .stat-note {
   margin-top: 6px;
@@ -1295,6 +1309,15 @@ details.disclosure[open] > summary::after {
 .site-footer li + li {
   margin-top: 8px;
 }
+.site-footer .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  max-width: 44rem;
+}
+.site-footer .footer-links li + li {
+  margin-top: 0;
+}
 .site-footer a {
   text-decoration: none;
   color: var(--ink-2);
@@ -1306,6 +1329,142 @@ details.disclosure[open] > summary::after {
   font-size: 13px;
   color: var(--muted);
   line-height: 1.5;
+}
+
+/* ---------- Hero with a visual on the right (Home map, F-005) ---------- */
+.hero-split {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .hero-split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 48px;
+  }
+}
+.hero-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+}
+.hero-map figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.hero-map figcaption > * {
+  vertical-align: middle;
+}
+.hero-map .dot-key {
+  display: inline-block;
+  margin-right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  opacity: 0.8;
+}
+
+/* ---------- Share bars: installations vs capacity (Home, F-011) ---------- */
+.share-row + .share-row {
+  margin-top: 28px;
+}
+.share-bar {
+  display: flex;
+  height: 40px;
+  margin-top: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--grey-2);
+}
+.share-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-right: 2px solid #fff;
+}
+.share-bar > span:last-child {
+  border-right: 0;
+}
+.share-legend {
+  display: grid;
+  gap: 10px 24px;
+  margin-top: 28px;
+}
+@media (min-width: 640px) {
+  .share-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .share-legend {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.share-legend .sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+
+/* ---------- Page directory (Home, F-012/F-014) ---------- */
+.page-links {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .page-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .page-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.page-link {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 8px);
+  background: var(--surface);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.page-link:hover,
+.page-link:focus-visible {
+  border-color: var(--blue);
+  background: #fff;
+}
+.page-link .icon-tile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--blue-strong);
+}
+.page-link .title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* ---------- Funnel bars ---------- */

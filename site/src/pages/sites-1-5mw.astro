@@ -7,6 +7,7 @@ import Slider from '../components/Slider.astro';
 import ScopeNote from '../components/ScopeNote.astro';
 import Info from '../components/Info.astro';
 import Chip from '../components/Chip.astro';
+import { CSV_NAME } from '../lib/site';
 import { HEADLINE, FLEX, prov, loadSites, REGISTER_AS_OF_LABEL } from '../lib/data';
 import { fmtInt, fmtMW, fmtPct } from '../lib/format';
 import { renderPlot, Plot } from '../lib/plotServer';
@@ -125,7 +126,7 @@ const inForce = days <= 0;
           <p class="small" aria-live="polite"><strong id="list-count" style="color:var(--ink)">…</strong> <span class="muted" id="list-count-sub">sites match</span> <ScopeNote /></p>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn btn-primary btn-sm" id="dl-filtered">Download filtered CSV</button>
-            <a class="btn btn-secondary btn-sm" href="/data/sites.csv" download="seuil-sites-1mw-plus.csv">Full CSV</a>
+            <a class="btn btn-secondary btn-sm" href="/data/sites.csv" download={CSV_NAME}>Full CSV</a>
           </div>
         </div>
         <div class="mt-4" id="list-table" aria-busy="true"><p class="muted small py-10">Loading the site list…</p></div>

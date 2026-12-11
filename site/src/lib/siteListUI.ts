@@ -145,7 +145,7 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
   });
   $('dl-filtered')?.addEventListener('click', () => {
     const csv = toCsv(CSV_COLUMNS, csvRows(ranked, weightsOf(state)));
-    downloadText(`seuil-${opts.mode === 'priority' ? 'sites-1-5mw' : 'sites'}-filtered.csv`, csv);
+    downloadText(`french-solar-curtailment-${opts.mode === 'priority' ? 'sites-1-5mw' : 'sites'}-filtered.csv`, csv);
   });
 
   function update(scroll = false) {

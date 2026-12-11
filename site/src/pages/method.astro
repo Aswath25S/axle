@@ -39,7 +39,7 @@ const cleanDetail = (d?: string) => (d ?? '').split('|').filter((x) => !/Start a
 const fmtVal = (v: unknown) => (typeof v === 'number' ? fmtInt(v) : v === null || v === undefined ? '' : String(v));
 const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '2019–2023';
 ---
-<Base title="Method" description="How Seuil was built: pipeline, sources, definitions, validation checks and limits.">
+<Base title="Method" description="How this map was built: pipeline, sources, definitions, validation checks and limits.">
   <Hero eyebrow="Method and limits">
     <Fragment slot="title">How this was built, and what it can't tell you.</Fragment>
     <Fragment slot="sub">Public data only, one pipeline, every number traceable. Here are the steps, the sources, the checks and the limits.</Fragment>
@@ -65,7 +65,7 @@ const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '
     </ol>
   </Section>
 
-  <Section eyebrow="Data sources" title="What went in" tight>
+  <Section eyebrow="Data sources" title="What went in" tight id="sources">
     <table class="data-table cards mt-8">
       <thead><tr><th>Source</th><th>Used for</th><th>As of</th><th>Licence</th></tr></thead>
       <tbody>
@@ -79,6 +79,12 @@ const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '
         ))}
       </tbody>
     </table>
+    <h3 class="h3 mt-10">Attributions</h3>
+    <ul class="mt-4 flex flex-col gap-2 small">
+      {META.sources.map((s) => (
+        <li><a class="prose-link" href={s.url} target="_blank" rel="noopener">{s.attribution}</a></li>
+      ))}
+    </ul>
     <p class="small muted mt-4">No paid services or API keys. Installer data is used as counts per department only; no names of people or companies are shown, and no owner data is added.</p>
   </Section>
 

@@ -1,43 +1,30 @@
 ---
+// Compact footer (feedback F-013, D-048): the full source list with attributions and licences lives on /method
+// ("Data sources"); the footer keeps a one-line credit so every page still attributes its sources (SPEC §11).
 import Wordmark from './Wordmark.astro';
-import { NAV, DISCLAIMER } from '../lib/site';
+import { NAV, DISCLAIMER, CSV_NAME } from '../lib/site';
 import { META } from '../lib/data';
 import { fmtDate } from '../lib/format';
 ---
 <footer class="site-footer mt-auto">
-  <div class="container-x py-16">
-    <div class="grid gap-10 md:grid-cols-12">
-      <div class="md:col-span-3">
+  <div class="container-x py-12">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+      <div style="max-width:22rem">
         <Wordmark />
-        <p class="small muted mt-4" style="max-width:18rem">Which French solar sites the 1 MW rule makes controllable, and what stands between them and a flexibility aggregator.</p>
+        <p class="small muted mt-3">Which French solar sites the 1 MW rule makes controllable, and what stands between them and a flexibility aggregator.</p>
       </div>
-      <div class="md:col-span-2">
-        <h2>Pages</h2>
-        <ul>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
           <li><a href="/">Home</a></li>
           {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/data/sites.csv" download={CSV_NAME}>Download sites.csv</a></li>
         </ul>
-      </div>
-      <div class="md:col-span-4">
-        <h2>Data sources</h2>
-        <ul class="small">
-          {META.sources.map((s) => (
-            <li><a href={s.url} rel="noopener" target="_blank">{s.attribution}</a></li>
-          ))}
-        </ul>
-      </div>
-      <div class="md:col-span-3">
-        <h2>About</h2>
-        <ul>
-          <li><a href="/about">About this demo</a></li>
-          <li><a href="/method">Method and limits</a></li>
-          <li><a href="/data/sites.csv" download="seuil-sites-1mw-plus.csv">Download sites.csv</a></li>
-        </ul>
-      </div>
+      </nav>
     </div>
-    <div class="mt-12 pt-8" style="border-top:1px solid var(--line)">
+    <div class="mt-8 pt-6 flex flex-col gap-2" style="border-top:1px solid var(--line)">
       <p class="disclaimer" data-disclaimer>{DISCLAIMER}</p>
-      <p class="disclaimer mt-3">Data snapshot: register as of {fmtDate(META.register_as_of)} · built {fmtDate(META.snapshot_date)}. Locations are approximate (commune centre). Site counts are “in scope by size”: the register has no contract-type field.</p>
+      <p class="disclaimer">Data: RTE national register via ODRÉ (Licence Ouverte / Etalab 2.0), PVGIS © European Union, ADEME RGE, geo.api.gouv.fr, france-geojson, SDES, Hello Watt, Légifrance. <a href="/method#sources" style="text-decoration:underline">Full sources and licences</a>.</p>
+      <p class="disclaimer">Register as of {fmtDate(META.register_as_of)} · built {fmtDate(META.snapshot_date)}. Locations are approximate (commune centre). Site counts are “in scope by size”: the register has no contract-type field.</p>
     </div>
   </div>
 </footer>

@@ -155,7 +155,7 @@ Do these on the finished version, close to deploy day.
 
 The site is fully static: `output: 'static'`, no adapter and no server code. The data JSON is committed in `site/public/data/`, so Vercel doesn't need Python or the pipeline.
 
-1. Import the GitHub repo into Vercel.
+1. Import the GitHub repo into Vercel. Name the project after the site, e.g. `french-solar-curtailment`, not "axle" (D-046).
 2. Set these project settings:
    - **Root directory:** `site`
    - **Framework preset:** Astro

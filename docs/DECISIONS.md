@@ -101,3 +101,22 @@ Newest entries at the bottom of each milestone section.
   - **Rule page:** "today only EDF OA sends stop requests" becomes "as of July 2026 … (CRE)".
   - **Onshore-wind national check:** now mainland excluding Corsica (24,472.4 MW, SDES xlsx), like the solar check. It was the France total of 24.6 GW.
 - **D-045 · 5–10 MW status: "Can be asked to stop since 1 Dec 2026".** The legal step is in force, but on 7 Dec 2026 the builder found no EDF OA notice that stop requests to sites over 5 MW had started. "Covered since" would imply that they had. The Home chip "In force since 1 Dec 2026" stays, because it states the legal fact.
+
+## Builder feedback round 1 (11 Dec 2026; notes F-001 to F-014)
+
+- **D-046 · Public name: "French Solar Curtailment Map"** (F-001, F-002, F-003; chosen by the builder from three options).
+  - **Where it appears:** the header and footer wordmark (set on two lines, with no "1 MW" chip), page titles and the CSV download names.
+  - **Code name:** "seuil" stays as the internal name of the pipeline package and its CLI (`uv run seuil …`).
+  - **Deploy:** name the Vercel project to match, e.g. `french-solar-curtailment`.
+- **D-047 · Snapshot stamp removed from the header** (F-004). This deviates from SPEC §8.1/§9.3, to make room for the nav. The register date still appears in the footer, on Method, and in every ⓘ.
+- **D-048 · Compact footer** (F-013).
+  - The source list moved to /method "Data sources" (`#sources`), with a new "Attributions" list carrying each source's full attribution string.
+  - The footer keeps a one-line credit naming every source and linking to the full list, so every page still attributes (SPEC §11, Licence Ouverte).
+  - Pages are shown as a single wrapped row of links.
+- **D-049 · Stat tiles: label above the number, in ink, 13 px / 500** (F-009). Applied in the shared `StatTile` component, so every page changes together. In a row, labels are bottom-aligned so the numbers line up. Home tile 4 is now labelled "Home solar via Axle's current French partners" (F-010).
+- **D-050 · Home hero map** (F-005). The right half of the hero shows every 1–5 MW solar site (1,789) as a coral dot on mainland France. It is built at build time as one SVG path, with an "approximate locations" caption, an ⓘ and a link to /pipeline. About is now a nav item (F-006), and the "How this was built" button is removed (F-008; Method is in the nav).
+- **D-051 · H1 64 → 54 px desktop, 40 → 36 px mobile** (F-007). Applied site-wide for consistency.
+- **D-052 · Home sections** (F-011, F-012, F-014).
+  - **Chart:** the funnel is replaced by two 100% bars, share of solar installations vs share of solar capacity by size band, from `headline.json`, with a screen-reader table. The builder chose this over keeping the funnel or a treemap.
+  - **Lead sentence:** "1–5 MW solar sites are 0.1% of installations but 14% of capacity".
+  - **Removed:** "What this adds / Three things Axle doesn't publish yet" and "How it works". They are replaced by "What's on this site", one card per page describing what that page does. This deviates from SPEC §8.2's Home layout, at the builder's request: the project is framed as an add-on, not by what Axle doesn't do.

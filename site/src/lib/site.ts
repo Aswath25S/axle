@@ -6,9 +6,12 @@ export const NAV = [
   { href: '/flexibility', label: 'Flexibility' },
   { href: '/routes', label: 'Routes' },
   { href: '/method', label: 'Method' },
+  { href: '/about', label: 'About' },
 ];
 
 export const DISCLAIMER =
   'Independent demo by Aswath Suresh, built for the Founders Associate application at Axle Energy. Not affiliated with or endorsed by Axle Energy. Built from public open data; all figures are estimates with stated sources and assumptions.';
 
-export const SITE_NAME = 'seuil';
+// Public name (feedback F-001/F-002, D-046). The internal code name "seuil" stays in the pipeline package.
+export const SITE_NAME = 'French Solar Curtailment Map';
+export const CSV_NAME = 'french-solar-curtailment-sites-1mw-plus.csv';
