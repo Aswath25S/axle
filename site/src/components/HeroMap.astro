@@ -2,15 +2,30 @@
 // Home hero map (feedback F-005, D-050): every 1–5 MW solar site as a coral dot on mainland France, rendered at
 // build time. All dots are drawn as one SVG path (one DOM node) to keep the page light. Locations are approximate
 // (commune centre, small offset where sites share a commune).
+// F-015 (D-053): each department is a link to its page. Hover or keyboard focus highlights it and shows a small card
+// with its 1–5 MW solar count and MW (from dept_summary.json, the same numbers as the department page).
 import geoRaw from '../../public/data/departments.geojson?raw';
 import { rewind, fitProjection, makeProjection, pathFor, MAP_W, MAP_H } from '../lib/map';
+import { DEPTS } from '../lib/data';
+import { fmtInt, fmtMW } from '../lib/format';
 
 interface Props { points: { lat: number; lon: number }[]; label: string }
 const { points, label } = Astro.props;
 const geo = rewind(JSON.parse(geoRaw));
 const proj = makeProjection(fitProjection(geo, MAP_W, MAP_H, 8));
 const path = pathFor(proj);
-const depts = geo.features.map((f: unknown) => path(f as never) ?? '').filter(Boolean).join('');
+const byCode = new Map(DEPTS.departments.map((d) => [d.code, d]));
+interface Feat { code: string; name: string; stat: string; linked: boolean; d: string }
+const feats: Feat[] = geo.features
+  .map((f: { properties: { code: string; nom: string } }) => {
+    const d = byCode.get(f.properties.code);
+    const n = d?.bands.focus.solar_count ?? 0;
+    const mw = d?.bands.focus.solar_mw ?? 0;
+    const name = d?.name ?? f.properties.nom;
+    const stat = n ? `${fmtInt(n)} solar site${n === 1 ? '' : 's'} of 1–5 MW · ${fmtMW(mw, { dp: 0 })} MW` : 'No solar sites of 1–5 MW';
+    return { code: f.properties.code, name, stat, linked: !!d, d: path(f as never) ?? '' };
+  })
+  .filter((f: Feat) => f.d);
 const R = 2.6;
 const dots = points
   .map((p) => proj([p.lon, p.lat]))
@@ -19,9 +34,66 @@ const dots = points
   .join('');
 ---
 <figure class="hero-map">
-  <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
-    <path d={depts} fill="#EAF2F8" stroke="#ffffff" stroke-width="1" />
-    <path d={dots} fill="var(--coral)" fill-opacity="0.7" stroke="#ffffff" stroke-width="0.4" />
-  </svg>
+  <div class="hero-map-stage">
+    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group" aria-label={label} preserveAspectRatio="xMidYMid meet">
+      <g class="hm-depts">
+        {feats.map((f) => f.linked ? (
+          <a href={`/departments/${f.code}`} aria-label={`${f.name} (${f.code}): ${f.stat}. Open the department page.`} data-name={`${f.name} (${f.code})`} data-stat={f.stat}>
+            <path class="hm-dept" d={f.d} />
+          </a>
+        ) : (
+          <path class="hm-dept" d={f.d} />
+        ))}
+      </g>
+      <path class="hm-dots" d={dots} />
+    </svg>
+    <div class="hm-tip" role="presentation" hidden>
+      <strong class="hm-tip-name"></strong>
+      <span class="hm-tip-stat"></span>
+      <span class="hm-tip-cta">Click to open</span>
+    </div>
+  </div>
   <figcaption><slot /></figcaption>
 </figure>
+
+<script>
+  // Hover card for the Home map (F-015). Purely decorative: every department link carries the same text in aria-label.
+  document.querySelectorAll<HTMLElement>('.hero-map').forEach((fig) => {
+    const stage = fig.querySelector<HTMLElement>('.hero-map-stage')!;
+    const tip = fig.querySelector<HTMLElement>('.hm-tip')!;
+    const nameEl = tip.querySelector<HTMLElement>('.hm-tip-name')!;
+    const statEl = tip.querySelector<HTMLElement>('.hm-tip-stat')!;
+    const place = (x: number, y: number) => {
+      const box = stage.getBoundingClientRect();
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      let left = x - box.left + 14;
+      let top = y - box.top - h - 12;
+      if (left + w > box.width) left = x - box.left - w - 14;
+      if (top < 0) top = y - box.top + 16;
+      tip.style.transform = `translate(${Math.max(0, Math.round(left))}px, ${Math.round(top)}px)`;
+    };
+    const show = (a: Element) => {
+      nameEl.textContent = a.getAttribute('data-name');
+      statEl.textContent = a.getAttribute('data-stat');
+      tip.hidden = false;
+    };
+    const hide = () => { tip.hidden = true; };
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const a = (e.target as Element).closest('a[data-name]');
+      if (!a) return hide();
+      show(a);
+      place(e.clientX, e.clientY);
+    });
+    stage.addEventListener('pointerleave', hide);
+    stage.addEventListener('focusin', (e) => {
+      const a = (e.target as Element).closest('a[data-name]');
+      if (!a) return;
+      show(a);
+      const r = a.getBoundingClientRect();
+      place(r.left + r.width / 2, r.top + r.height / 2);
+    });
+    stage.addEventListener('focusout', hide);
+  });
+</script>

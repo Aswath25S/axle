@@ -123,7 +123,7 @@ a {
   font-weight: 600;
 }
 .h1 {
-  font-size: 36px;
+  font-size: 32px; /* F-016: was 36 */
   font-weight: 600;
   text-wrap: balance;
 }
@@ -140,7 +140,7 @@ a {
 @media (min-width: 768px) {
   /* 64 → 54 px (feedback F-007, D-051). */
   .h1 {
-    font-size: 54px;
+    font-size: 44px; /* F-016: was 54 */
   }
   .h2 {
     font-size: 48px;
@@ -151,14 +151,14 @@ a {
 }
 .subhead {
   color: var(--muted);
-  font-size: 18px;
-  line-height: 1.55;
-  max-width: 46rem;
+  font-size: 17px; /* F-016: was 18 / 20 */
+  line-height: 1.6;
+  max-width: 42rem;
   text-wrap: pretty;
 }
 @media (min-width: 768px) {
   .subhead {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 .mono {
@@ -1349,23 +1349,111 @@ details.disclosure[open] > summary::after {
   height: auto;
   max-height: 460px;
 }
-.hero-map figcaption {
-  margin-top: 10px;
+.hero-map-stage {
+  position: relative;
+}
+.hm-dept {
+  fill: #eaf2f8;
+  stroke: #ffffff;
+  stroke-width: 1;
+  transition: fill var(--dur) var(--ease);
+}
+.hm-depts a {
+  cursor: pointer;
+  outline: none;
+}
+.hm-depts a:hover .hm-dept,
+.hm-depts a:focus-visible .hm-dept {
+  fill: #b9dcf2;
+}
+.hm-depts a:focus-visible .hm-dept {
+  stroke: var(--blue-strong);
+  stroke-width: 2;
+}
+.hm-dots {
+  fill: var(--coral);
+  fill-opacity: 0.7;
+  stroke: #ffffff;
+  stroke-width: 0.4;
+  pointer-events: none;
+}
+.hm-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  max-width: 240px;
+  padding: 10px 12px;
+  background: var(--dark);
+  color: #ffffff;
+  border-radius: var(--radius-card);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(14, 15, 17, 0.18);
+}
+.hm-tip[hidden] {
+  display: none;
+}
+.hm-tip-name {
+  font-weight: 600;
+}
+.hm-tip-cta {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9fd8f7;
+}
+/* F-017: caption as two tidy lines, with a smaller ⓘ */
+.hero-map figcaption {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
 }
-.hero-map figcaption > * {
-  vertical-align: middle;
+.hm-cap-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 2px;
+}
+.hm-cap-line:first-child {
+  flex-wrap: nowrap;
+  column-gap: 8px;
 }
 .hero-map .dot-key {
-  display: inline-block;
-  margin-right: 6px;
-  width: 10px;
-  height: 10px;
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--coral);
   opacity: 0.8;
+}
+.hm-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .hm-hint-hover {
+    display: none;
+  }
+  .hm-hint-touch {
+    display: inline;
+  }
+}
+.info-sm .info-btn {
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  vertical-align: -5px;
 }
 
 /* ---------- Share bars: installations vs capacity (Home, F-011) ---------- */
@@ -1568,4 +1656,15 @@ details.disclosure[open] > summary::after {
 }
 .article-main .compare-card .compare-title {
   padding-right: 0;
+}
+
+/* ---------- Alternating section backgrounds (F-018, D-056) ----------
+   Every second content section (Section component) on a page gets a tinted band, so a new section reads as new.
+   Dark sections are skipped in the count. Text greys are darkened inside the band to keep AA contrast
+   (#4b5563 is 6.6:1 on #e9f0f6; blue-strong 4.7:1; coral-strong 4.5:1). */
+#main > .page-band:not(.dark-section):nth-child(even of .page-band:not(.dark-section)) {
+  --muted: #4b5563;
+  --color-muted: #4b5563;
+  background: var(--band-alt);
+  border-block: 1px solid #d8e3ec;
 }

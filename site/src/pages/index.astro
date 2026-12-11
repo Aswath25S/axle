@@ -62,8 +62,8 @@ const PAGES = [
       <span class="chip chip-dark">&gt;5 MW · In force since 1 Dec 2026</span>
     </div>
     <HeroMap slot="aside" points={focusSolar} label={`Map of mainland France with ${fmtInt(focusSolar.length)} solar sites of 1–5 MW shown as dots`}>
-      <span class="dot-key" aria-hidden="true"></span>
-      <span>Each dot is a 1–5 MW solar site ({fmtInt(focusSolar.length)}). Approximate locations (commune centre).</span><Info what="In-service solar installations of 1–5 MW in mainland France, placed at their commune centre (small offset where several share a commune)." {...reg} /> <a class="prose-link" href="/pipeline">Open the full map →</a>
+      <span class="hm-cap-line"><span class="dot-key" aria-hidden="true"></span><span>Each dot is a 1–5 MW solar site ({fmtInt(focusSolar.length)}), placed at its commune centre.<Info size="sm" align="right" label="About this map" what="In-service solar installations of 1–5 MW in mainland France, placed at their commune centre (small offset where several share a commune)." {...reg} /></span></span>
+      <span class="hm-cap-line"><span><span class="hm-hint-hover">Hover a department for its count, click to open it.</span><span class="hm-hint-touch">Tap a department to open its page.</span></span><a class="prose-link" href="/pipeline">Open the full map →</a></span>
     </HeroMap>
   </Hero>
 
@@ -117,7 +117,7 @@ const PAGES = [
     </div>
   </Section>
 
-  <Section eyebrow="Explore" title="What's on this site" class="pt-0">
+  <Section eyebrow="Explore" title="What's on this site">
     <div class="page-links mt-12">
       {PAGES.map((p) => (
         <a class="page-link" href={p.href}>

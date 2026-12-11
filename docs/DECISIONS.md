@@ -120,3 +120,16 @@ Newest entries at the bottom of each milestone section.
   - **Chart:** the funnel is replaced by two 100% bars, share of solar installations vs share of solar capacity by size band, from `headline.json`, with a screen-reader table. The builder chose this over keeping the funnel or a treemap.
   - **Lead sentence:** "1–5 MW solar sites are 0.1% of installations but 14% of capacity".
   - **Removed:** "What this adds / Three things Axle doesn't publish yet" and "How it works". They are replaced by "What's on this site", one card per page describing what that page does. This deviates from SPEC §8.2's Home layout, at the builder's request: the project is framed as an add-on, not by what Axle doesn't do.
+- **D-053 · Interactive Home map** (F-015). Each department on the Home hero map is a link to `/departments/{code}`.
+  - On hover or keyboard focus, the department is highlighted and a small dark card shows its 1–5 MW solar count and MW. The numbers come from `dept_summary.json`, the same numbers as the department page.
+  - The dots stay a single path, with `pointer-events: none`.
+  - The caption says "Hover…" on pointer devices and "Tap a department to open its page" on touch screens.
+- **D-054 · H1 54 → 44 px desktop, 36 → 32 px mobile; subhead 20 → 18 px desktop, 18 → 17 px mobile** (F-016). Applied site-wide, like D-051.
+- **D-055 · Smaller ⓘ in captions** (F-017). `Info` gains `size="sm"` (a 14 px icon in a 20 px button). The Home map caption is now two lines:
+  - the key and description, with the ⓘ;
+  - the hover hint, plus "Open the full map".
+- **D-056 · Alternating section backgrounds** (F-018). Every second `Section` on a page gets a `--band-alt` (#e9f0f6) band with hairline borders.
+  - The alternation is pure CSS (`:nth-child(even of .page-band)`); dark sections are skipped in the count.
+  - Inside a band `--muted` darkens to #4b5563 (6.6:1). Blue-strong (4.7:1) and coral-strong (4.5:1) stay AA.
+  - The trailing flexibility note moved inside its section so it shares that section's background.
+  - /rule is one long-read article section and is left as is.

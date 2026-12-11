@@ -12,6 +12,7 @@
   --blue: #4fbff5; /* data accent: dots, fills, highlighted card border */
   --blue-strong: #0870a6; /* AA-safe blue for small text (spec #0A7DB8 → darkened, 4.92:1 on --blue-soft) */
   --blue-soft: #eaf6fd; /* chip background */
+  --band-alt: #e9f0f6; /* alternate section band (F-018) */
   --coral: #ef4b45; /* CTA, highlighted series, focus band */
   --coral-strong: #cc302a; /* AA-safe coral (spec #D7352F → darkened, 4.87:1 on --cream) */
   --dark: #0e0f11; /* dark section, label pills */
