@@ -155,7 +155,7 @@ const bands = HEADLINE.bands;
       <dl class="mt-3 grid gap-4 md:grid-cols-3">
         <div><dt>Size</dt><dd>How big the site is. A 1 MW site scores 0, a 5 MW site 100.</dd></div>
         <div><dt>Sun</dt><dd>How sunny its department is: yearly solar output per kW of panels (PVGIS), ranked against all 94 mainland departments. The sunniest scores 100, the least sunny 0.</dd></div>
-        <div><dt>Cluster</dt><dd>How many other solar sites of 1 MW or more lie within {FLEX.cluster_radius_km} km. Each adds 10 points, up to 100 (ten or more neighbours).</dd></div>
+        <div><dt>Cluster</dt><dd>How many other solar sites of 1 MW or more lie within {FLEX.cluster_radius_km} km. Each adds 10 points, up to 100 (ten or more neighbours). It doesn't make the site itself better; it makes it cheaper to reach, since neighbouring sites can be approached in one trip or one local campaign. That is this ranking's assumption: set the cluster weight to 0 to ignore it.</dd></div>
       </dl>
       <p class="small muted mt-4">Score = the weighted average of the three, 0 to 100. It orders sites; it is not a revenue estimate. Open any row to see its three parts.</p>
     </div>

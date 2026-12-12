@@ -122,10 +122,13 @@ test('1–5 MW list: clicking a row opens its details without moving the columns
   const widths = () => page.locator('#list-table thead th').evaluateAll((ths) => ths.map((th) => Math.round(th.getBoundingClientRect().width)));
   const before = await widths();
   await row.locator('td').nth(1).click();
-  await expect(page.locator('#why-0')).toBeVisible();
+  await expect(page.locator('#why-0')).toHaveClass(/open/);
+  await expect(page.locator('#why-0 .why-part').first()).toBeVisible();
+  await page.waitForTimeout(350);
   expect(await widths()).toEqual(before);
   await row.locator('td').nth(1).click();
-  await expect(page.locator('#why-0')).toBeHidden();
+  await expect(page.locator('#why-0')).not.toHaveClass(/open/);
+  await expect(page.locator('#why-0 .why-inner')).toHaveAttribute('inert', '');
 });
 
 test('1–5 MW list: the department dropdown opens below its button and filters the list (F-041)', async ({ page }) => {
@@ -142,4 +145,15 @@ test('1–5 MW list: the department dropdown opens below its button and filters 
   await expect(btn).toHaveText(/13 · Bouches-du-Rhône/);
   await expect(page).toHaveURL(/dept=13/);
   await expect(page.locator('#list-table tbody tr[data-row]').first()).toContainText('Bouches-du-Rhône');
+});
+
+test('1–5 MW list: Next page keeps the pager where it was on screen (F-043)', async ({ page }) => {
+  await page.goto('/sites-1-5mw');
+  await expect(page.locator('#list-table tr[data-row]').first()).toBeVisible();
+  const next = page.locator('#pg-next');
+  await next.scrollIntoViewIfNeeded();
+  const y0 = (await next.boundingBox())!.y;
+  await next.click();
+  await expect(page.locator('#pg-label')).toHaveText(/Page 2 of/);
+  expect(Math.abs((await next.boundingBox())!.y - y0)).toBeLessThan(2);
 });

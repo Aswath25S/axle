@@ -32,22 +32,35 @@ function rowHtml(r: Ranked, i: number, state: ListState): string {
   const tot = w.size + w.sun + w.cluster || 1;
   const mwPct = Math.min(100, (s.mw / (s.band === 'focus' ? 5 : s.band === 'mid' ? 10 : 100)) * 100);
   const scorePct = r.score ?? 0;
+  // Details panel (F-044, D-077): one block per score part (points out of 100, a bar, what it means, how much it adds),
+  // under a line that sums the parts to the score. It slides open; closed, it takes no space and is inert.
+  const parts: [string, number, number, string][] = [
+    ['Size', w.size / tot, s.s_size ?? 0, `${fmtMW(s.mw, { dp: 2 })} MW, on a scale from 1 MW (0) to 5 MW (100).`],
+    ['Sun', w.sun / tot, s.s_sun ?? 0, `${esc(s.dept_name)} produces ${fmtInt(s.yield_kwh_kwp)} kWh a year per kW of panels, ranked against the 94 mainland departments.`],
+    ['Cluster', w.cluster / tot, s.s_cluster ?? 0, `${fmtInt(s.cluster_n)} other solar site${s.cluster_n === 1 ? '' : 's'} of 1 MW or more within 15 km (10 points each, up to 100).`],
+  ];
   const why =
     r.score === null
       ? ''
-      : `<tr class="why-row" id="why-${i}" hidden><td colspan="9" class="full" style="background:var(--surface)"><div class="why-inner">
-        <div class="grid gap-3 sm:grid-cols-3 small py-2">
-          <div><span class="field-label">Size · weight ${(w.size / tot).toFixed(2)}</span><br><strong>${fmtInt(s.s_size)}</strong>/100 <span class="muted">from ${fmtMW(s.mw, { dp: 2 })} MW within 1–5 MW</span></div>
-          <div><span class="field-label">Sun · weight ${(w.sun / tot).toFixed(2)}</span><br><strong>${fmtInt(s.s_sun)}</strong>/100 <span class="muted">${fmtInt(s.yield_kwh_kwp)} kWh/kWp/yr in ${esc(s.dept_name)} (percentile among 94 departments)</span></div>
-          <div><span class="field-label">Cluster · weight ${(w.cluster / tot).toFixed(2)}</span><br><strong>${fmtInt(s.s_cluster)}</strong>/100 <span class="muted">${fmtInt(s.cluster_n)} other solar sites ≥ 1 MW within 15 km (× 10, max 100)</span></div>
+      : `<tr class="why-row" id="why-${i}"><td colspan="9" class="full"><div class="why-anim"><div class="why-inner" inert>
+        <div class="why-panel">
+          <p class="why-head">Score <strong>${r.score.toFixed(1)}</strong> = ${parts.map(([k, wt, c]) => `<span class="nowrap">${(wt * c).toFixed(1)} from ${k.toLowerCase()}</span>`).join(' + ')}</p>
+          <div class="why-parts">
+            ${parts.map(([k, wt, c, d]) => `<div class="why-part">
+              <p class="why-k"><span>${k}</span><span class="why-w">weight ${wt.toFixed(2)}</span></p>
+              <p class="why-v"><strong>${fmtInt(c)}</strong><span>/100</span></p>
+              <span class="why-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, c))}%"></i></span>
+              <p class="why-d">${d}</p>
+            </div>`).join('')}
+          </div>
+          <p class="why-foot">Sources: national register (MW, commune), PVGIS (yield). Location approximate (commune centre).</p>
         </div>
-        <p class="small muted pb-2">Score = Σ weight × component, weights normalised. Source: register (MW, commune), PVGIS (yield). Location approximate (commune centre).</p>
-      </div></td></tr>`;
+      </div></div></td></tr>`;
   // The whole row opens its details (F-038); the "Why?" button stays as the keyboard and screen-reader control.
   return `<tr${r.score === null ? '' : ` class="row-expandable" data-row="${i}"`}>
     <td class="num" data-label="Rank">${r.rank}</td>
     <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">${esc(s.name)}</span>${s.tech === 'wind_onshore' ? ' <span class="chip chip-sm chip-outline">Wind</span>' : ''}<br><span class="small muted">${esc(s.commune)}</span></td>
-    <td data-label="Department" style="white-space:nowrap"><a class="prose-link" href="/departments/${esc(s.dept)}">${esc(s.dept_name)}</a> <span class="small muted">${esc(s.dept)}</span></td>
+    <td data-label="Department" class="dept-cell"><a class="prose-link" href="/departments/${esc(s.dept)}">${esc(s.dept_name)}</a> <span class="small muted">${esc(s.dept)}</span></td>
     <td class="num" data-label="MW"><span class="bar-cell">${fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style="width:${mwPct}%"></i></span></span></td>
     <td class="num" data-label="Score"><span class="bar-cell">${r.score === null ? DASH : r.score.toFixed(1)}<span class="slim-bar coral"><i style="width:${scorePct}%"></i></span></span></td>
     <td class="num" data-label="Commissioned">${yearOf(s.commissioned)}</td>
@@ -111,8 +124,17 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     update();
   });
 
-  $('pg-prev')?.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); update(true); });
-  $('pg-next')?.addEventListener('click', () => { state.page += 1; update(true); });
+  // Changing page keeps the pager under the pointer instead of jumping to the top of the list (F-043, D-076).
+  const turn = (page: number) => {
+    const pager = $('pg-label')?.closest('nav');
+    const before = pager?.getBoundingClientRect().top ?? 0;
+    state.page = page;
+    update();
+    const after = pager?.getBoundingClientRect().top ?? 0;
+    if (after !== before) window.scrollBy({ top: after - before, behavior: 'instant' as ScrollBehavior });
+  };
+  $('pg-prev')?.addEventListener('click', () => turn(Math.max(1, state.page - 1)));
+  $('pg-next')?.addEventListener('click', () => turn(state.page + 1));
 
   let all: Site[] = [];
   let ranked: Ranked[] = [];
@@ -124,16 +146,18 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     const btn = tr.querySelector<HTMLButtonElement>('[data-why]');
     const row = document.getElementById(`why-${tr.dataset.row}`);
     if (!btn || !row) return;
-    row.hidden = !row.hidden;
-    btn.setAttribute('aria-expanded', String(!row.hidden));
-    tr.classList.toggle('is-open', !row.hidden);
+    const open = !row.classList.contains('open');
+    row.classList.toggle('open', open);
+    row.querySelector('.why-inner')?.toggleAttribute('inert', !open);
+    btn.setAttribute('aria-expanded', String(open));
+    tr.classList.toggle('is-open', open);
   });
   $('dl-filtered')?.addEventListener('click', () => {
     const csv = toCsv(CSV_COLUMNS, csvRows(ranked, weightsOf(state)));
     downloadText('french-solar-curtailment-sites-1-5mw-filtered.csv', csv);
   });
 
-  function update(scroll = false) {
+  function update() {
     const filtered = filterSites(all, state);
     ranked = rankSites(filtered, weightsOf(state));
     const pg = pageOf(ranked, state.page);
@@ -152,7 +176,6 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     table.setAttribute('aria-busy', 'false');
     writeUrl(state, defaults);
     opts.onChange?.(filtered, state);
-    if (scroll) document.getElementById('list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   try {

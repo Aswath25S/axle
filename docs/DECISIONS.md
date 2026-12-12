@@ -200,3 +200,11 @@ Newest entries at the bottom of each milestone section.
   - The one-line note became "How the score works", with a plain definition of each part: size (1 MW = 0, 5 MW = 100); sun (department yield per kW, ranked against the 94 departments); cluster (+10 per other ≥ 1 MW solar site within 15 km, max 100).
   - It ends by saying the score orders sites and is not a revenue estimate.
 - **D-075 · Routes: brands beside the dot grids** (F-042). From 1024 px wide, the brand list takes the left 7/12 and the two comparison cards sit side by side on the right, sticky below the header. Ticking a brand and seeing the grid change happen in one view. Below 1024 px the order is unchanged (cards, then the list).
+- **D-076 · Changing page keeps the pager in place** (F-043). Previous/Next no longer scroll to the top of the list. After the new page renders, the window shifts by however much the pager moved, so the button stays under the pointer.
+- **D-077 · Row details: roomier, clearer, animated** (F-044).
+  - The panel opens with a line that sums the score ("Score 88.0 = 32.8 from size + 25.2 from sun + 30.0 from cluster").
+  - Below it are three white cards, one per part: weight, points out of 100 in large type, a bar, and a sentence saying what the number means for this site.
+  - Hover is a light grey. An open row and its panel share one blue tint and a coral left edge, so they read as one block.
+  - The panel slides open (grid-rows 0fr → 1fr with a fade, 260 ms; off under reduced motion) and is `inert` while closed.
+  - On phones the open card and its panel join into one card.
+- **D-078 · Why clustering counts** (F-045). The Cluster definition now says it doesn't make a site better but makes it cheaper to reach: neighbouring sites can be approached in one trip or one local campaign. It also says this is the ranking's assumption and that setting the cluster weight to 0 ignores it.
