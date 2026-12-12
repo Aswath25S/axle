@@ -133,3 +133,15 @@ Newest entries at the bottom of each milestone section.
   - Inside a band `--muted` darkens to #4b5563 (6.6:1). Blue-strong (4.7:1) and coral-strong (4.5:1) stay AA.
   - The trailing flexibility note moved inside its section so it shares that section's background.
   - /rule is one long-read article section and is left as is.
+- **D-057 · Home share sentence names its metric** (F-019). It now reads "By number, 1–5 MW solar sites are 0.1% of French solar installations (1,789 of 1,272,411). By installed capacity, they are 14% (4,836 of 34,918 MW)." The bar labels say "by number" and "in MW".
+- **D-058 · /rule page index; sources at the end** (F-020).
+  - The side column now holds an "On this page" index of the eight sections, with the current section marked as you scroll. On mobile the entries wrap as pills above the article.
+  - The source list and "Last checked" moved to a "Sources" section at the end of the article.
+- **D-059 · HYPOTHESIS label moved into an ⓘ on /sites-1-5mw** (F-021). This deviates from SPEC §8's chip, at the builder's request. The ownership sentence still carries the label: its ⓘ is `kind="hypothesis"` ("Hypothesis (not sourced)") and explains that the register has no owner data.
+- **D-060 · Chart panels lead with the question** (F-022, F-023). This deviates from SPEC §9.4's coral finding title, at the builder's request.
+  - Title: the question the chart answers, in ink (for example "How big are they?").
+  - Below it: the data-generated finding, as a smaller coral-strong line.
+  - Then the grey "what is plotted" line.
+  - This applies to every `ChartPanel`. The /sites-1-5mw Profile section is retitled "Size, location, age and grid operator".
+- **D-061 · /sites-1-5mw controls above the table** (F-024). The weights and filters moved from the side column into one card above the list: three sliders in a row, then six filters. The table now uses the full width.
+- **D-062 · Tables no longer widen the page at tablet widths.** An absolutely positioned screen-reader label inside the site tables escaped their scroll box, so at 640–1023 px the whole page scrolled sideways. The scroll wrappers are now `position: relative`, and the department top-10 table gained the same wrapper.

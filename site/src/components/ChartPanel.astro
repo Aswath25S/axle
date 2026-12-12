@@ -1,15 +1,17 @@
 ---
 import Info from './Info.astro';
-// Chart panel (SPEC §9.4): cream, coral title, grey subtitle, source line. figcaption + hidden data table.
+// Chart panel (SPEC §9.4): cream, title, grey subtitle, source line. figcaption + hidden data table.
+// F-023 (D-060): the title is the question the chart answers, in ink; the data-generated finding is a smaller coral line.
 interface Props {
-  title: string; sub: string; source: string; sourceUrl?: string; asOf?: string;
+  title: string; finding?: string; sub: string; source: string; sourceUrl?: string; asOf?: string;
   what?: string; kind?: 'data' | 'assumption' | 'model'; id?: string; class?: string;
 }
-const { title, sub, source, sourceUrl, asOf, what, kind = 'data', id, class: cls } = Astro.props;
+const { title, finding, sub, source, sourceUrl, asOf, what, kind = 'data', id, class: cls } = Astro.props;
 ---
 <figure class:list={['chart-panel', cls]} id={id}>
   <figcaption>
     <span class="chart-title">{title}<Info what={what ?? sub} source={source} sourceUrl={sourceUrl} asOf={asOf} kind={kind} align="left" /></span>
+    {finding && <span class="chart-finding block">{finding}</span>}
     <span class="chart-sub block">{sub}</span>
   </figcaption>
   <div class="chart-body"><slot /></div>

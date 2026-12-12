@@ -88,7 +88,7 @@ const lead = f.solar_count
   <Section eyebrow="Top 10" title="1–5 MW sites to approach first" tight>
     <p class="small muted mt-3">Default weights (size 0.4, sun 0.3, cluster 0.3). Score ranks who to approach first. It's not a revenue estimate.</p>
     {top.length ? (
-      <table class="data-table cards mt-6">
+      <div class="mt-6" style="overflow-x:auto;position:relative"><table class="data-table cards">
         <thead><tr><th class="num">Rank</th><th>Site</th><th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th></tr></thead>
         <tbody>
           {top.map((s) => (
@@ -103,7 +103,7 @@ const lead = f.solar_count
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     ) : <p class="note mt-6">No 1–5 MW sites in this department.</p>}
     <p class="mt-6"><a class="btn btn-secondary btn-sm max-w-full" style="white-space:normal;height:auto;min-height:36px" href={`/pipeline?dept=${d.code}#list`}>All sites in scope in {d.code} on the map →</a></p>
     <p class="small muted mt-6">Register as of {REGISTER_AS_OF_LABEL}. 36 kW–1 MW sites aren't covered by the rule and appear here only as totals.</p>

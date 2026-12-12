@@ -1038,8 +1038,8 @@ input[type='range'].range::-moz-range-thumb {
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 1.15;
-  font-weight: 500;
-  color: var(--coral-strong);
+  font-weight: 600;
+  color: var(--ink); /* F-023: was coral; the question leads */
   letter-spacing: -0.01em;
   display: flex;
   align-items: center;
@@ -1047,17 +1047,24 @@ input[type='range'].range::-moz-range-thumb {
 }
 @media (min-width: 768px) {
   .chart-title {
-    font-size: 28px;
+    font-size: 26px;
   }
 }
-.chart-sub {
+.chart-finding {
+  margin-top: 8px;
   font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--coral-strong);
+}
+.chart-sub {
+  font-size: 14px;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 @media (min-width: 768px) {
   .chart-sub {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 .chart-body {
@@ -1667,4 +1674,85 @@ details.disclosure[open] > summary::after {
   --color-muted: #4b5563;
   background: var(--band-alt);
   border-block: 1px solid #d8e3ec;
+}
+
+/* ---------- List controls above the table (F-024, D-061) ---------- */
+.list-controls {
+  padding: 0;
+}
+.list-controls-row {
+  padding: 24px;
+}
+.list-controls-row + .list-controls-row {
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 768px) {
+  .list-controls-row {
+    padding: 24px 28px;
+  }
+}
+
+/* ---------- Page index on /rule (F-020, D-058) ----------
+   Mobile: the entries wrap as small pills above the article. Desktop: a sticky list in the side column with the
+   section being read marked. */
+.page-toc ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.page-toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.page-toc a:hover {
+  color: var(--blue-strong);
+  border-color: var(--blue);
+}
+.page-toc a[aria-current] {
+  color: var(--blue-strong);
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}
+@media (min-width: 1024px) {
+  .page-toc ol {
+    display: block;
+    border-left: 1px solid var(--line);
+  }
+  .page-toc li + li {
+    margin-top: 2px;
+  }
+  .page-toc a {
+    display: block;
+    padding: 7px 0 7px 16px;
+    margin-left: -1px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .page-toc a:hover {
+    border-color: var(--grey-2);
+  }
+  .page-toc a[aria-current] {
+    background: none;
+    color: var(--ink);
+    font-weight: 500;
+    border-left-color: var(--coral);
+  }
+}
+.article-main [id] {
+  scroll-margin-top: 96px;
+}
+.rule-sources {
+  font-size: 16px;
 }

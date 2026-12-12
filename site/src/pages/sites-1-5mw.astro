@@ -6,7 +6,6 @@ import ChartPanel from '../components/ChartPanel.astro';
 import Slider from '../components/Slider.astro';
 import ScopeNote from '../components/ScopeNote.astro';
 import Info from '../components/Info.astro';
-import Chip from '../components/Chip.astro';
 import { CSV_NAME } from '../lib/site';
 import { HEADLINE, FLEX, prov, loadSites, REGISTER_AS_OF_LABEL } from '../lib/data';
 import { fmtInt, fmtMW, fmtPct } from '../lib/format';
@@ -68,7 +67,7 @@ const inForce = days <= 0;
 <Base title="1–5 MW sites" description="Every 1–5 MW solar site in mainland France that joins the curtailment rule on 1 March 2027, ranked by a transparent priority score.">
   <Hero eyebrow="Add-on 1 · The focus group">
     <Fragment slot="title">{fmtInt(fb.solar_count)} solar sites, {fmtMW(fb.solar_mw, { dp: 0 })} MW, <span data-h1-tail>{inForce ? 'covered since 1 March 2027.' : <>and <span data-days>{days}</span> days to get them ready.</>}</span></Fragment>
-    <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW on purchase contracts join the rule on 1 March 2027. <span>Most are owned by farms, warehouses and small developers without trading teams. <Chip variant="hypothesis" small title="Not backed by a source: the register has no owner data">Hypothesis</Chip></span></Fragment>
+    <Fragment slot="sub">Solar and onshore wind sites between 1 and 5 MW on purchase contracts join the rule on 1 March 2027. <span>Most are owned by farms, warehouses and small developers without trading teams.<Info kind="hypothesis" label="About this claim" what="A hypothesis, not backed by a source: the national register has no owner data, so who owns these sites can't be counted." /></span></Fragment>
     <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 small muted">
       <ScopeNote />
       <span>Counts and MW<Info what="Individual in-service solar sites of 1–5 MW in mainland France and the sum of their installed capacity (puisMaxInstallee, AC). Days: until 1 March 2027, Paris time." {...reg} /></span>
@@ -76,21 +75,21 @@ const inForce = days <= 0;
     </div>
   </Hero>
 
-  <Section eyebrow="Profile" title="Who these sites are" tight>
+  <Section eyebrow="Profile" title="Size, location, age and grid operator" tight>
     <div class="mt-10 grid gap-6 lg:grid-cols-2">
-      <ChartPanel title={sizeTitle} sub={`Solar sites by installed capacity, 0.25 MW bins, register as of ${REGISTER_AS_OF_LABEL}`} {...reg} source="RTE national register">
+      <ChartPanel title="How big are they?" finding={sizeTitle} sub={`Solar sites by installed capacity, 0.25 MW bins, register as of ${REGISTER_AS_OF_LABEL}`} {...reg} source="RTE national register">
         <Fragment set:html={hist} />
         <table slot="table" class="sr-only"><caption>Solar 1–5 MW sites by capacity</caption><tbody><tr><th>Median MW</th><td>{fmtMW([...fs].sort((a, b) => a.mw - b.mw)[Math.floor(fs.length / 2)]?.mw)}</td></tr><tr><th>Sites</th><td>{fs.length}</td></tr></tbody></table>
       </ChartPanel>
-      <ChartPanel title={`${byRegion[0]?.region} leads`} sub="Solar 1–5 MW sites by region (count)" {...reg} source="RTE national register">
+      <ChartPanel title="Where are they?" finding={`${byRegion[0]?.region} leads`} sub="Solar 1–5 MW sites by region (count)" {...reg} source="RTE national register">
         <Fragment set:html={regionChart} />
         <table slot="table" class="sr-only"><caption>Sites by region</caption><tbody>{byRegion.map((d) => <tr><th>{d.region}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
-      <ChartPanel title={yearTitle} sub="Solar 1–5 MW sites by commissioning year; '?' = no date in the register" {...reg} source="RTE national register">
+      <ChartPanel title="When were they built?" finding={yearTitle} sub="Solar 1–5 MW sites by commissioning year; '?' = no date in the register" {...reg} source="RTE national register">
         <Fragment set:html={yearChart} />
         <table slot="table" class="sr-only"><caption>Sites by commissioning year</caption><tbody>{yearData.map((d) => <tr><th>{d.y}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
-      <ChartPanel title={`${opTop[0]?.op} connects most`} sub="Solar 1–5 MW sites by grid operator (count)" {...reg} source="RTE national register">
+      <ChartPanel title="Who connects them to the grid?" finding={`${opTop[0]?.op} connects most`} sub="Solar 1–5 MW sites by grid operator (count)" {...reg} source="RTE national register">
         <Fragment set:html={opChart} />
         <table slot="table" class="sr-only"><caption>Sites by grid operator</caption><tbody>{opTop.map((d) => <tr><th>{d.op}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
@@ -101,27 +100,32 @@ const inForce = days <= 0;
     <p class="subhead mt-4">A transparent score: bigger sites, sunnier departments and denser clusters rank higher. Move the weights to re-rank.</p>
     <p class="note mt-6"><strong>Score ranks who to approach first. It's not a revenue estimate.</strong> Components: size (MW within 1–5 MW), sun (department solar yield, percentile), cluster (other solar sites ≥ 1 MW within {FLEX.cluster_radius_km} km).</p>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-12" id="list-root" data-weights={JSON.stringify({ size: W0.size.value, sun: W0.sun.value, cluster: W0.cluster.value })}>
-      <aside class="lg:col-span-4 flex flex-col gap-6" aria-label="Weights and filters">
-        <div class="card p-6 flex flex-col gap-5">
-          <div class="flex items-center justify-between"><span class="mono" style="font-size:12px;color:var(--ink)">Score weights</span><button type="button" class="prose-link small" id="reset-weights" style="background:none;border:0;cursor:pointer">Reset to defaults</button></div>
-          <Slider id="w_size" label="Size" min={0} max={100} step={5} value={Math.round(W0.size.value * 100)} assumption />
-          <Slider id="w_sun" label="Sun" min={0} max={100} step={5} value={Math.round(W0.sun.value * 100)} assumption />
-          <Slider id="w_cluster" label="Cluster" min={0} max={100} step={5} value={Math.round(W0.cluster.value * 100)} assumption />
-          <p class="small muted">Weights are relative (normalised to sum to 1). Defaults: size {W0.size.value}, sun {W0.sun.value}, cluster {W0.cluster.value}.</p>
+    <div class="mt-8" id="list-root" data-weights={JSON.stringify({ size: W0.size.value, sun: W0.sun.value, cluster: W0.cluster.value })}>
+      <div class="card list-controls" role="group" aria-label="Weights and filters">
+        <div class="list-controls-row">
+          <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Score weights</span><button type="button" class="prose-link small" id="reset-weights" style="background:none;border:0;cursor:pointer">Reset to defaults</button></div>
+          <div class="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-3">
+            <Slider id="w_size" label="Size" min={0} max={100} step={5} value={Math.round(W0.size.value * 100)} assumption />
+            <Slider id="w_sun" label="Sun" min={0} max={100} step={5} value={Math.round(W0.sun.value * 100)} assumption />
+            <Slider id="w_cluster" label="Cluster" min={0} max={100} step={5} value={Math.round(W0.cluster.value * 100)} assumption />
+          </div>
+          <p class="small muted mt-4">Weights are relative (normalised to sum to 1). Defaults: size {W0.size.value}, sun {W0.sun.value}, cluster {W0.cluster.value}.</p>
         </div>
-        <div class="card p-6 grid gap-4">
-          <label class="field"><span class="field-label">Search</span><input class="input" id="f-q" type="search" placeholder="Site, commune, department" autocomplete="off" /></label>
-          <label class="field"><span class="field-label">Region</span><select class="select" id="f-region"><option value="">All regions</option>{regions.map((r) => <option value={r}>{r}</option>)}</select></label>
-          <label class="field"><span class="field-label">Department</span><select class="select" id="f-dept"><option value="">All departments</option>{depts.map(([c, n]) => <option value={c}>{c} · {n}</option>)}</select></label>
-          <label class="field"><span class="field-label">Technology</span><select class="select" id="f-tech"><option value="solar">Solar</option><option value="wind_onshore">Onshore wind</option><option value="all">Solar + wind</option></select></label>
-          <div class="grid grid-cols-2 gap-3">
-            <label class="field"><span class="field-label">Min MW</span><input class="input" id="f-minmw" type="number" min="1" max="5" step="0.1" value="1" inputmode="decimal" /></label>
-            <label class="field"><span class="field-label">Cluster ≥</span><select class="select" id="f-cl"><option value="0">Any</option><option value="2">2 sites</option><option value="3">3 sites</option><option value="5">5 sites</option><option value="10">10 sites</option><option value="25">25 sites</option></select></label>
+        <div class="list-controls-row">
+          <span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Filters</span>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            <label class="field lg:col-span-2"><span class="field-label">Search</span><input class="input" id="f-q" type="search" placeholder="Site, commune, department" autocomplete="off" /></label>
+            <label class="field"><span class="field-label">Region</span><select class="select" id="f-region"><option value="">All regions</option>{regions.map((r) => <option value={r}>{r}</option>)}</select></label>
+            <label class="field"><span class="field-label">Department</span><select class="select" id="f-dept"><option value="">All departments</option>{depts.map(([c, n]) => <option value={c}>{c} · {n}</option>)}</select></label>
+            <label class="field"><span class="field-label">Technology</span><select class="select" id="f-tech"><option value="solar">Solar</option><option value="wind_onshore">Onshore wind</option><option value="all">Solar + wind</option></select></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="field"><span class="field-label">Min MW</span><input class="input" id="f-minmw" type="number" min="1" max="5" step="0.1" value="1" inputmode="decimal" /></label>
+              <label class="field"><span class="field-label">Cluster ≥</span><select class="select" id="f-cl"><option value="0">Any</option><option value="2">2 sites</option><option value="3">3 sites</option><option value="5">5 sites</option><option value="10">10 sites</option><option value="25">25 sites</option></select></label>
+            </div>
           </div>
         </div>
-      </aside>
-      <div class="lg:col-span-8 min-w-0">
+      </div>
+      <div class="mt-8 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="small" aria-live="polite"><strong id="list-count" style="color:var(--ink)">…</strong> <span class="muted" id="list-count-sub">sites match</span> <ScopeNote /></p>
           <div class="flex flex-wrap gap-2">

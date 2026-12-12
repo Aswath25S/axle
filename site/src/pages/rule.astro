@@ -21,6 +21,17 @@ const today = new Date().toISOString().slice(0, 10);
 const facts = ['neg_hours_2025', 'curtailed_2025', 'cre_pv_forgone_2025'].map((id) => fact(id)).filter(Boolean);
 const lastChecked = Object.values(RULE.fields).map((f) => f.retrieved).sort().at(-1);
 const sources = [...new Map(Object.values(RULE.fields).map((f) => [f.source_url, f.source_name.split(/, art\.|;/)[0]])).entries()];
+// F-020 (D-058): page index in the side column; sources at the end of the article.
+const TOC = [
+  ['before-after', 'Before and after'],
+  ['timeline', 'Timeline'],
+  ['covered', "Who's covered"],
+  ['must-do', 'What they must do'],
+  ['they-get', 'What they get'],
+  ['why-flex', 'Why this matters for flexibility'],
+  ['to-confirm', 'Still to confirm'],
+  ['sources', 'Sources'],
+];
 const statusLabel: Record<string, [string, string]> = {
   open: ['Open', 'chip-coral'],
   partly_resolved: ['Partly resolved', 'chip-outline'],
@@ -40,13 +51,12 @@ const statusLabel: Record<string, [string, string]> = {
     <div class="container-x article">
       <aside class="article-aside">
         <div class="flex flex-wrap gap-2"><span class="chip chip-outline">Regulation</span><span class="chip chip-outline">France</span></div>
-        <p class="field-label mt-8">Sources</p>
-        <ul class="mt-3 flex flex-col gap-2 small">
-          {sources.map(([url, name]) => <li><a class="prose-link" href={url} target="_blank" rel="noopener">{name}</a></li>)}
-          {facts.map((f) => f && <li><a class="prose-link" href={f.source_url} target="_blank" rel="noopener">{f.source_name}</a></li>)}
-        </ul>
-        <p class="field-label mt-8">Last checked</p>
-        <p class="mono mt-2" style="font-size:13px;color:var(--ink)">{lastChecked ? fmtDate(lastChecked) : 'To be confirmed'}</p>
+        <nav class="page-toc mt-8" aria-label="On this page">
+          <p class="field-label">On this page</p>
+          <ol>
+            {TOC.map(([id, label]) => <li><a href={`#${id}`} data-toc={id}>{label}</a></li>)}
+          </ol>
+        </nav>
       </aside>
 
       <article class="article-main">
@@ -57,7 +67,7 @@ const statusLabel: Record<string, [string, string]> = {
           {' '}Sites over 5 MW have been covered since {F('date_over_5mw') ? fmtDate(F('date_over_5mw')!.value as string) : 'a date to be confirmed'}; sites of 1–5 MW join on {F('date_1_to_5mw') ? <strong>{fmtDate(F('date_1_to_5mw')!.value as string)}</strong> : 'a date to be confirmed'}.
         </p>
 
-        <h2>Before and after</h2>
+        <h2 id="before-after">Before and after</h2>
         <div class="not-prose mt-6 grid gap-6 md:grid-cols-2" style="font-size:16px">
           <CompareCard title="Before: 10 MW and above" tag="Until 30 Nov 2026">
             <div class="dot-panel"><div class="dot-grid" role="img" aria-label={`${dotsBefore} of ${dotsAfter} dots filled: ${fmtInt(before)} sites covered`}>{Array.from({ length: dotsAfter }, (_, i) => <span class:list={['dot', i < dotsBefore && 'prev']}></span>)}</div></div>
@@ -70,7 +80,7 @@ const statusLabel: Record<string, [string, string]> = {
         </div>
         <p class="small muted mt-3" style="font-size:14px">1 dot = {fmtInt(N)} sites. Solar and onshore-wind sites in mainland France, in service.<Info what="Individual sites in the national register at or above each threshold (≥ 10 MW before; ≥ 1 MW after). Counts by size only: the register has no contract-type field." {...reg} /></p>
 
-        <h2>Timeline</h2>
+        <h2 id="timeline">Timeline</h2>
         <ol class="timeline not-prose" style="list-style:none;padding-left:0">
           {tl.map((t) => (
             <li class:list={['timeline-item', t.date <= today && 'past']}>
@@ -80,28 +90,28 @@ const statusLabel: Record<string, [string, string]> = {
           ))}
         </ol>
 
-        <h2>Who's covered</h2>
+        <h2 id="covered">Who's covered</h2>
         <p>
           {F('technologies') ? <>{F('technologies')!.value as string}.<Info what="Scope of the stop obligation by technology." source={F('technologies')!.source_name} sourceUrl={F('technologies')!.source_url} asOf={fmtDate(F('technologies')!.retrieved)} kind="fact" /></> : <span class="chip chip-sm chip-outline">To be confirmed</span>}
           {' '}Only sites with a state-backed purchase contract (obligation d'achat) are covered; sites on CR (complément de rémunération) contracts are not (Code de l'énergie, art. L. 311-12), and as of July 2026 only EDF OA was sending stop requests (CRE). The national register has no contract-type field, so the counts on this site are <em>in scope by size</em>: {fmtInt(b.mid.count)} sites of 5–10 MW and {fmtInt(b.focus.count)} sites of 1–5 MW ({fmtInt(b.focus.solar_count)} of them solar).<Info what="Mainland sites in service, by installed capacity as reported in the register (AC)." {...reg} />
         </p>
 
-        <h2>What they must do</h2>
+        <h2 id="must-do">What they must do</h2>
         <p>{F('stop_orders_by') ? <>{F('stop_orders_by')!.value as string}.<Info what="Who sends the stop order." source={F('stop_orders_by')!.source_name} sourceUrl={F('stop_orders_by')!.source_url} asOf={fmtDate(F('stop_orders_by')!.retrieved)} kind="fact" /></> : <span class="chip chip-sm chip-outline">To be confirmed</span>}</p>
         {F('stop_signal') && <p>{F('stop_signal')!.value as string}<Info what="Form and timing of stop orders." source={F('stop_signal')!.source_name} sourceUrl={F('stop_signal')!.source_url} asOf={fmtDate(F('stop_signal')!.retrieved)} kind="fact" /></p>}
         {F('edf_preparing') && <p>{F('edf_preparing')!.value as string}<Info what="Preparation for remote shutdown." source={F('edf_preparing')!.source_name} sourceUrl={F('edf_preparing')!.source_url} asOf={fmtDate(F('edf_preparing')!.retrieved)} kind="fact" /></p>}
 
-        <h2>What they get</h2>
+        <h2 id="they-get">What they get</h2>
         <p>{F('compensation') ? <>{F('compensation')!.value as string}<Info what="Compensation for stopped output." source={F('compensation')!.source_name} sourceUrl={F('compensation')!.source_url} asOf={fmtDate(F('compensation')!.retrieved)} kind="fact" /></> : <span class="chip chip-sm chip-outline">To be confirmed</span>}</p>
 
-        <h2>Why this matters for flexibility</h2>
+        <h2 id="why-flex">Why this matters for flexibility</h2>
         <p>
           A site that can stop on command is a controllable site. From {F('date_1_to_5mw') ? fmtDate(F('date_1_to_5mw')!.value as string) : 'the March date'}, up to {fmtInt(b.focus.solar_count)} solar sites of 1–5 MW (those on purchase contracts) can be asked to stop for the first time, and will need a reliable way to do it. The rule mandates no particular control device.
           {facts.map((f) => f && <> {f.text}<Info what={f.text} source={f.source_name} sourceUrl={f.source_url} asOf={f.retrieved} kind="fact" /></>)}
         </p>
         <p><a class="prose-link" href="/sites-1-5mw">See the 1–5 MW sites →</a></p>
 
-        <div class="card p-6 md:p-8 mt-14 not-prose" style="font-size:16px;border-color:var(--coral)">
+        <div class="card p-6 md:p-8 mt-14 not-prose" id="to-confirm" style="font-size:16px;border-color:var(--coral)">
           <p class="eyebrow" style="color:var(--coral-strong)">Still to confirm</p>
           <ul class="mt-4 flex flex-col gap-5" style="list-style:none;padding:0">
             {RULE.open_questions.map((q) => {
@@ -115,7 +125,29 @@ const statusLabel: Record<string, [string, string]> = {
             })}
           </ul>
         </div>
+
+        <h2 id="sources">Sources</h2>
+        <ul class="rule-sources">
+          {sources.map(([url, name]) => <li><a class="prose-link" href={url} target="_blank" rel="noopener">{name}</a></li>)}
+          {facts.map((f) => f && <li><a class="prose-link" href={f.source_url} target="_blank" rel="noopener">{f.source_name}</a></li>)}
+        </ul>
+        <p class="small muted mt-6">Last checked <strong style="color:var(--ink);font-weight:500">{lastChecked ? fmtDate(lastChecked) : 'To be confirmed'}</strong>. Every fact above also carries its source in its ⓘ.</p>
       </article>
     </div>
   </section>
 </Base>
+
+<script>
+  // Highlight the section being read in the page index (F-020).
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc!, a]));
+  const targets = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  const setActive = () => {
+    const y = Math.min(260, window.innerHeight * 0.35);
+    let cur = targets[0];
+    for (const t of targets) if (t.getBoundingClientRect().top <= y) cur = t;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = targets[targets.length - 1];
+    links.forEach((a, id) => a.toggleAttribute('aria-current', id === cur?.id));
+  };
+  setActive();
+  window.addEventListener('scroll', setActive, { passive: true });
+</script>

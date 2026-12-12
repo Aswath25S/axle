@@ -163,7 +163,7 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
       table.innerHTML = `<div class="card p-8 mt-2"><p style="color:var(--ink)"><strong>No sites match these filters.</strong></p><p class="small muted mt-2">Try lowering the minimum MW, clearing the search, or choosing "Any" cluster size.</p></div>`;
     } else {
       const bandHead = opts.mode === 'pipeline' ? '<th>Band</th>' : '';
-      table.innerHTML = `<div style="overflow-x:auto"><table class="data-table cards"><thead><tr><th class="num">Rank</th><th>Site</th><th>Dept</th>${bandHead}<th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th><th><span class="sr-only">Details</span></th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, opts, state)).join('')}</tbody></table></div>`;
+      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards"><thead><tr><th class="num">Rank</th><th>Site</th><th>Dept</th>${bandHead}<th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th><th><span class="sr-only">Details</span></th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, opts, state)).join('')}</tbody></table></div>`;
     }
     table.setAttribute('aria-busy', 'false');
     writeUrl(state, defaults);

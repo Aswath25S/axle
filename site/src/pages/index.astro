@@ -79,11 +79,11 @@ const PAGES = [
   </section>
 
   <Section eyebrow="Installations vs capacity" title="Where the 1–5 MW sites sit">
-    <p class="mt-6 max-w-3xl" style="font-size:18px">1–5 MW solar sites are <strong style="color:var(--coral-strong)">{pct(fs.sc)}</strong> of French solar installations but <strong style="color:var(--coral-strong)">{pct(fs.sm)}</strong> of solar capacity.</p>
+    <p class="mt-6 max-w-3xl" style="font-size:18px">By number, 1–5 MW solar sites are <strong style="color:var(--coral-strong)">{pct(fs.sc)}</strong> of French solar installations ({fmtInt(fs.count)} of {fmtInt(totCount)}). By installed capacity, they are <strong style="color:var(--coral-strong)">{pct(fs.sm)}</strong> ({fmtMW(fs.mw, { dp: 0 })} of {fmtMW(totMw, { dp: 0 })} MW).</p>
     <div class="mt-10 max-w-5xl">
       <div class="share-row">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Share of installations</span>
+          <span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Share of installations, by number</span>
           <span class="mono tabular muted" style="font-size:12px">{fmtInt(totCount)} sites</span>
         </div>
         <div class="share-bar" role="presentation">
@@ -92,7 +92,7 @@ const PAGES = [
       </div>
       <div class="share-row">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Share of solar capacity</span>
+          <span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Share of installed capacity, in MW</span>
           <span class="mono tabular muted" style="font-size:12px">{fmtMW(totMw, { dp: 0 })} MW</span>
         </div>
         <div class="share-bar" role="presentation">
