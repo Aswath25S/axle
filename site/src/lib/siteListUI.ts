@@ -35,24 +35,25 @@ function rowHtml(r: Ranked, i: number, state: ListState): string {
   const why =
     r.score === null
       ? ''
-      : `<tr class="why-row" id="why-${i}" hidden><td colspan="10" class="full" style="background:var(--surface)">
+      : `<tr class="why-row" id="why-${i}" hidden><td colspan="9" class="full" style="background:var(--surface)"><div class="why-inner">
         <div class="grid gap-3 sm:grid-cols-3 small py-2">
           <div><span class="field-label">Size · weight ${(w.size / tot).toFixed(2)}</span><br><strong>${fmtInt(s.s_size)}</strong>/100 <span class="muted">from ${fmtMW(s.mw, { dp: 2 })} MW within 1–5 MW</span></div>
           <div><span class="field-label">Sun · weight ${(w.sun / tot).toFixed(2)}</span><br><strong>${fmtInt(s.s_sun)}</strong>/100 <span class="muted">${fmtInt(s.yield_kwh_kwp)} kWh/kWp/yr in ${esc(s.dept_name)} (percentile among 94 departments)</span></div>
           <div><span class="field-label">Cluster · weight ${(w.cluster / tot).toFixed(2)}</span><br><strong>${fmtInt(s.s_cluster)}</strong>/100 <span class="muted">${fmtInt(s.cluster_n)} other solar sites ≥ 1 MW within 15 km (× 10, max 100)</span></div>
         </div>
         <p class="small muted pb-2">Score = Σ weight × component, weights normalised. Source: register (MW, commune), PVGIS (yield). Location approximate (commune centre).</p>
-      </td></tr>`;
-  return `<tr>
+      </div></td></tr>`;
+  // The whole row opens its details (F-038); the "Why?" button stays as the keyboard and screen-reader control.
+  return `<tr${r.score === null ? '' : ` class="row-expandable" data-row="${i}"`}>
     <td class="num" data-label="Rank">${r.rank}</td>
     <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">${esc(s.name)}</span>${s.tech === 'wind_onshore' ? ' <span class="chip chip-sm chip-outline">Wind</span>' : ''}<br><span class="small muted">${esc(s.commune)}</span></td>
-    <td data-label="Department" style="white-space:nowrap"><a class="prose-link" href="/departments/${esc(s.dept)}" title="${esc(s.dept_name)}">${esc(s.dept)}</a></td>
+    <td data-label="Department" style="white-space:nowrap"><a class="prose-link" href="/departments/${esc(s.dept)}">${esc(s.dept_name)}</a> <span class="small muted">${esc(s.dept)}</span></td>
     <td class="num" data-label="MW"><span class="bar-cell">${fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style="width:${mwPct}%"></i></span></span></td>
     <td class="num" data-label="Score"><span class="bar-cell">${r.score === null ? DASH : r.score.toFixed(1)}<span class="slim-bar coral"><i style="width:${scorePct}%"></i></span></span></td>
     <td class="num" data-label="Commissioned">${yearOf(s.commissioned)}</td>
     <td class="num" data-label="Cluster">${s.cluster_size ?? DASH}</td>
     <td data-label="Rule" style="white-space:nowrap">${chip(s.band)}</td>
-    <td data-label="" class="full">${r.score === null ? '' : `<button type="button" class="prose-link small" style="background:none;border:0;cursor:pointer;white-space:nowrap" aria-expanded="false" aria-controls="why-${i}" data-why="${i}">Why?</button>`}</td>
+    <td data-label="" class="full">${r.score === null ? '' : `<button type="button" class="why-btn" aria-expanded="false" aria-controls="why-${i}" data-why="${i}">Why?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}</td>
   </tr>${why}`;
 }
 
@@ -116,12 +117,16 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
   let all: Site[] = [];
   let ranked: Ranked[] = [];
   table.addEventListener('click', (e) => {
-    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-why]');
-    if (!btn) return;
-    const row = document.getElementById(`why-${btn.dataset.why}`);
-    if (!row) return;
+    const target = e.target as Element;
+    const tr = target.closest<HTMLTableRowElement>('tr[data-row]');
+    if (!tr || (target.closest('a') && !target.closest('[data-why]'))) return; // links keep working
+    if (window.getSelection()?.toString()) return; // selecting text isn't a click
+    const btn = tr.querySelector<HTMLButtonElement>('[data-why]');
+    const row = document.getElementById(`why-${tr.dataset.row}`);
+    if (!btn || !row) return;
     row.hidden = !row.hidden;
     btn.setAttribute('aria-expanded', String(!row.hidden));
+    tr.classList.toggle('is-open', !row.hidden);
   });
   $('dl-filtered')?.addEventListener('click', () => {
     const csv = toCsv(CSV_COLUMNS, csvRows(ranked, weightsOf(state)));

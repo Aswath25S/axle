@@ -184,3 +184,19 @@ Newest entries at the bottom of each milestone section.
   - that every cluster of 3+ with at least one site in the department is listed, whether it lies wholly inside it or also reaches into neighbouring departments;
   - that the total counts the whole cluster, while the MW and communes are this department's.
   - Each card says "all in {department}" or "{n} in {department}, {m} in neighbouring departments".
+- **D-071 · No dimming on map hover** (F-036). Hovering a site outlines that point only; the other points no longer fade, and the points have no CSS transitions. The fade restyled every point (about 1,800–2,700) on each hover. Band toggles and hovers now take about one frame (about 30 ms, measured in Chromium). This replaces the dimming in D-069; cluster and row highlights on department pages use the outline too.
+- **D-072 · List rows open anywhere; the table doesn't shift** (F-037, F-038).
+  - The department column shows the name, with the code beside it.
+  - Clicking anywhere on a row opens its details; links in the row still work, and selecting text doesn't toggle.
+  - The "Why?" button gains a chevron and stays as the keyboard control.
+  - The detail row spanned 10 columns in a 9-column table, which moved the columns. It now spans 9, and its content has zero intrinsic width, so opening a row can't widen any column.
+- **D-073 · Site-styled dropdowns** (F-041). The filter selects on /sites-1-5mw use `lib/selectMenu.ts`:
+  - a button and a list in the site's type and colours, always opening below the button, with a check on the current choice;
+  - the native select stays hidden as the source of truth (URL state and `change` events are unchanged);
+  - keyboard support: arrows, Home/End, Page Up/Down, Enter/Space, Escape, Tab and type-ahead.
+- **D-074 · Priority list retitled and the score explained** (F-039, F-040).
+  - Title: "Every 1–5 MW site, ranked by size, sun and clustering".
+  - Subhead: a suggested order for signing sites up for flexibility, and why each factor counts.
+  - The one-line note became "How the score works", with a plain definition of each part: size (1 MW = 0, 5 MW = 100); sun (department yield per kW, ranked against the 94 departments); cluster (+10 per other ≥ 1 MW solar site within 15 km, max 100).
+  - It ends by saying the score orders sites and is not a revenue estimate.
+- **D-075 · Routes: brands beside the dot grids** (F-042). From 1024 px wide, the brand list takes the left 7/12 and the two comparison cards sit side by side on the right, sticky below the header. Ticking a brand and seeing the grid change happen in one view. Below 1024 px the order is unchanged (cards, then the list).

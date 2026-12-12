@@ -110,6 +110,36 @@ test('Maps: a hovered site card goes away when the mouse leaves the map (F-033)'
     await expect(page.locator('#map-card')).toBeVisible();
     await page.mouse.move(2, 2);
     await expect(page.locator('#map-card')).toBeHidden();
-    await expect(page.locator(`${svg} g.points.has-active`)).toHaveCount(0);
+    await expect(page.locator(`${svg} g.points circle.is-active`)).toHaveCount(0);
   }
+});
+
+test('1–5 MW list: clicking a row opens its details without moving the columns (F-038)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop table layout');
+  await page.goto('/sites-1-5mw');
+  const row = page.locator('#list-table tr[data-row]').first();
+  await expect(row).toBeVisible();
+  const widths = () => page.locator('#list-table thead th').evaluateAll((ths) => ths.map((th) => Math.round(th.getBoundingClientRect().width)));
+  const before = await widths();
+  await row.locator('td').nth(1).click();
+  await expect(page.locator('#why-0')).toBeVisible();
+  expect(await widths()).toEqual(before);
+  await row.locator('td').nth(1).click();
+  await expect(page.locator('#why-0')).toBeHidden();
+});
+
+test('1–5 MW list: the department dropdown opens below its button and filters the list (F-041)', async ({ page }) => {
+  await page.goto('/sites-1-5mw');
+  await expect(page.locator('#list-table tr[data-row]').first()).toBeVisible();
+  const btn = page.locator('#f-dept').locator('xpath=preceding-sibling::div[contains(@class,"sm")]').locator('.sm-btn');
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+  const list = page.locator('.sm-list:not([hidden])');
+  await expect(list).toBeVisible();
+  const [b, l] = [await btn.boundingBox(), await list.boundingBox()];
+  expect(l!.y).toBeGreaterThanOrEqual(b!.y + b!.height);
+  await list.getByRole('option', { name: /^13 · / }).click();
+  await expect(btn).toHaveText(/13 · Bouches-du-Rhône/);
+  await expect(page).toHaveURL(/dept=13/);
+  await expect(page.locator('#list-table tbody tr[data-row]').first()).toContainText('Bouches-du-Rhône');
 });

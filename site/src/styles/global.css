@@ -839,6 +839,39 @@ a.feature-card:hover {
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
+/* Expandable rows (F-038, D-072): the whole row opens its details. The details never widen the columns
+   (zero intrinsic width), so opening a row doesn't shift the table. */
+.data-table tr.row-expandable {
+  cursor: pointer;
+}
+.data-table tr.row-expandable:hover td,
+.data-table tr.row-expandable.is-open td {
+  background: var(--blue-soft);
+}
+.why-inner {
+  width: 0;
+  min-width: 100%;
+}
+.why-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--blue-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.why-btn svg {
+  transition: transform var(--dur) var(--ease);
+}
+.why-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
 .data-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1020,6 +1053,83 @@ input[type='range'].range::-moz-range-thumb {
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 32px;
+}
+/* Site-styled dropdown (F-041, D-073): replaces the native select's menu; always opens below the button. */
+.sm {
+  position: relative;
+}
+.sm-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sm-btn {
+  display: block;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.sm-btn:focus-visible,
+.sm-btn[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+.sm-list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(360px, 90vw);
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  outline: none;
+}
+.sm-list[hidden] {
+  display: none;
+}
+.sm-opt {
+  position: relative;
+  padding: 8px 12px 8px 30px;
+  border-radius: 3px;
+  font-size: 15px;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sm-opt.is-active {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+.sm-opt[aria-selected='true'] {
+  font-weight: 500;
+  color: var(--blue-strong);
+}
+.sm-opt[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-70%) rotate(-45deg);
 }
 .checkbox {
   width: 20px;
@@ -1271,16 +1381,12 @@ details.disclosure[open] > summary::after {
   opacity: 0.8;
   outline: none;
 }
-/* Site points (F-034, D-069): hovering one outlines it and dims the rest. */
+/* Site points (F-034, F-036, D-071): hovering one outlines it. No dimming of the rest and no transitions, so the
+   browser restyles only the hovered point. */
 .map-wrap g.points circle {
   cursor: pointer;
-  transition: opacity 120ms var(--ease), stroke-width 120ms var(--ease);
 }
-.map-wrap g.points.has-active circle {
-  opacity: 0.3;
-}
-.map-wrap g.points.has-active circle.is-active {
-  opacity: 1;
+.map-wrap g.points circle.is-active {
   stroke: var(--ink);
   stroke-width: 2px;
   fill-opacity: 1;
@@ -1830,6 +1936,87 @@ details.disclosure[open] > summary::after {
   --color-muted: #4b5563;
   background: var(--band-alt);
   border-block: 1px solid #d8e3ec;
+}
+
+/* ---------- Routes: brand list beside the dot grids (F-042, D-075) ----------
+   Mobile and tablet: the two cards, then the brand list. Wide screens: brands on the left, the two cards side by side
+   on the right and sticky, so ticking a brand and seeing the grid change happen in one view. */
+.routes-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+.routes-cards {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 768px) {
+  .routes-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .routes-pick {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .routes-cards {
+    order: 2;
+    position: sticky;
+    top: 92px;
+    gap: 16px;
+  }
+  .routes-brands {
+    order: 1;
+    min-width: 0;
+  }
+  .routes-brands .chip {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
+    height: auto;
+    padding-block: 3px;
+  }
+  .routes-cards .compare-card {
+    padding: 20px;
+  }
+  .routes-cards .compare-card.hl {
+    padding: 19px;
+  }
+  .routes-cards .compare-tag {
+    position: static;
+    align-self: flex-start;
+  }
+  .routes-cards .compare-card .compare-title {
+    padding-right: 0;
+    font-size: 19px;
+  }
+  .routes-cards .dot-panel {
+    padding: 12px;
+  }
+  .routes-cards .dot-grid {
+    gap: 5px;
+  }
+}
+
+/* ---------- Score explainer on /sites-1-5mw (F-040, D-074) ---------- */
+.score-explainer {
+  border-left: 3px solid var(--coral);
+  padding: 4px 0 4px 20px;
+  max-width: 1040px;
+}
+.score-explainer dt {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+}
+.score-explainer dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 /* ---------- List controls above the table (F-024, D-061) ---------- */

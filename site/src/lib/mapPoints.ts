@@ -1,5 +1,6 @@
 // Shared hover/tap behaviour for site points on SVG maps (/sites-1-5mw and department pages; F-033, F-034, D-069).
-// - Mouse: hovering a point highlights it (others dim) and shows a site card; leaving the point or the map hides it.
+// - Mouse: hovering a point outlines it and shows a site card; leaving the point or the map hides it. The other
+//   points are left alone (no dimming: restyling thousands of circles on every hover made the map lag, F-036).
 // - Click or tap: pins the card until a click elsewhere, so its link can be reached.
 // - Coming back to the page from the browser cache resets everything, so no hover state is left stuck.
 import { fmtMW, DASH } from './format';
@@ -38,7 +39,7 @@ export interface PointCardOptions {
 }
 
 export interface PointCard {
-  /** Highlight these points (dimming the rest); an empty list clears the highlight. */
+  /** Outline these points; an empty list clears the highlight. */
   highlight: (circles: SVGCircleElement[]) => void;
   /** Highlight one point and show its card, as if hovered. */
   show: (circle: SVGCircleElement) => void;
@@ -50,11 +51,12 @@ export function attachPointCard({ svg, card, siteFor, deptLink = true }: PointCa
   const wrap = svg.parentElement as HTMLElement;
   let pinned = false;
   let timer = 0;
+  let active: SVGCircleElement[] = [];
 
   const highlight = (circles: SVGCircleElement[]) => {
-    layer.querySelectorAll('.is-active').forEach((c) => c.classList.remove('is-active'));
-    circles.forEach((c) => c.classList.add('is-active'));
-    layer.classList.toggle('has-active', circles.length > 0);
+    active.forEach((c) => c.classList.remove('is-active'));
+    active = circles;
+    active.forEach((c) => c.classList.add('is-active'));
   };
   const hide = () => {
     clearTimeout(timer);

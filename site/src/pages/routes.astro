@@ -88,21 +88,22 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
   </Hero>
 
   <Section eyebrow="A · Homes through inverter brands" title="Who makes the inverters on French roofs" tight id="brands">
-    <div class="mt-8 grid gap-6 md:grid-cols-2">
-      <CompareCard title="Axle's French partners" tag="Today">
-        <DotGrid filled={reachPct} variant="on" label={`${reachPct} of 100 dots: the most home solar Axle's French partners can reach`} />
-        <Fragment slot="caption">Reaches {upper ? 'at most ' : ''}<strong style="color:var(--ink)">{fmtPct(reach)}</strong> of French home solar<Info what={`Counts only brands whose French launch with Axle covers home solar: SolaX ("In France, the partnership covers both batteries and solar curtailment", Axle blog, 17 Jul 2026). SolaX is not in Hello Watt's top ten, so its share sits inside the computed 'Other' remainder (${fmtPct(otherShare)}), which is the most it can be.${frOther.length ? ` ${nameList(frOther)} ${frOther.length === 1 ? 'is a French partner' : 'are French partners'} for other uses (business sites or home batteries) and ${frOther.length === 1 ? 'is' : 'are'} not counted.` : ''}`} {...hw} kind="data" />.{upper && <> Upper bound: SolaX's share sits inside "Other".</>}</Fragment>
-      </CompareCard>
-      <CompareCard title="Plus the brands you tick" tag="With selected partners" highlight>
-        <div class="dot-panel"><div class="dot-grid" id="dots-selected" data-variant="on" role="img" aria-label={`${reachPct} of 100 dots filled`}>{Array.from({ length: 100 }, (_, i) => <span class:list={['dot', i < reachPct && 'on']}></span>)}</div></div>
-        <Fragment slot="caption">Would reach <strong style="color:var(--ink)" id="reach-selected">{fmtPct(reach)}</strong>, adding <strong style="color:var(--ink)" id="mw-selected">~0 MW</strong> of home flexibility at default settings ({h.label})<Info what="Extra home MW = installed home solar × home output profile × export share × added reach × capture, at the default home settings on Flexibility." source="Pipeline (register × PVGIS × assumptions)" kind="model" />.</Fragment>
-      </CompareCard>
-    </div>
-
-    <div class="mt-10">
+    {/* F-042 (D-075): on wide screens the brand list sits beside the two dot grids, which stay in view while brands are ticked. */}
+    <div class="routes-pick mt-8">
+      <div class="routes-cards">
+        <CompareCard title="Axle's French partners" tag="Today">
+          <DotGrid filled={reachPct} variant="on" label={`${reachPct} of 100 dots: the most home solar Axle's French partners can reach`} />
+          <Fragment slot="caption">Reaches {upper ? 'at most ' : ''}<strong style="color:var(--ink)">{fmtPct(reach)}</strong> of French home solar<Info what={`Counts only brands whose French launch with Axle covers home solar: SolaX ("In France, the partnership covers both batteries and solar curtailment", Axle blog, 17 Jul 2026). SolaX is not in Hello Watt's top ten, so its share sits inside the computed 'Other' remainder (${fmtPct(otherShare)}), which is the most it can be.${frOther.length ? ` ${nameList(frOther)} ${frOther.length === 1 ? 'is a French partner' : 'are French partners'} for other uses (business sites or home batteries) and ${frOther.length === 1 ? 'is' : 'are'} not counted.` : ''}`} {...hw} kind="data" />.{upper && <> Upper bound: SolaX's share sits inside "Other".</>}</Fragment>
+        </CompareCard>
+        <CompareCard title="Plus the brands you tick" tag="With selected partners" highlight>
+          <div class="dot-panel"><div class="dot-grid" id="dots-selected" data-variant="on" role="img" aria-label={`${reachPct} of 100 dots filled`}>{Array.from({ length: 100 }, (_, i) => <span class:list={['dot', i < reachPct && 'on']}></span>)}</div></div>
+          <Fragment slot="caption">Would reach <strong style="color:var(--ink)" id="reach-selected">{fmtPct(reach)}</strong>, adding <strong style="color:var(--ink)" id="mw-selected">~0 MW</strong> of home flexibility at default settings ({h.label})<Info what="Extra home MW = installed home solar × home output profile × export share × added reach × capture, at the default home settings on Flexibility." source="Pipeline (register × PVGIS × assumptions)" kind="model" />.</Fragment>
+        </CompareCard>
+      </div>
+      <div class="routes-brands">
       <h3 class="h3">Brands</h3>
       <p class="small muted mt-2">Tick brands to see how far they would extend Axle's reach. Your selection is kept in the link and carries over to <a class="prose-link" id="flex-link" href="/flexibility">Flexibility</a>.</p>
-      <table class="data-table cards mt-4" id="brand-table">
+      <div class="mt-4" style="overflow-x:auto;position:relative"><table class="data-table cards" id="brand-table">
         <thead><tr><th><span class="sr-only">Select</span></th><th>Brand</th><th class="num">Share of home inverters</th><th>Type</th><th>Status with Axle</th></tr></thead>
         <tbody>
           {brands.map((b) => {
@@ -120,8 +121,9 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
             );
           })}
         </tbody>
-      </table>
+      </table></div>
       <p class="small muted mt-3">Shares: {BRANDS.sample_note}<Info what="Inverter brand shares among French home installations whose owners declared a brand in an app (2025 samples). Ranges where two published samples differ." {...hw} /></p>
+    </div>
     </div>
 
     <div class="mt-10 grid gap-6 md:grid-cols-2">
