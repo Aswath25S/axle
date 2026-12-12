@@ -230,3 +230,5 @@ Newest entries at the bottom of each milestone section.
   - The bio list is replaced by captioned links: Website, LinkedIn, GitHub, Email, and "The role" (the Axle Founders Associate job posting).
   - They come from `data/seed/builder.yaml`; the export now passes `website` and `role_url` through too.
   - The "Built with / Stack and data" section is removed; the sources were already on Method and the stack moved there.
+- **D-086 · Priority list framed as a suggested signing order** (F-058). The subhead no longer says what the ranking is for ("flexibility"): it is "a suggested order for signing these sites", and the founders decide what to use it for.
+- **D-087 · Cluster definition reworded** (F-059). It now says what is counted (other ≥ 1 MW solar sites within 15 km), then the scoring ("each one adds 10 points, so ten or more neighbours give the full 100"), so the "10 points, up to 100" part reads clearly.

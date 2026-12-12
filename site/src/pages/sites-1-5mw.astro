@@ -149,13 +149,13 @@ const bands = HEADLINE.bands;
   </Section>
 
   <Section eyebrow="Priority list" title={'Every 1–\u20605\u00a0MW site, ranked by size, sun and clustering'} id="list" tight>
-    <p class="subhead mt-4">A suggested order for signing these sites up for flexibility. Big sites in sunny departments hold the most MW at midday, and sites close together can be approached together. Change the weights to rank by what matters most to you.</p>
+    <p class="subhead mt-4">A suggested order for signing these sites. Big sites in sunny departments hold the most MW at midday, and sites close together can be approached together. Change the weights to rank by what matters most to you.</p>
     <div class="score-explainer mt-8">
       <p class="field-label">How the score works</p>
       <dl class="mt-3 grid gap-4 md:grid-cols-3">
         <div><dt>Size</dt><dd>How big the site is. A 1 MW site scores 0, a 5 MW site 100.</dd></div>
         <div><dt>Sun</dt><dd>How sunny its department is: yearly solar output per kW of panels (PVGIS), ranked against all 94 mainland departments. The sunniest scores 100, the least sunny 0.</dd></div>
-        <div><dt>Cluster</dt><dd>Neighbours: other solar sites of 1 MW+ within {FLEX.cluster_radius_km} km, 10 points each, up to 100. They don't make a site better, only cheaper to reach (one trip or campaign covers several). An assumption: set the weight to 0 to ignore it.</dd></div>
+        <div><dt>Cluster</dt><dd>How many other solar sites of 1 MW or more lie within {FLEX.cluster_radius_km} km. Each one adds 10 points, so ten or more neighbours give the full 100. Neighbours don't make a site better, only cheaper to reach: one trip or campaign covers several. An assumption: set the weight to 0 to ignore it.</dd></div>
       </dl>
       <p class="small muted mt-4">Score = the weighted average of the three, 0 to 100. It orders sites; it is not a revenue estimate. Open any row to see its three parts.</p>
     </div>
