@@ -38,7 +38,7 @@ const lead = f.solar_count
 <Base title={`${d.name} (${d.code})`} description={`${d.name}: solar sites covered by the French 1 MW curtailment rule, with the 1–5 MW sites ranked.`}>
   <section class="wash pt-10 pb-12 md:pt-14 md:pb-16">
     <div class="container-x">
-      <nav aria-label="Breadcrumb" class="mono muted" style="font-size:12px"><a href="/">Home</a> / <a href="/pipeline">Pipeline</a> / <span aria-current="page">{d.code}</span></nav>
+      <nav aria-label="Breadcrumb" class="mono muted" style="font-size:12px"><a href="/">Home</a> / <a href="/sites-1-5mw">1–5 MW sites</a> / <span aria-current="page">{d.code}</span></nav>
       <span class="eyebrow mt-6">Department {d.code} · {d.region}</span>
       <h1 class="h1">{d.name}</h1>
       <p class="subhead mt-5">{lead}{f.wind_count > 0 && ` Plus ${fmtInt(f.wind_count)} onshore-wind site${f.wind_count === 1 ? '' : 's'} of 1–5 MW.`}</p>
@@ -105,7 +105,7 @@ const lead = f.solar_count
         </tbody>
       </table></div>
     ) : <p class="note mt-6">No 1–5 MW sites in this department.</p>}
-    <p class="mt-6"><a class="btn btn-secondary btn-sm max-w-full" style="white-space:normal;height:auto;min-height:36px" href={`/pipeline?dept=${d.code}#list`}>All sites in scope in {d.code} on the map →</a></p>
+    <p class="mt-6"><a class="btn btn-secondary btn-sm max-w-full" style="white-space:normal;height:auto;min-height:36px" href={`/sites-1-5mw?dept=${d.code}#list`}>All 1–5 MW sites in {d.code}, ranked →</a></p>
     <p class="small muted mt-6">Register as of {REGISTER_AS_OF_LABEL}. 36 kW–1 MW sites aren't covered by the rule and appear here only as totals.</p>
   </Section>
 </Base>

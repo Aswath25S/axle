@@ -119,13 +119,14 @@ fields:
     verified_by: claude-automated
     note: "Remote control is pv magazine's description; the arrêté itself does not use the words 'à distance' or 'pilotable'."
 
+# threshold: the solar size threshold that takes effect on that date (restates the sourced label; drives the /rule step chart, F-026).
 timeline:
-  - {date: "2025-12-22", label: "First arrêté (12 MWc solar, 10 MW wind)", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053158242", verified: true}
-  - {date: "2026-03-19", label: "Solar threshold lowered from 12 MWc to 10 MWc", source_name: "CRE délibération 2026-135", source_url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf", verified: true}
+  - {date: "2025-12-22", label: "First arrêté (12 MWc solar, 10 MW wind)", threshold: "≥ 12 MWc", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053158242", verified: true}
+  - {date: "2026-03-19", label: "Solar threshold lowered from 12 MWc to 10 MWc", threshold: "≥ 10 MWc", source_name: "CRE délibération 2026-135", source_url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260702_2026-135_Avis_arrete_Smart_OA.pdf", verified: true}
   - {date: "2026-04-15", label: "EDF OA starts stop requests for solar and onshore wind sites over 10 MW", source_name: "CRE délibération 2026-68", source_url: "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260327_2026-68_Methodo_CSPE.pdf", verified: true}
   - {date: "2026-07-20", label: "Arrêté signed (published in the Journal officiel on 24 Jul 2026)", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
-  - {date: "2026-12-01", label: "Over 5 MW can be asked to stop", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
-  - {date: "2027-03-01", label: "1–5 MW can be asked to stop", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
+  - {date: "2026-12-01", label: "Over 5 MW can be asked to stop", threshold: "> 5 MW", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
+  - {date: "2027-03-01", label: "1–5 MW can be asked to stop", threshold: "≥ 1 MW", source_name: "Légifrance", source_url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054471154", verified: true}
 
 open_questions:
   - id: q_mw_or_mwc

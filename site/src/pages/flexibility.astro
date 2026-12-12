@@ -74,7 +74,7 @@ const termRows = order.flatMap((b) => [
 ]);
 ---
 <Base title="Flexibility" description="Move the sliders to see how many MW Axle could aggregate at different sign-up rates. MW only.">
-  <Hero eyebrow="Add-on 2 · Sizing">
+  <Hero eyebrow="Flexibility">
     <Fragment slot="title">How much flexibility the newly controllable sites hold.</Fragment>
     <Fragment slot="sub">Move the sliders to see how many MW Axle could aggregate at different sign-up rates. MW only. Axle knows its market revenues better than any public model.</Fragment>
   </Hero>
@@ -166,7 +166,7 @@ const termRows = order.flatMap((b) => [
     </div>
   </Section>
 
-  <Section eyebrow="Through the day" title="When the MW are there" tight id="day">
+  <Section eyebrow="Through the day" title="How the flexible MW change through the day" tight id="day">
     <div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Month">
       {MONTHS_LONG.map((m, i) => <button type="button" class="chip chip-toggle" data-month={i + 1} aria-pressed={i + 1 === hl.month ? 'true' : 'false'}>{m.slice(0, 3)}</button>)}
     </div>
@@ -189,7 +189,7 @@ const termRows = order.flatMap((b) => [
     </div>
   </Section>
 
-  <Section eyebrow="Across the year" title="When this flexibility exists" tight>
+  <Section eyebrow="Across the year" title="Which months and hours hold the most" tight>
     <div class="mt-6">
       <ChartPanel title="1–5 MW solar output, month × hour" sub={`Mean output as a share of installed capacity; darker = more. Peak cell ${fmtPct(heatMax)}.`} source={`PVGIS ${years}`} sourceUrl={pv.sourceUrl} asOf={pv.asOf} kind="model" what="Capacity-weighted mean of PVGIS hourly output (30° south, 14% losses) for the 1–5 MW band, local time. The shape is independent of the sliders.">
         <div set:html={heatSvg} class="hidden sm:block"></div>
@@ -201,7 +201,7 @@ const termRows = order.flatMap((b) => [
     </div>
   </Section>
 
-  <Section eyebrow="Assumptions" title="Every term in the sum" tight>
+  <Section eyebrow="Assumptions" title="Every assumption behind the MW" tight>
     <p class="small muted mt-3 max-w-3xl">flex MW = installed MW × output profile × export share × reach × capture. Installed MW and the profile are data; the rest are assumptions you can change above.</p>
     <details class="disclosure mt-6">
       <summary>Show the assumptions table</summary>

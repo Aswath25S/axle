@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/rule', '/sites-1-5mw', '/pipeline', '/flexibility', '/routes', '/method', '/about', '/departments/13', '/departments/75'];
+const ROUTES = ['/', '/rule', '/sites-1-5mw', '/flexibility', '/routes', '/method', '/about', '/departments/13', '/departments/75'];
 
 function watchConsole(page: Page): string[] {
   const errors: string[] = [];
@@ -49,10 +49,13 @@ test('1–5 MW: filtered CSV downloads', async ({ page }) => {
   expect(deptCol).toBeGreaterThan(-1);
 });
 
-test('Pipeline: map draws points and a tap shows a site card', async ({ page, hasTouch }) => {
-  await page.goto('/pipeline');
-  const pts = page.locator('#pipeline-map g.points circle');
+test('1–5 MW sites: the map draws points, a band toggle adds sites, and a tap shows a site card', async ({ page, hasTouch }) => {
+  await page.goto('/sites-1-5mw');
+  const pts = page.locator('#sites-map g.points circle');
   await expect.poll(async () => pts.count()).toBeGreaterThan(1000);
+  const before = await pts.count();
+  await page.locator('[data-map-band="mid"]').click();
+  await expect.poll(async () => pts.count()).toBeGreaterThan(before);
   const target = pts.nth(50);
   if (hasTouch) await target.tap({ force: true });
   else await target.click({ force: true });
@@ -90,7 +93,8 @@ test('Flexibility: moving the 1–5 MW capture slider changes the headline', asy
 test('1–5 MW: after 1 March 2027 the H1 stops counting down', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-02T12:00:00+01:00'));
   await page.goto('/sites-1-5mw');
-  await expect(page.locator('h1')).toContainText('covered since 1 March 2027');
+  await expect(page.locator('h1')).toContainText('can be ordered to stop since 1 March 2027');
+  await expect(page.locator('[data-days-chip]')).toBeHidden();
   await page.goto('/');
   await expect(page.locator('[data-countdown]')).toContainText(/in force since 1 march 2027/i);
 });

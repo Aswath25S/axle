@@ -1,4 +1,4 @@
-// Client-side filtering, re-scoring and paging of sites (SPEC §8.2 /sites-1-5mw, /pipeline). Pure functions.
+// Client-side filtering, re-scoring and paging of sites (SPEC §8.2 /sites-1-5mw). Pure functions.
 import type { Site, BandId } from './types';
 import { score, rankIds, type Weights } from './score';
 

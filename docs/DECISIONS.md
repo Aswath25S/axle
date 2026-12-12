@@ -145,3 +145,24 @@ Newest entries at the bottom of each milestone section.
   - This applies to every `ChartPanel`. The /sites-1-5mw Profile section is retitled "Size, location, age and grid operator".
 - **D-061 · /sites-1-5mw controls above the table** (F-024). The weights and filters moved from the side column into one card above the list: three sliders in a row, then six filters. The table now uses the full width.
 - **D-062 · Tables no longer widen the page at tablet widths.** An absolutely positioned screen-reader label inside the site tables escaped their scroll box, so at 640–1023 px the whole page scrolled sideways. The scroll wrappers are now `position: relative`, and the department top-10 table gained the same wrapper.
+- **D-063 · /rule article moved towards the centre** (F-025). On desktop the side column is now 3 of 12 columns (chips and page index), and the article runs from column 4 across 8 columns, not from column 6 across 7. It reads as the page's main text, not a side note.
+- **D-064 · /rule timeline drawn as a falling threshold** (F-026). The timeline is now `RuleTimeline`:
+  - a proportional time axis with month ticks, numbered event markers and a dashed "Today" line (placed in the visitor's browser);
+  - above the axis, the solar size threshold as a step that drops: ≥ 12 MWc → ≥ 10 MWc → > 5 MW → ≥ 1 MW, in the map's band colours;
+  - below, the numbered event list (the accessible version), each event with its threshold tag and ⓘ.
+  - The thresholds come from a new `threshold` field on the `rule.yaml` timeline entries. It restates each entry's sourced label; nothing new is claimed.
+- **D-065 · "Still to confirm" renamed "The fine print"** (F-030). It is now a normal section with a one-line intro: "{n} points the texts don't spell out, with what the sources say." This deviates from SPEC §8's box title, at the builder's request.
+  - The status chips describe the state of the law, not of the project: Answered / Answered, with a caveat / Not decided yet. The intro says the open ones wait on the government, Parliament or CRE, not on more research.
+- **D-066 · /pipeline merged into /sites-1-5mw** (F-031). This deviates from SPEC §8.2, at the builder's request.
+  - The map (department shading, site points, band toggles, site card, legend and the commercial-band note) now sits on /sites-1-5mw between the hero and the profile charts. It shows 1–5 MW sites by default; 5–10 MW, 10 MW+ and wind are toggles.
+  - The Pipeline table is gone; the ranked list is the one table.
+  - "Pipeline" is removed from the navigation and the Home page directory. `/pipeline` redirects to `/sites-1-5mw#map`.
+  - Department pages link to `/sites-1-5mw?dept={code}#list` ("All 1–5 MW sites in {code}, ranked"), and their breadcrumb reads Home / 1–5 MW sites.
+- **D-067 · Titles say what they are about** (F-027, F-028, F-029). The aim is for someone new to understand each section in a few seconds.
+  - /sites-1-5mw:
+    - H1: "{n} French solar sites of 1–5 MW can be ordered to stop from 1 March 2027", with the countdown moved to a chip.
+    - Subhead: who the rule covers, the MW, and what the page shows.
+    - Section titles: "Where the 1–5 MW sites are", "What the {n} solar sites of 1–5 MW look like" and "Which sites to contact first", the last with a line saying the ranking is for an aggregator signing sites up for flexibility.
+    - Chart titles name their subject.
+  - Internal eyebrows "Add-on 2 · Sizing" and "Add-on 3 · Partners & channels" became "Flexibility" and "Routes to these sites".
+  - Vague section titles on /flexibility and /routes were made explicit.

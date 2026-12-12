@@ -1,4 +1,4 @@
-// Browser controller for the ranked site table on /sites-1-5mw and /pipeline.
+// Browser controller for the ranked site table on /sites-1-5mw.
 // State lives in the URL query string (SPEC §8.1 deep links).
 import { fetchSites } from './sites';
 import { fromQuery, writeUrl } from './urlstate';
@@ -9,7 +9,6 @@ import type { Site, BandId } from './types';
 
 export interface ListOptions {
   bands: BandId[];
-  mode: 'priority' | 'pipeline';
   onChange?: (sites: Site[], state: ListState) => void;
 }
 
@@ -21,14 +20,13 @@ const RULE_CHIP: Record<string, [string, string]> = {
   mid: ['In force since 1 Dec 2026', 'chip-dark'],
   large: ['Already covered', 'chip-grey'],
 };
-const BAND_TEXT: Record<string, string> = { focus: '1–5 MW', mid: '5–10 MW', large: '10 MW+' };
 
 function chip(band: string): string {
   const [t, c] = RULE_CHIP[band] ?? ['Not covered', 'chip-outline'];
   return `<span class="chip chip-sm ${c}">${t}</span>`;
 }
 
-function rowHtml(r: Ranked, i: number, opts: ListOptions, state: ListState): string {
+function rowHtml(r: Ranked, i: number, state: ListState): string {
   const s = r.site;
   const w = weightsOf(state);
   const tot = w.size + w.sun + w.cluster || 1;
@@ -45,12 +43,10 @@ function rowHtml(r: Ranked, i: number, opts: ListOptions, state: ListState): str
         </div>
         <p class="small muted pb-2">Score = Σ weight × component, weights normalised. Source: register (MW, commune), PVGIS (yield). Location approximate (commune centre).</p>
       </td></tr>`;
-  const bandCell = opts.mode === 'pipeline' ? `<td data-label="Band"><span class="chip chip-sm ${s.band === 'focus' ? 'chip-coral' : 'chip-outline'}">${BAND_TEXT[s.band] ?? s.band}</span></td>` : '';
   return `<tr>
     <td class="num" data-label="Rank">${r.rank}</td>
     <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">${esc(s.name)}</span>${s.tech === 'wind_onshore' ? ' <span class="chip chip-sm chip-outline">Wind</span>' : ''}<br><span class="small muted">${esc(s.commune)}</span></td>
-    <td data-label="Department" style="white-space:nowrap"><a class="prose-link" href="/departments/${esc(s.dept)}" title="${esc(s.dept_name)}">${esc(s.dept)}</a>${opts.mode === 'pipeline' ? ` <span class="small muted hidden xl:inline">${esc(s.dept_name)}</span>` : ''}</td>
-    ${bandCell}
+    <td data-label="Department" style="white-space:nowrap"><a class="prose-link" href="/departments/${esc(s.dept)}" title="${esc(s.dept_name)}">${esc(s.dept)}</a></td>
     <td class="num" data-label="MW"><span class="bar-cell">${fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style="width:${mwPct}%"></i></span></span></td>
     <td class="num" data-label="Score"><span class="bar-cell">${r.score === null ? DASH : r.score.toFixed(1)}<span class="slim-bar coral"><i style="width:${scorePct}%"></i></span></span></td>
     <td class="num" data-label="Commissioned">${yearOf(s.commissioned)}</td>
@@ -114,22 +110,6 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     update();
   });
 
-  document.querySelectorAll<HTMLButtonElement>('[data-band-toggle]').forEach((b) => {
-    const band = b.dataset.bandToggle as string;
-    const sync = () => b.setAttribute('aria-pressed', String(band === 'wind' ? state.tech === 'all' : state.bands.includes(band)));
-    sync();
-    b.addEventListener('click', () => {
-      if (band === 'wind') state.tech = state.tech === 'all' ? 'solar' : 'all';
-      else state.bands = state.bands.includes(band) ? state.bands.filter((x) => x !== band) : [...state.bands, band];
-      state.page = 1;
-      document.querySelectorAll<HTMLButtonElement>('[data-band-toggle]').forEach((x) => {
-        const bb = x.dataset.bandToggle as string;
-        x.setAttribute('aria-pressed', String(bb === 'wind' ? state.tech === 'all' : state.bands.includes(bb)));
-      });
-      update();
-    });
-  });
-
   $('pg-prev')?.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); update(true); });
   $('pg-next')?.addEventListener('click', () => { state.page += 1; update(true); });
 
@@ -145,7 +125,7 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
   });
   $('dl-filtered')?.addEventListener('click', () => {
     const csv = toCsv(CSV_COLUMNS, csvRows(ranked, weightsOf(state)));
-    downloadText(`french-solar-curtailment-${opts.mode === 'priority' ? 'sites-1-5mw' : 'sites'}-filtered.csv`, csv);
+    downloadText('french-solar-curtailment-sites-1-5mw-filtered.csv', csv);
   });
 
   function update(scroll = false) {
@@ -162,8 +142,7 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     if (!filtered.length) {
       table.innerHTML = `<div class="card p-8 mt-2"><p style="color:var(--ink)"><strong>No sites match these filters.</strong></p><p class="small muted mt-2">Try lowering the minimum MW, clearing the search, or choosing "Any" cluster size.</p></div>`;
     } else {
-      const bandHead = opts.mode === 'pipeline' ? '<th>Band</th>' : '';
-      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards"><thead><tr><th class="num">Rank</th><th>Site</th><th>Dept</th>${bandHead}<th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th><th><span class="sr-only">Details</span></th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, opts, state)).join('')}</tbody></table></div>`;
+      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards"><thead><tr><th class="num">Rank</th><th>Site</th><th>Dept</th><th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th><th><span class="sr-only">Details</span></th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, state)).join('')}</tbody></table></div>`;
     }
     table.setAttribute('aria-busy', 'false');
     writeUrl(state, defaults);

@@ -236,7 +236,7 @@ export interface RuleFile {
   meta: Meta;
   fields: Record<string, RuleField>;
   open_questions: { id: string; question: string; status: string; answer: string | null; source_url: string | null }[];
-  timeline: { date: string; label: string; source_url: string; source_name?: string }[];
+  timeline: { date: string; label: string; source_url: string; source_name?: string; threshold?: string }[];
   thresholds_kw: { focus_min: number; focus_max: number; mid_max: number; commercial_min: number };
 }
 

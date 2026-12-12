@@ -42,8 +42,7 @@ const fs = shares.find((r) => r.b === 'focus')!;
 // Page directory (F-012, F-014): what each page of this project does.
 const PAGES = [
   { href: '/rule', icon: 'Scale', title: 'The rule', text: 'What changed, who is in scope, the key dates and what is still unsettled.' },
-  { href: '/sites-1-5mw', icon: 'ListOrdered', title: '1–5 MW sites', text: 'Every 1–5 MW site, ranked by priority, with filters and a CSV download.' },
-  { href: '/pipeline', icon: 'Map', title: 'Pipeline', text: 'All sites of 1 MW and above on one map, by size band and rule date.' },
+  { href: '/sites-1-5mw', icon: 'ListOrdered', title: '1–5 MW sites', text: 'Every 1–5 MW site on a map of France, what they look like, and a ranked list of which to contact first, with a CSV download.' },
   { href: '/flexibility', icon: 'Gauge', title: 'Flexibility', text: 'How many MW these sites could add at different sign-up rates, hour by hour.' },
   { href: '/routes', icon: 'Route', title: 'Routes', text: 'Which inverter brands and installers reach French home solar, and the open gap for 1–5 MW sites.' },
   { href: '/method', icon: 'BookOpen', title: 'Method', text: 'Sources, definitions, validation checks and limits.' },
@@ -63,7 +62,7 @@ const PAGES = [
     </div>
     <HeroMap slot="aside" points={focusSolar} label={`Map of mainland France with ${fmtInt(focusSolar.length)} solar sites of 1–5 MW shown as dots`}>
       <span class="hm-cap-line"><span class="dot-key" aria-hidden="true"></span><span>Each dot is a 1–5 MW solar site ({fmtInt(focusSolar.length)}), placed at its commune centre.<Info size="sm" align="right" label="About this map" what="In-service solar installations of 1–5 MW in mainland France, placed at their commune centre (small offset where several share a commune)." {...reg} /></span></span>
-      <span class="hm-cap-line"><span><span class="hm-hint-hover">Hover a department for its count, click to open it.</span><span class="hm-hint-touch">Tap a department to open its page.</span></span><a class="prose-link" href="/pipeline">Open the full map →</a></span>
+      <span class="hm-cap-line"><span><span class="hm-hint-hover">Hover a department for its count, click to open it.</span><span class="hm-hint-touch">Tap a department to open its page.</span></span><a class="prose-link" href="/sites-1-5mw#map">Open the full map →</a></span>
     </HeroMap>
   </Hero>
 

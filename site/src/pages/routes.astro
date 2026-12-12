@@ -82,7 +82,7 @@ const legend = [`< ${th[0]}`, `${th[0]}–${th[1]}`, `${th[1]}–${th[2]}`, `${t
 const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds, homePerReach, reach };
 ---
 <Base title="Routes" description={`${h1} Homes through inverter brands and installers; 1–5 MW sites through the firms that build and maintain them.`}>
-  <Hero eyebrow="Add-on 3 · Partners & channels">
+  <Hero eyebrow="Routes to these sites">
     <Fragment slot="title">{h1}</Fragment>
     <Fragment slot="sub">{sub}</Fragment>
   </Hero>
@@ -176,7 +176,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
     <p class="small muted mt-3">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified establishments for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
   </Section>
 
-  <Section eyebrow="C · 1–5 MW sites" title="Builders and maintainers" tight id="gap">
+  <Section eyebrow="C · 1–5 MW sites" title="Reaching 1–5 MW sites through their builders and maintainers" tight id="gap">
     <div class="dark-card mt-8 p-8 md:p-10">
       <h3 class="h3">The open gap: who controls the 1–5 MW sites?</h3>
       <p class="mt-4 max-w-3xl">We assume these sites are reached through the firms that build them (EPC) and maintain them (O&amp;M), and through commercial inverter brands. <Chip variant="hypothesis" small title="Not backed by a source">Hypothesis</Chip> We found no public brand or operator data for them, so this demo doesn't estimate it.</p>

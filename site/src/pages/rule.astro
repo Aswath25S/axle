@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import CompareCard from '../components/CompareCard.astro';
 import ScopeNote from '../components/ScopeNote.astro';
 import Info from '../components/Info.astro';
+import RuleTimeline from '../components/RuleTimeline.astro';
 import { RULE, HEADLINE, fact, prov } from '../lib/data';
 import { fmtInt, fmtDate, fmtMW } from '../lib/format';
 
@@ -17,7 +18,6 @@ const N = [10, 20, 25, 50, 75, 100, 150, 200, 250, 500, 1000].find((n) => Math.c
 const dotsAfter = Math.ceil(after / N);
 const dotsBefore = Math.round(before / N);
 const tl = RULE.timeline;
-const today = new Date().toISOString().slice(0, 10);
 const facts = ['neg_hours_2025', 'curtailed_2025', 'cre_pv_forgone_2025'].map((id) => fact(id)).filter(Boolean);
 const lastChecked = Object.values(RULE.fields).map((f) => f.retrieved).sort().at(-1);
 const sources = [...new Map(Object.values(RULE.fields).map((f) => [f.source_url, f.source_name.split(/, art\.|;/)[0]])).entries()];
@@ -29,21 +29,22 @@ const TOC = [
   ['must-do', 'What they must do'],
   ['they-get', 'What they get'],
   ['why-flex', 'Why this matters for flexibility'],
-  ['to-confirm', 'Still to confirm'],
+  ['fine-print', 'The fine print'],
   ['sources', 'Sources'],
 ];
+// F-030 (D-065): the labels describe the state of the law, not of this project.
 const statusLabel: Record<string, [string, string]> = {
-  open: ['Open', 'chip-coral'],
-  partly_resolved: ['Partly resolved', 'chip-outline'],
-  resolved: ['Resolved', 'chip-grey'],
+  open: ['Not decided yet', 'chip-coral'],
+  partly_resolved: ['Answered, with a caveat', 'chip-outline'],
+  resolved: ['Answered', 'chip-grey'],
 };
 ---
-<Base title="The rule" description="What changed in French curtailment rules, who it covers, and what is still to confirm.">
+<Base title="The rule" description="What changed in French curtailment rules, who it covers, the key dates and the fine print.">
   <section class="wash pt-14 pb-10 md:pt-20 md:pb-14">
     <div class="container-x">
       <span class="eyebrow">The rule</span>
       <h1 class="h1 max-w-4xl">The 1 MW rule, in two minutes</h1>
-      <p class="subhead mt-5">What changed, who it covers, and what is still to confirm.</p>
+      <p class="subhead mt-5">What changed, who it covers, the key dates and the fine print.</p>
     </div>
   </section>
 
@@ -81,14 +82,7 @@ const statusLabel: Record<string, [string, string]> = {
         <p class="small muted mt-3" style="font-size:14px">1 dot = {fmtInt(N)} sites. Solar and onshore-wind sites in mainland France, in service.<Info what="Individual sites in the national register at or above each threshold (≥ 10 MW before; ≥ 1 MW after). Counts by size only: the register has no contract-type field." {...reg} /></p>
 
         <h2 id="timeline">Timeline</h2>
-        <ol class="timeline not-prose" style="list-style:none;padding-left:0">
-          {tl.map((t) => (
-            <li class:list={['timeline-item', t.date <= today && 'past']}>
-              <span class="mono timeline-date">{fmtDate(t.date)}</span>
-              <span class="timeline-label">{t.label}<Info what={t.label} source={t.source_name ?? 'Légifrance'} sourceUrl={t.source_url} kind="fact" /></span>
-            </li>
-          ))}
-        </ol>
+        <RuleTimeline items={tl} />
 
         <h2 id="covered">Who's covered</h2>
         <p>
@@ -111,9 +105,10 @@ const statusLabel: Record<string, [string, string]> = {
         </p>
         <p><a class="prose-link" href="/sites-1-5mw">See the 1–5 MW sites →</a></p>
 
-        <div class="card p-6 md:p-8 mt-14 not-prose" id="to-confirm" style="font-size:16px;border-color:var(--coral)">
-          <p class="eyebrow" style="color:var(--coral-strong)">Still to confirm</p>
-          <ul class="mt-4 flex flex-col gap-5" style="list-style:none;padding:0">
+        <h2 id="fine-print">The fine print</h2>
+        <p>{RULE.open_questions.length} points the texts don't spell out, with what the sources say. Most are answered; the ones marked "Not decided yet" depend on a decision by the government, Parliament or CRE, not on more research.</p>
+        <div class="card p-6 md:p-8 mt-6 not-prose" style="font-size:16px">
+          <ul class="flex flex-col gap-5" style="list-style:none;padding:0">
             {RULE.open_questions.map((q) => {
               const [label, cls] = statusLabel[q.status] ?? statusLabel.open;
               return (

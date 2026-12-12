@@ -1135,13 +1135,15 @@ input[type='range'].range::-moz-range-thumb {
     gap: 24px;
   }
   .article-aside {
-    grid-column: 1 / span 4;
+    grid-column: 1 / span 3;
     position: sticky;
     top: 100px;
     align-self: start;
   }
+  /* F-025 (D-063): the article starts right after the index and runs 8 of 12 columns, so it reads as the page's
+     main text, not a side column. */
   .article-main {
-    grid-column: 6 / span 7;
+    grid-column: 4 / span 8;
   }
 }
 .article-main {
@@ -1596,63 +1598,197 @@ details.disclosure[open] > summary::after {
   white-space: nowrap;
 }
 
-/* ---------- Timeline (rule page) ---------- */
-.timeline {
-  display: grid;
-  gap: 0;
+/* ---------- Timeline (rule page, F-026, D-064) ----------
+   A proportional time axis: the solar size threshold as a falling step (map colours), numbered event markers and a
+   "today" line. The numbered list below is the readable (and screen-reader) version. */
+.rtl {
+  margin-top: 20px;
   font-size: 16px;
-  margin-top: 8px;
 }
-.timeline-item {
+.rtl-chart {
   position: relative;
-  padding: 0 0 22px 26px;
-  border-left: 2px solid var(--line);
-  margin-left: 6px;
+  padding: 18px 20px 46px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
-.timeline-item::before {
-  content: '';
-  position: absolute;
-  left: -7px;
-  top: 4px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--blue);
-}
-.timeline-item.past::before {
-  background: var(--blue);
-}
-.timeline-item:last-child {
-  border-left-color: transparent;
-}
-.timeline-date {
-  display: block;
-  font-size: 12px;
+.rtl-y {
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.timeline-label {
+.rtl-steps {
+  position: relative;
+  height: 104px;
+  margin-top: 6px;
+}
+.rtl-step {
+  position: absolute;
+  bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+.rtl-step + .rtl-step {
+  box-shadow: inset 2px 0 0 var(--surface);
+}
+.rtl-large { background: #c4c8ce; }
+.rtl-mid { background: #4b5563; }
+.rtl-focus { background: var(--coral); }
+.rtl-step-label {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  position: absolute;
+  left: 6px;
+  bottom: calc(100% + 4px);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rtl-axis {
+  position: relative;
+  height: 2px;
+  background: var(--ink-2);
+}
+.rtl-tick {
+  position: absolute;
+  top: 2px;
+  width: 1px;
+  height: 6px;
+  background: var(--grey-1);
+}
+.rtl-tick span {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rtl-dot {
+  position: absolute;
+  top: 1px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  margin-top: -10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 11px/1 var(--font-mono);
+  background: #fff;
+  color: var(--blue-strong);
+  border: 2px solid var(--blue);
+}
+.rtl-dot.past {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.rtl-plot {
+  position: relative;
+}
+.rtl-today {
+  position: absolute;
+  top: 8px;
+  bottom: -12px;
+  width: 0;
+  border-left: 1.5px dashed var(--coral-strong);
+}
+.rtl-today span {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--coral-strong);
+  background: var(--surface);
+  padding: 0 4px;
+}
+.rtl-list {
+  list-style: none;
+  padding: 0 !important;
+  margin-top: 20px;
+  display: grid;
+  gap: 0;
+}
+.rtl-item {
+  display: grid;
+  grid-template-columns: 28px 112px 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  margin: 0 !important;
+}
+.rtl-item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.rtl-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font: 600 11px/1 var(--font-mono);
+  color: var(--blue-strong);
+  border: 2px solid var(--blue);
+  align-self: center;
+}
+.rtl-item.past .rtl-num {
+  background: var(--blue);
+  color: #fff;
+}
+.rtl-date {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rtl-label {
   color: var(--ink);
 }
-@media (min-width: 768px) {
-  .timeline {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+.rtl-th {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: var(--radius-chip);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.rtl-th-large { background: #e5e7eb; color: var(--ink-2); }
+.rtl-th-mid { background: #4b5563; color: #fff; }
+.rtl-th-focus { background: var(--coral-strong); color: #fff; }
+.rtl figcaption {
+  margin-top: 12px;
+  font-size: 14px;
+}
+@media (max-width: 639px) {
+  .rtl-chart {
+    padding: 16px 12px 42px;
   }
-  .timeline-item {
-    border-left: 0;
-    border-top: 2px solid var(--line);
-    margin: 0;
-    padding: 22px 8px 0 0;
+  .rtl-tick:not(.major) span {
+    display: none;
   }
-  .timeline-item::before {
-    left: 0;
-    top: -7px;
+  .rtl-step-label {
+    left: 2px;
+    font-size: 10px;
   }
-  .timeline-item:last-child {
-    border-top-color: var(--line);
+  .rtl-item {
+    grid-template-columns: 26px 1fr;
+    row-gap: 2px;
+  }
+  .rtl-label {
+    grid-column: 2;
   }
 }
 

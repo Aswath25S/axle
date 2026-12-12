@@ -1,0 +1,85 @@
+---
+// Rule timeline (F-026, D-064): a proportional time axis with the solar size threshold drawn as a falling step,
+// numbered event markers and a "today" line, then the numbered event list (the accessible version).
+import Info from './Info.astro';
+import { fmtDate } from '../lib/format';
+
+interface Item { date: string; label: string; source_url: string; source_name?: string; threshold?: string }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+
+const DAY = 86_400_000;
+const t = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+const start = t(items[0].date) - 25 * DAY;
+const end = t(items[items.length - 1].date) + 75 * DAY;
+const pos = (ms: number) => ((ms - start) / (end - start)) * 100;
+const today = new Date().toISOString().slice(0, 10);
+
+// Threshold steps: from each date that sets a threshold to the next one (the last runs to the end of the axis).
+const mwOf = (th: string) => parseFloat(th.replace(/[^0-9.]/g, ''));
+// Same colours as the map: 10 MW+ light grey, 5–10 MW dark grey, 1–5 MW coral.
+const toneOf = (th: string) => (mwOf(th) >= 10 ? 'large' : mwOf(th) >= 5 ? 'mid' : 'focus');
+const setters = items.filter((i) => i.threshold);
+const maxV = Math.max(...setters.map((i) => mwOf(i.threshold!)));
+const steps = setters.map((i, k) => {
+  const from = pos(t(i.date));
+  const to = k + 1 < setters.length ? pos(t(setters[k + 1].date)) : 100;
+  return { label: i.threshold!, left: from, width: to - from, h: Math.round(12 + (mwOf(i.threshold!) / maxV) * 64), tone: toneOf(i.threshold!) };
+});
+
+// Month ticks; every third month is a major tick (kept on small screens).
+const ticks: { left: number; text: string; major: boolean }[] = [];
+const d0 = new Date(start);
+for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d.getTime() < end; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+  const m = d.getUTCMonth();
+  const mon = d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+  ticks.push({ left: pos(d.getTime()), text: m === 0 ? `${mon} ${d.getUTCFullYear()}` : mon, major: m % 3 === 0 });
+}
+---
+<figure class="rtl not-prose" data-start={start} data-end={end}>
+  <div class="rtl-chart" aria-hidden="true">
+    <p class="rtl-y mono">Size threshold for solar sites</p>
+    <div class="rtl-plot">
+    <div class="rtl-steps">
+      {steps.map((s) => (
+        <div class:list={['rtl-step', `rtl-${s.tone}`]} style={`left:${s.left}%;width:${s.width}%;height:${s.h}px`}>
+          <span class="rtl-step-label mono">{s.label}</span>
+        </div>
+      ))}
+    </div>
+    <div class="rtl-axis">
+      {ticks.map((k) => <span class:list={['rtl-tick', k.major && 'major']} style={`left:${k.left}%`}><span class="mono">{k.text}</span></span>)}
+      {items.map((i, n) => (
+        <span class:list={['rtl-dot', i.date <= today && 'past']} style={`left:${pos(t(i.date))}%`} data-date={i.date}>{n + 1}</span>
+      ))}
+    </div>
+    <div class="rtl-today" style={`left:${pos(t(today))}%`} data-today><span class="mono">Today</span></div>
+    </div>
+  </div>
+  <ol class="rtl-list">
+    {items.map((i, n) => (
+      <li class:list={['rtl-item', i.date <= today && 'past']} data-date={i.date}>
+        <span class="rtl-num" aria-hidden="true">{n + 1}</span>
+        <span class="rtl-date mono">{fmtDate(i.date)}</span>
+        <span class="rtl-label">{i.label}{i.threshold && <span class:list={['rtl-th mono', `rtl-th-${toneOf(i.threshold)}`]}>{i.threshold}</span>}<Info what={i.label} source={i.source_name ?? 'Légifrance'} sourceUrl={i.source_url} kind="fact" /></span>
+      </li>
+    ))}
+  </ol>
+  <figcaption class="small muted">Step height: the size from which a solar site on a state-backed purchase contract can be ordered to stop (MWc for solar). Wind's threshold was 10 MW until 1 Dec 2026.</figcaption>
+</figure>
+
+<script>
+  // Place "today" and mark past events in the visitor's time, so the static build doesn't go stale.
+  document.querySelectorAll<HTMLElement>('.rtl').forEach((fig) => {
+    const start = Number(fig.dataset.start);
+    const end = Number(fig.dataset.end);
+    const now = Date.now();
+    const iso = new Date().toISOString().slice(0, 10);
+    const line = fig.querySelector<HTMLElement>('[data-today]');
+    if (line) {
+      line.hidden = now < start || now > end;
+      line.style.left = `${((now - start) / (end - start)) * 100}%`;
+    }
+    fig.querySelectorAll<HTMLElement>('[data-date]').forEach((el) => el.classList.toggle('past', (el.dataset.date as string) <= iso));
+  });
+</script>

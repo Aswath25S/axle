@@ -2,7 +2,6 @@
 export const NAV = [
   { href: '/rule', label: 'The rule' },
   { href: '/sites-1-5mw', label: '1–5 MW sites' },
-  { href: '/pipeline', label: 'Pipeline' },
   { href: '/flexibility', label: 'Flexibility' },
   { href: '/routes', label: 'Routes' },
   { href: '/method', label: 'Method' },
