@@ -208,3 +208,25 @@ Newest entries at the bottom of each milestone section.
   - The panel slides open (grid-rows 0fr → 1fr with a fade, 260 ms; off under reduced motion) and is `inert` while closed.
   - On phones the open card and its panel join into one card.
 - **D-078 · Why clustering counts** (F-045). The Cluster definition now says it doesn't make a site better but makes it cheaper to reach: neighbouring sites can be approached in one trip or one local campaign. It also says this is the ranking's assumption and that setting the cluster weight to 0 ignores it.
+- **D-079 · Ranked list: neighbours instead of cluster size; no Rule or Why? column** (builder decision, F-047, F-049). This deviates from SPEC §8.2's column list, at the builder's request.
+  - The "Cluster" column showed the single-linkage cluster size (up to 383), which the score doesn't use. It is now "Neighbours ≤ 15 km": other ≥ 1 MW solar sites within 15 km (`cluster_n`), the score's cluster input. The "Cluster ≥" filter is now "Neighbours ≥" (any, 1, 3, 5, 10) on the same field. The department top-10 table matches.
+  - The Rule column is removed: every row is 1–5 MW, so it always read "From 1 Mar 2027".
+  - The "Why?" column is removed. The site name is now the row's button, with a chevron; clicking anywhere on the row still opens it.
+  - From 640 px the table uses fixed, even column widths and more padding (66 px rows).
+  - "Year" is now "Built".
+- **D-080 · Open and close transitions match** (F-048). The row tint, the coral edge (an animated inset shadow) and the borders all transition over 300 ms, the same as the panel's height and fade, in both directions. Off under reduced motion.
+- **D-081 · No abrupt pop-ups anywhere** (F-050).
+  - Every `details.disclosure` (the three on Flexibility) animates its height and opacity with the Web Animations API (`lib/disclosure.ts`, started from the base layout), and its + turns into ×.
+  - ⓘ tooltips, the dropdown lists, the mobile menu, map cards and the Home map tip fade and slide (`@starting-style` with `transition-behavior: allow-discrete`).
+  - All of these are off under reduced motion.
+- **D-082 · Routes "Clear selection"** (F-051). The button unticks every chosen brand; French partners stay locked on. It is disabled when nothing is chosen.
+- **D-083 · Method page for founders, not maintainers** (F-052–F-055, F-056). This deviates from SPEC §8.2's Method layout, at the builder's request.
+  - The pipeline is now eight tabs (click, arrow keys, Previous/Next), each with one or two sentences and a link to the page that shows it. Phones get the full list.
+  - "Validation" and "Filter log" are removed. The DC/AC threshold sensitivity, which the rule's MW/MWc answer points to, moved under the size-band table.
+  - The "Refresh" steps moved to the README.
+  - "Built with" (the stack) moved here from About, under the sources.
+- **D-084 · Cluster definition shortened** (F-046). Same information in fewer words.
+- **D-085 · About: the builder's links** (F-057, F-056).
+  - The bio list is replaced by captioned links: Website, LinkedIn, GitHub, Email, and "The role" (the Axle Founders Associate job posting).
+  - They come from `data/seed/builder.yaml`; the export now passes `website` and `role_url` through too.
+  - The "Built with / Stack and data" section is removed; the sources were already on Method and the stack moved there.

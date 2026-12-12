@@ -157,3 +157,39 @@ test('1–5 MW list: Next page keeps the pager where it was on screen (F-043)', 
   await expect(page.locator('#pg-label')).toHaveText(/Page 2 of/);
   expect(Math.abs((await next.boundingBox())!.y - y0)).toBeLessThan(2);
 });
+
+test('Routes: "Clear selection" unticks every chosen brand (F-051)', async ({ page }) => {
+  await page.goto('/routes?brands=enphase,huawei');
+  await expect(page.locator('#dots-selected .dot.coral').first()).toBeVisible();
+  await page.locator('#brands-clear').click();
+  await expect(page.locator('#dots-selected .dot.coral')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/brands=/);
+  await expect(page.locator('#brands-clear')).toBeDisabled();
+});
+
+test('Method: pipeline steps switch on click and with the arrow keys (F-053)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'tabs are shown from 768 px; phones get the full list');
+  await page.goto('/method');
+  await page.locator('#st-tab-3').click();
+  await expect(page.locator('#st-panel-3')).toBeVisible();
+  await expect(page.locator('#st-panel-0')).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#st-panel-4')).toBeVisible();
+  await expect(page.locator('#st-tab-4')).toBeFocused();
+});
+
+test('Disclosures open and close (smoothly) on Flexibility (F-050)', async ({ page }) => {
+  await page.goto('/flexibility');
+  const d = page.locator('details.disclosure').last();
+  await d.locator('summary').click();
+  await expect(d).toHaveAttribute('open', '');
+  await expect(d.locator('.disclosure-body')).toBeVisible();
+  await d.locator('summary').click();
+  await expect(d).not.toHaveAttribute('open', '');
+});
+
+test('About: the builder links are listed with captions (F-057)', async ({ page }) => {
+  await page.goto('/about');
+  for (const label of ['Website', 'LinkedIn', 'GitHub', 'Email', 'The role']) await expect(page.locator('.about-links dt', { hasText: label })).toBeVisible();
+  await expect(page.getByText('Stack and data')).toHaveCount(0);
+});

@@ -253,7 +253,7 @@ def run() -> None:
     b = seed.load("builder")
     placeholder = lambda v: isinstance(v, str) and v.startswith("{{")
     _w("builder.json", {"name": b["name"], "bio": b.get("bio", []),
-                        "links": {k: (None if placeholder(b.get(k)) else b.get(k)) for k in ("email", "linkedin", "github")}},
+                        "links": {k: (None if placeholder(b.get(k)) else b.get(k)) for k in ("email", "linkedin", "github", "website", "role_url")}},
        [], "Placeholders in data/seed/builder.yaml are exported as null and not shown.")
     sizes = {p.name: round(p.stat().st_size / 1024, 1) for p in sorted(PUBLIC_DATA.iterdir())}
     log.info("exported: %s", sizes)

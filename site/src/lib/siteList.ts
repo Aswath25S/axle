@@ -11,7 +11,7 @@ export interface ListState {
   dept: string;
   tech: string; // 'solar' | 'wind_onshore' | 'all'
   minmw: number;
-  cl: number; // cluster size ≥ N (0 = any)
+  cl: number; // neighbours ≥ N: other solar sites ≥ 1 MW within 15 km, the score's cluster input (0 = any; D-079)
   q: string;
   page: number;
   bands: string[];
@@ -52,7 +52,7 @@ export function filterSites(sites: Site[], s: ListState): Site[] {
     if (s.region && x.region !== s.region) return false;
     if (s.dept && x.dept !== s.dept) return false;
     if (x.mw < s.minmw) return false;
-    if (s.cl > 0 && !((x.cluster_size ?? 0) >= s.cl)) return false;
+    if (s.cl > 0 && !((x.cluster_n ?? 0) >= s.cl)) return false;
     if (q && !norm(`${x.name} ${x.commune} ${x.dept_name} ${x.id}`).includes(q)) return false;
     return true;
   });

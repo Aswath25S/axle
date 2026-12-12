@@ -35,3 +35,11 @@ uv run pytest
 ```
 
 PVGIS is fetched per department during `build profiles` (94 calls, rate-limited, cached).
+
+### Refresh with a newer register
+
+Moved here from the Method page (feedback F-052), which is now written for readers, not maintainers.
+
+1. When RTE publishes a newer register snapshot, update its as-of date in `pipeline/seuil/config.py` (`REGISTER_AS_OF`) and `data/seed/sources.yaml`.
+2. In `pipeline/`, run `uv run seuil fetch all --force`, then `uv run seuil all` (build, validate, export).
+3. Review the soft checks in `site/public/data/validation.json` (hard checks stop the run), then rebuild and redeploy the static site (`npm run build` in `site/`).

@@ -101,7 +101,10 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
         </CompareCard>
       </div>
       <div class="routes-brands">
-      <h3 class="h3">Brands</h3>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="h3">Brands</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="brands-clear" disabled>Clear selection</button>
+      </div>
       <p class="small muted mt-2">Tick brands to see how far they would extend Axle's reach. Your selection is kept in the link and carries over to <a class="prose-link" id="flex-link" href="/flexibility">Flexibility</a>.</p>
       <div class="mt-4" style="overflow-x:auto;position:relative"><table class="data-table cards" id="brand-table">
         <thead><tr><th><span class="sr-only">Select</span></th><th>Brand</th><th class="num">Share of home inverters</th><th>Type</th><th>Status with Axle</th></tr></thead>
@@ -226,7 +229,14 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
     const q = state.brands.length ? `?brands=${[...state.brands].sort().join(',')}` : '';
     (document.getElementById('flex-link') as HTMLAnchorElement).href = `/flexibility${q}`;
     writeUrl(state, defaults);
+    clear.disabled = state.brands.length === 0;
   }
+  // F-051 (D-082): untick every chosen brand (current French partners stay locked on).
+  const clear = document.getElementById('brands-clear') as HTMLButtonElement;
+  clear.addEventListener('click', () => {
+    state.brands = [];
+    update();
+  });
   boxes.forEach((cb) => cb.addEventListener('change', () => {
     state.brands = cb.checked ? [...new Set([...state.brands, cb.value])] : state.brands.filter((b) => b !== cb.value);
     update();

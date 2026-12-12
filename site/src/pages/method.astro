@@ -3,28 +3,30 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import { META, HEADLINE, FUNNEL, FLEX, VALIDATION, RULE, PROFILES, REGISTER_AS_OF_LABEL } from '../lib/data';
-import { fmtInt, fmtMW, fmtDate } from '../lib/format';
+import { fmtInt, fmtDate } from '../lib/format';
 
-const steps = [
-  ['Register', 'RTE national register, every installation'],
-  ['Filter & band', 'Solar + onshore wind, in service, mainland; size bands'],
-  ['Locate', 'Commune centre (with fallbacks for merged communes)'],
-  ['Solar model', 'PVGIS hourly output per department, 2019–2023'],
-  ['Score', 'Size, sun and cluster, 0–100'],
-  ['Size', 'MW available by band, month and hour'],
-  ['Routes', 'Inverter brands and certified installers'],
-  ['Export', 'Static JSON and CSV for this site'],
+const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '2019–2023';
+const B = HEADLINE.bands;
+const fmt1 = (n: number) => fmtInt(n);
+const regRows = FUNNEL.steps[0]?.rows ?? 0;
+// F-053 (D-083): each step gets a short name, one or two plain sentences and, where it helps, the page that shows it.
+const steps: { t: string; short: string; detail: string; href?: string; link?: string }[] = [
+  { t: 'Register', short: 'Every installation in France', detail: `Start from RTE's national register of generating installations (via ODRÉ), as of ${REGISTER_AS_OF_LABEL}: ${fmt1(regRows)} rows. Homes under 36 kW come grouped, so one row can stand for many installations.` },
+  { t: 'Filter & band', short: 'Solar and onshore wind, mainland, in service', detail: `Keep solar and onshore-wind installations that are in service in mainland France, then sort each into a size band by its installed capacity. That leaves ${fmt1(B.focus.count + B.mid.count + B.large.count)} sites of 1 MW and above, ${fmt1(B.focus.count)} of them between 1 and 5 MW.`, href: '/', link: 'See the bands on Home' },
+  { t: 'Locate', short: 'Commune centre for each site', detail: 'Place each site at the centre of its commune, using official commune codes with fallbacks for merged and former communes. Sites that share a commune get a small offset so their dots don\'t overlap.', href: '/sites-1-5mw#map', link: 'See the map' },
+  { t: 'Solar model', short: `PVGIS hourly output, ${years}`, detail: `For each department, PVGIS gives the hourly output of a kW of panels (30° tilt, facing south, 14% losses) over ${years}. That yields an average day and a sunny (P90) day for every month and hour.`, href: '/flexibility#day', link: 'See it on Flexibility' },
+  { t: 'Score', short: 'Size, sun and cluster, 0–100', detail: `Each 1–5 MW solar site is scored on size, how sunny its department is, and how many other large solar sites lie within ${FLEX.cluster_radius_km} km. The weights are assumptions you can change.`, href: '/sites-1-5mw#list', link: 'See the ranked list' },
+  { t: 'Size', short: 'MW by band, month and hour', detail: 'Flexible MW = installed MW × output profile × export share × reach × capture. Installed MW and the profile are data; the other three are assumptions with sliders.', href: '/flexibility', link: 'Try the sliders' },
+  { t: 'Routes', short: 'Inverter brands and certified installers', detail: 'Inverter-brand shares from Hello Watt app samples show how much home solar each brand sits on; RGE records count certified PV installers per department. Together they show which channels could reach these sites.', href: '/routes', link: 'See Routes' },
+  { t: 'Export', short: 'Static JSON and CSV for this site', detail: 'Hard checks stop the run if anything is inconsistent (duplicate sites, missing locations, totals that don\'t add up). The results are written as static files: no server, no tracking.', href: '/data/sites.csv', link: 'Download the site list' },
 ];
-/** Greedy word wrap for SVG labels. */
-function wrap(text: string, max: number): string[] {
-  const out: string[] = [];
-  let line = '';
-  for (const w of text.split(' ')) {
-    if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim();
-  }
-  if (line) out.push(line);
-  return out;
-}
+const stack = [
+  ['Site', 'Astro (static output), Tailwind CSS, Observable Plot (charts rendered at build time), d3-geo (maps), vanilla TypeScript'],
+  ['Pipeline', 'Python with uv, pandas, httpx, pydantic, typer; pytest and vitest check that Python and TypeScript give the same scores'],
+  ['Checks', 'Playwright at phone and laptop widths, Lighthouse, automated validation on every build'],
+  ['Hosting', 'Static files only: no server, no tracking, no API keys'],
+];
+const dcac = VALIDATION.soft.find((c) => c.id === 'dcac_sensitivity');
 const order = ['home', 'commercial', 'focus', 'mid', 'large'] as const;
 const th = RULE.thresholds_kw;
 const bandRange: Record<string, string> = {
@@ -35,33 +37,47 @@ const bandRange: Record<string, string> = {
   large: `${th.mid_max / 1000} MW and above`,
 };
 const W = FLEX.score_weights;
-const cleanDetail = (d?: string) => (d ?? '').split('|').filter((x) => !/Start at|Duration/.test(x)).join(' · ').trim();
-const fmtVal = (v: unknown) => (typeof v === 'number' ? fmtInt(v) : v === null || v === undefined ? '' : String(v));
-const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '2019–2023';
 ---
-<Base title="Method" description="How this map was built: pipeline, sources, definitions, validation checks and limits.">
+<Base title="Method" description="How this map was built: the steps, the sources, the definitions and the limits.">
   <Hero eyebrow="Method and limits">
     <Fragment slot="title">How this was built, and what it can't tell you.</Fragment>
-    <Fragment slot="sub">Public data only, one pipeline, every number traceable. Here are the steps, the sources, the checks and the limits.</Fragment>
+    <Fragment slot="sub">Public data only, one pipeline, every number traceable. Here are the steps, the sources, the definitions and the limits.</Fragment>
   </Hero>
 
   <Section eyebrow="Pipeline" title="Eight steps from register to page" tight>
-    <svg class="hidden md:block mt-10" viewBox="0 0 1200 170" role="img" aria-label={`Pipeline: ${steps.map((s) => s[0]).join(' → ')}`} style="width:100%;height:auto">
-      <line x1="75" x2="1125" y1="40" y2="40" stroke="#4FBFF5" stroke-width="1.5" />
-      {steps.map(([t, d], i) => {
-        const x = 75 + i * 150;
-        return (
-          <g>
-            <circle cx={x} cy="40" r="20" fill="#EAF6FD" stroke="#4FBFF5" stroke-width="1.5" />
-            <text x={x} y="45" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="#0870A6">{i + 1}</text>
-            <text x={x} y="88" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="16" fill="#0B0B0C">{t}</text>
-            <text x={x} y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#6B7280">{wrap(d, 22).map((line, j) => <tspan x={x} dy={j === 0 ? 0 : 15}>{line}</tspan>)}</text>
-          </g>
-        );
-      })}
-    </svg>
-    <ol class="md:hidden mt-8 flex flex-col gap-4">
-      {steps.map(([t, d], i) => <li class="flex gap-4"><span class="mono" style="color:var(--blue-strong);min-width:1.5rem">{i + 1}</span><span><strong style="color:var(--ink)">{t}</strong><br /><span class="small muted">{d}</span></span></li>)}
+    <p class="subhead mt-4">Pick a step to see what it does.</p>
+    <div class="steps-ui mt-10 hidden md:block" data-steps>
+      <div class="steps-tabs" role="tablist" aria-label="Pipeline steps">
+        {steps.map((s, i) => (
+          <button type="button" role="tab" class="step-tab" id={`st-tab-${i}`} aria-controls={`st-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="step-num">{i + 1}</span>
+            <span class="step-name">{s.t}</span>
+            <span class="step-short">{s.short}</span>
+          </button>
+        ))}
+      </div>
+      {steps.map((s, i) => (
+        <div role="tabpanel" class="step-panel" id={`st-panel-${i}`} aria-labelledby={`st-tab-${i}`} hidden={i !== 0}>
+          <p class="field-label">Step {i + 1} of {steps.length}</p>
+          <h3 class="h3 mt-2">{s.t}</h3>
+          <p class="mt-3">{s.detail}</p>
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            {s.href ? <a class="prose-link small" href={s.href}>{s.link} →</a> : <span></span>}
+            <span class="flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" data-step-go={i - 1} disabled={i === 0}>← Previous</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-step-go={i + 1} disabled={i === steps.length - 1}>Next →</button>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+    <ol class="md:hidden mt-8 flex flex-col gap-6">
+      {steps.map((s, i) => (
+        <li class="flex gap-4">
+          <span class="step-num" aria-hidden="true">{i + 1}</span>
+          <span><strong style="color:var(--ink)">{s.t}</strong><br /><span class="small">{s.detail}</span>{s.href && <><br /><a class="prose-link small" href={s.href}>{s.link} →</a></>}</span>
+        </li>
+      ))}
     </ol>
   </Section>
 
@@ -86,6 +102,10 @@ const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '
       ))}
     </ul>
     <p class="small muted mt-4">No paid services or API keys. Installer data is used as counts per department only; no names of people or companies are shown, and no owner data is added.</p>
+    <h3 class="h3 mt-10">Built with</h3>
+    <dl class="mt-4 grid gap-4 md:grid-cols-2 max-w-5xl">
+      {stack.map(([k, v]) => <div><dt class="field-label">{k}</dt><dd class="mt-1 small">{v}</dd></div>)}
+    </dl>
   </Section>
 
   <Section eyebrow="Definitions" title="Bands, scores and flexibility" tight>
@@ -98,7 +118,8 @@ const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '
             {order.map((b) => <tr><td style="color:var(--ink)">{HEADLINE.bands[b].label}</td><td class="small">{bandRange[b]}</td><td class="small">{HEADLINE.bands[b].rule_status}</td></tr>)}
           </tbody>
         </table></div>
-        <p class="small muted mt-3">Capacity is the register's <code class="code">puisMaxInstallee</code> (kW, reported as AC). The rule is written in MWc for solar; see the threshold sensitivity under Validation.</p>
+        <p class="small muted mt-3">Capacity is the register's <code class="code">puisMaxInstallee</code> (kW, reported as AC). The rule is written in MWc for solar.</p>
+        {dcac && <p class="small mt-3"><strong style="color:var(--ink)">Threshold sensitivity.</strong> At a DC/AC ratio of 1.2, {String(dcac.value)}. Bands use the register figure as published.</p>}
       </div>
       <div class="flex flex-col gap-6 min-w-0">
         <div class="card p-6">
@@ -120,47 +141,6 @@ const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '
     </div>
   </Section>
 
-  <Section eyebrow="Validation" title="Checks run on every build" tight>
-    <div class="mt-8 grid gap-8 lg:grid-cols-2">
-      {[['Hard checks (the build stops if one fails)', VALIDATION.hard], ['Soft checks (reported, reviewed by hand)', VALIDATION.soft]].map(([title, checks]) => (
-        <div>
-          <h3 class="h3">{title as string}</h3>
-          <ul class="mt-4 flex flex-col gap-3">
-            {(checks as typeof VALIDATION.hard).map((c) => (
-              <li class="card p-4 small">
-                <span class:list={['chip chip-sm mr-2', c.passed ? 'chip-outline' : 'chip-coral']}>{c.passed ? 'Pass' : 'Check'}</span>
-                <span style="color:var(--ink);font-weight:500">{c.label}</span>
-                {fmtVal(c.value) !== '' && <span class="mono block mt-2" style="font-size:12px;color:var(--ink)">{fmtVal(c.value)}</span>}
-                {cleanDetail(c.detail) && <span class="muted block mt-1">{cleanDetail(c.detail)}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </Section>
-
-  <Section eyebrow="Filter log" title="Rows kept at each step" tight>
-    <table class="data-table cards mt-8">
-      <thead><tr><th>Step</th><th class="num">Rows</th><th class="num">Installations</th><th class="num">MW</th></tr></thead>
-      <tbody>
-        {FUNNEL.steps.map((s) => {
-          const sub = s.step.startsWith('  ');
-          const st = s as typeof s & { installations?: number; mw?: number };
-          return (
-            <tr>
-              <td class="card-title" data-label="Step" style={sub ? 'padding-left:2rem;font-weight:400' : ''}>{s.step.trim()}{s.note && <span class="small muted block">{s.note}</span>}</td>
-              <td class="num" data-label="Rows">{fmtInt(s.rows)}</td>
-              <td class="num" data-label="Installations">{fmtInt(st.installations)}</td>
-              <td class="num" data-label="MW">{fmtMW(st.mw, { dp: 0 })}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-    <p class="small muted mt-3">Register as of {REGISTER_AS_OF_LABEL}. Under-36 kW installations come as aggregate rows (one row = many homes).</p>
-  </Section>
-
   <section class="dark-section section">
     <div class="container-x">
       <span class="eyebrow">Limits</span>
@@ -180,11 +160,26 @@ const years = PROFILES.years ? `${PROFILES.years[0]}–${PROFILES.years[1]}` : '
     </div>
   </section>
 
-  <Section eyebrow="Refresh" title="How to update it" tight>
-    <ol class="mt-6 flex flex-col gap-3 max-w-3xl" style="list-style:decimal;padding-left:1.25rem">
-      <li>When RTE publishes a newer register snapshot, update its as-of date in <code class="code">pipeline/seuil/config.py</code> (<code class="code">REGISTER_AS_OF</code>) and <code class="code">data/seed/sources.yaml</code>.</li>
-      <li>In <code class="code">pipeline/</code>, run <code class="code">uv run seuil fetch all --force</code>, then <code class="code">uv run seuil all</code> (build, validate, export).</li>
-      <li>Review the soft checks, then rebuild and redeploy the static site (<code class="code">npm run build</code> in <code class="code">site/</code>).</li>
-    </ol>
-  </Section>
 </Base>
+
+<script>
+  // Pipeline steps as tabs (F-053, D-083): click, arrow keys, Home/End, or the Previous/Next buttons.
+  document.querySelectorAll<HTMLElement>('[data-steps]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const select = (i: number, focus = false) => {
+      const k = Math.max(0, Math.min(tabs.length - 1, i));
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === k)); t.tabIndex = j === k ? 0 : -1; });
+      panels.forEach((p, j) => (p.hidden = j !== k));
+      if (focus) tabs[k].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to !== undefined) { e.preventDefault(); select(to, true); }
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-step-go]').forEach((b) => b.addEventListener('click', () => select(Number(b.dataset.stepGo))));
+  });
+</script>

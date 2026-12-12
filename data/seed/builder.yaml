@@ -1,10 +1,8 @@
-# Builder details for the About page (SPEC §4.6). Placeholders until filled by the builder.
+# Builder details for the About page (SPEC §4.6). Links set by the builder (feedback F-057, D-085).
 name: Aswath Suresh
-email: "{{EMAIL}}"
-linkedin: "{{LINKEDIN}}"
-github: "{{GITHUB}}"
-bio:
-  - "MS in Data Science, Johns Hopkins University"
-  - "Former Founding Engineer at Eligio AI"
-  - "Data scientist at Campbell's"
-  - "Consulting background"
+email: "aswathsureshjhu@gmail.com"
+linkedin: "https://www.linkedin.com/in/aswathsuresh25/"
+github: "https://github.com/Aswath25S"
+website: "https://aswath.app/"
+role_url: "https://jobs.ashbyhq.com/axle-careers/f618d9c7-00b8-4560-9e45-9c2694d6f7ae"
+bio: []

@@ -15,17 +15,6 @@ export interface ListOptions {
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
-const RULE_CHIP: Record<string, [string, string]> = {
-  focus: ['From 1 Mar 2027', ''],
-  mid: ['In force since 1 Dec 2026', 'chip-dark'],
-  large: ['Already covered', 'chip-grey'],
-};
-
-function chip(band: string): string {
-  const [t, c] = RULE_CHIP[band] ?? ['Not covered', 'chip-outline'];
-  return `<span class="chip chip-sm ${c}">${t}</span>`;
-}
-
 function rowHtml(r: Ranked, i: number, state: ListState): string {
   const s = r.site;
   const w = weightsOf(state);
@@ -42,7 +31,7 @@ function rowHtml(r: Ranked, i: number, state: ListState): string {
   const why =
     r.score === null
       ? ''
-      : `<tr class="why-row" id="why-${i}"><td colspan="9" class="full"><div class="why-anim"><div class="why-inner" inert>
+      : `<tr class="why-row" id="why-${i}"><td colspan="7" class="full"><div class="why-anim"><div class="why-inner" inert>
         <div class="why-panel">
           <p class="why-head">Score <strong>${r.score.toFixed(1)}</strong> = ${parts.map(([k, wt, c]) => `<span class="nowrap">${(wt * c).toFixed(1)} from ${k.toLowerCase()}</span>`).join(' + ')}</p>
           <div class="why-parts">
@@ -56,17 +45,18 @@ function rowHtml(r: Ranked, i: number, state: ListState): string {
           <p class="why-foot">Sources: national register (MW, commune), PVGIS (yield). Location approximate (commune centre).</p>
         </div>
       </div></div></td></tr>`;
-  // The whole row opens its details (F-038); the "Why?" button stays as the keyboard and screen-reader control.
+  // The whole row opens its details (F-038, F-047). The site name is the row's button (keyboard and screen readers),
+  // with a small chevron; there is no separate "Why?" column.
+  const name = `<span class="row-name">${esc(s.name)}</span>`;
+  const chev = '<svg class="row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   return `<tr${r.score === null ? '' : ` class="row-expandable" data-row="${i}"`}>
     <td class="num" data-label="Rank">${r.rank}</td>
-    <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">${esc(s.name)}</span>${s.tech === 'wind_onshore' ? ' <span class="chip chip-sm chip-outline">Wind</span>' : ''}<br><span class="small muted">${esc(s.commune)}</span></td>
+    <td class="card-title" data-label="Site">${r.score === null ? name : `<button type="button" class="row-toggle" aria-expanded="false" aria-controls="why-${i}" data-why="${i}">${name}${chev}</button>`}${s.tech === 'wind_onshore' ? ' <span class="chip chip-sm chip-outline">Wind</span>' : ''}<br><span class="small muted">${esc(s.commune)}</span></td>
     <td data-label="Department" class="dept-cell"><a class="prose-link" href="/departments/${esc(s.dept)}">${esc(s.dept_name)}</a> <span class="small muted">${esc(s.dept)}</span></td>
     <td class="num" data-label="MW"><span class="bar-cell">${fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style="width:${mwPct}%"></i></span></span></td>
     <td class="num" data-label="Score"><span class="bar-cell">${r.score === null ? DASH : r.score.toFixed(1)}<span class="slim-bar coral"><i style="width:${scorePct}%"></i></span></span></td>
-    <td class="num" data-label="Commissioned">${yearOf(s.commissioned)}</td>
-    <td class="num" data-label="Cluster">${s.cluster_size ?? DASH}</td>
-    <td data-label="Rule" style="white-space:nowrap">${chip(s.band)}</td>
-    <td data-label="" class="full">${r.score === null ? '' : `<button type="button" class="why-btn" aria-expanded="false" aria-controls="why-${i}" data-why="${i}">Why?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}</td>
+    <td class="num" data-label="Built">${yearOf(s.commissioned)}</td>
+    <td class="num" data-label="Neighbours ≤ 15 km">${s.cluster_n ?? DASH}</td>
   </tr>${why}`;
 }
 
@@ -171,7 +161,7 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     if (!filtered.length) {
       table.innerHTML = `<div class="card p-8 mt-2"><p style="color:var(--ink)"><strong>No sites match these filters.</strong></p><p class="small muted mt-2">Try lowering the minimum MW, clearing the search, or choosing "Any" cluster size.</p></div>`;
     } else {
-      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards"><thead><tr><th class="num">Rank</th><th>Site</th><th>Dept</th><th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th><th><span class="sr-only">Details</span></th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, state)).join('')}</tbody></table></div>`;
+      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards site-table"><colgroup><col class="c-rank"><col class="c-site"><col class="c-dept"><col class="c-mw"><col class="c-score"><col class="c-year"><col class="c-nb"></colgroup><thead><tr><th class="num">Rank</th><th>Site</th><th>Department</th><th class="num">MW</th><th class="num">Score</th><th class="num">Built</th><th class="num" title="Other solar sites of 1 MW or more within 15 km (the score's cluster input)">Neighbours ≤ 15 km</th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, state)).join('')}</tbody></table></div>`;
     }
     table.setAttribute('aria-busy', 'false');
     writeUrl(state, defaults);

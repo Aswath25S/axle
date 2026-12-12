@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import StatTile from '../../components/StatTile.astro';
 import FranceMap from '../../components/FranceMap.astro';
 import ScopeNote from '../../components/ScopeNote.astro';
-import RuleChip from '../../components/RuleChip.astro';
 import Section from '../../components/Section.astro';
 import { DEPTS, prov, loadSites, REGISTER_AS_OF_LABEL } from '../../lib/data';
 import { fmtInt, fmtMW, yearOf, DASH } from '../../lib/format';
@@ -100,7 +99,7 @@ const lead = f.solar_count
     <p class="small muted mt-3">Default weights (size 0.4, sun 0.3, cluster 0.3). Score ranks who to approach first. It's not a revenue estimate.</p>
     {top.length ? (
       <div class="mt-6" style="overflow-x:auto;position:relative"><table class="data-table cards">
-        <thead><tr><th class="num">Rank</th><th>Site</th><th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th></tr></thead>
+        <thead><tr><th class="num">Rank</th><th>Site</th><th class="num">MW</th><th class="num">Score</th><th class="num">Built</th><th class="num" title="Other solar sites of 1 MW or more within 15 km (the score's cluster input)">Neighbours ≤ 15 km</th></tr></thead>
         <tbody>
           {top.map((s) => (
             <tr data-site-id={s.id}>
@@ -108,9 +107,8 @@ const lead = f.solar_count
               <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">{s.name}</span>{s.tech === 'wind_onshore' && <span class="chip chip-sm chip-outline ml-1">Wind</span>}<br /><span class="small muted">{s.commune}</span></td>
               <td class="num" data-label="MW"><span class="bar-cell">{fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style={`width:${(s.mw / 5) * 100}%`}></i></span></span></td>
               <td class="num" data-label="Score"><span class="bar-cell">{s.score?.toFixed(1) ?? DASH}<span class="slim-bar coral"><i style={`width:${s.score ?? 0}%`}></i></span></span></td>
-              <td class="num" data-label="Commissioned">{yearOf(s.commissioned)}</td>
-              <td class="num" data-label="Cluster">{s.cluster_size ?? DASH}</td>
-              <td data-label="Rule"><RuleChip band={s.band} /></td>
+              <td class="num" data-label="Built">{yearOf(s.commissioned)}</td>
+              <td class="num" data-label="Neighbours ≤ 15 km">{s.cluster_n ?? DASH}</td>
             </tr>
           ))}
         </tbody>
