@@ -188,6 +188,17 @@ test('Disclosures open and close (smoothly) on Flexibility (F-050)', async ({ pa
   await expect(d).not.toHaveAttribute('open', '');
 });
 
+test('Flexibility: on a laptop the 1–5 MW slider and the total share one view (F-060)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'side-by-side layout is for laptops');
+  await page.setViewportSize({ width: 1512, height: 868 });
+  await page.goto('/flexibility');
+  await expect(page.locator('#cap-focus')).toBeInViewport();
+  await expect(page.locator('#flex-total')).toBeInViewport();
+  await page.locator('details.disclosure').first().locator('summary').click();
+  await page.locator('#cap-home').scrollIntoViewIfNeeded();
+  await expect(page.locator('#flex-total')).toBeInViewport();
+});
+
 test('About: the builder links are listed with captions (F-057)', async ({ page }) => {
   await page.goto('/about');
   for (const label of ['Website', 'LinkedIn', 'GitHub', 'Email', 'The role']) await expect(page.locator('.about-links dt', { hasText: label })).toBeVisible();

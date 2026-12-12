@@ -2438,3 +2438,36 @@ details.disclosure.is-closing > summary::after {
 .rule-sources {
   font-size: 16px;
 }
+
+/* ---------- Flexibility calculator (F-060) ----------
+   The sign-up controls (left) and the MW they give (right, sticky) share one view on laptops, so moving a slider and
+   seeing the total change need no scrolling. Phones: totals first, then the controls. */
+.flex-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+.flex-totals {
+  display: grid;
+  gap: 16px;
+}
+.flex-controls {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .flex-calc {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .flex-controls {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .flex-totals {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 92px;
+  }
+}

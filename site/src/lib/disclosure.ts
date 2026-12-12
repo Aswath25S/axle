@@ -1,8 +1,10 @@
 // Smooth open and close for every <details class="disclosure"> (F-050, D-081). The content after <summary> is
 // wrapped once, then its height and opacity are animated with the Web Animations API, so it works the same in every
 // browser. Reduced-motion users get the native instant toggle.
-const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
-const DURATION = 320;
+// F-062: the duration grows with the distance travelled, and the curve starts gently, so a tall panel (the
+// assumptions table is ~1,350 px) unrolls instead of filling the screen in the first frames.
+const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const duration = (px: number) => Math.round(Math.min(700, Math.max(260, 220 + px * 0.35)));
 
 export function initDisclosures(root: ParentNode = document): void {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,7 +21,15 @@ export function initDisclosures(root: ParentNode = document): void {
     const run = (from: number, to: number, done: () => void) => {
       anim?.cancel();
       body.style.overflow = 'hidden';
-      anim = body.animate([{ height: `${from}px`, opacity: from ? 1 : 0 }, { height: `${to}px`, opacity: to ? 1 : 0 }], { duration: DURATION, easing: EASE });
+      const opening = to > from;
+      anim = body.animate(
+        [
+          { height: `${from}px`, opacity: opening ? 0 : 1 },
+          { opacity: opening ? 0.6 : 1, offset: opening ? 0.35 : 0.65 },
+          { height: `${to}px`, opacity: opening ? 1 : 0 },
+        ],
+        { duration: duration(Math.abs(to - from)), easing: EASE },
+      );
       anim.onfinish = () => { body.style.overflow = ''; anim = null; done(); };
       anim.oncancel = () => { body.style.overflow = ''; };
     };
