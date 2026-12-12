@@ -269,13 +269,19 @@ a {
 @media (min-width: 1180px) {
   .nav-main {
     display: flex;
-    gap: 20px;
+    gap: 28px;
   }
   .header-actions {
     display: flex;
   }
   .menu-toggle {
     display: none !important;
+  }
+}
+/* F-032 (D-068): more air between the nav items once there is room. */
+@media (min-width: 1360px) {
+  .nav-main {
+    gap: 44px;
   }
 }
 .menu-toggle {
@@ -1264,6 +1270,20 @@ details.disclosure[open] > summary::after {
 .map-dept:focus-visible {
   opacity: 0.8;
   outline: none;
+}
+/* Site points (F-034, D-069): hovering one outlines it and dims the rest. */
+.map-wrap g.points circle {
+  cursor: pointer;
+  transition: opacity 120ms var(--ease), stroke-width 120ms var(--ease);
+}
+.map-wrap g.points.has-active circle {
+  opacity: 0.3;
+}
+.map-wrap g.points.has-active circle.is-active {
+  opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  fill-opacity: 1;
 }
 .map-card {
   position: absolute;

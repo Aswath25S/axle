@@ -1,20 +1,15 @@
 // Browser controller for the site map on /sites-1-5mw (moved from /pipeline, F-031, D-066).
 // Draws sites as points by size band, with its own band toggles (independent of the ranked list's filters),
-// and a hover/tap card per site.
+// and a hover/tap card per site (shared behaviour in mapPoints.ts).
 import { fetchSites } from './sites';
 import { makeProjection, radiusFor } from './map';
-import { fmtInt, fmtMW, DASH } from './format';
+import { fmtInt } from './format';
+import { attachPointCard } from './mapPoints';
 import type { Site } from './types';
 
 const NS = 'http://www.w3.org/2000/svg';
 const STYLE: Record<string, [string, number]> = { focus: ['#EF4B45', 0.85], mid: ['#4B5563', 0.8], large: ['#C4C8CE', 0.9] };
 const ORDER: Record<string, number> = { large: 0, mid: 1, focus: 2 };
-const CHIP: Record<string, string> = {
-  focus: '<span class="chip chip-sm">From 1 Mar 2027</span>',
-  mid: '<span class="chip chip-sm chip-dark">In force since 1 Dec 2026</span>',
-  large: '<span class="chip chip-sm chip-grey">Already covered</span>',
-};
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function initSitesMap(svgId: string): Promise<void> {
   const svg = document.getElementById(svgId) as unknown as SVGSVGElement | null;
@@ -47,40 +42,15 @@ export async function initSitesMap(svgId: string): Promise<void> {
       c.setAttribute('stroke', '#fff');
       c.setAttribute('stroke-width', '0.5');
       c.setAttribute('data-i', String(i));
-      c.style.cursor = 'pointer';
       frag.appendChild(c);
     });
     layer.replaceChildren(frag);
-    card.hidden = true;
+    cards?.hide();
     if (count) count.textContent = `${fmtInt(shown.length)} site${shown.length === 1 ? '' : 's'} shown`;
   }
 
-  function showCard(i: number, evt: Event) {
-    const s = shown[i];
-    if (!s) return;
-    card.innerHTML = `<p style="color:var(--ink);font-weight:600">${esc(s.name)}</p>
-      <p class="small muted">${esc(s.commune)} · ${esc(s.dept_name)} (${esc(s.dept)})</p>
-      <p class="mt-2 small"><span class="mono" style="font-size:12px">${fmtMW(s.mw, { dp: 2 })} MW</span> · ${s.tech === 'solar' ? 'Solar' : 'Onshore wind'} · score ${s.score === null ? DASH : s.score.toFixed(1)}</p>
-      <p class="mt-2">${CHIP[s.band] ?? ''}</p>
-      <p class="mt-2 small"><a class="prose-link" href="/departments/${esc(s.dept)}">Department page →</a></p>`;
-    const wrap = svg!.parentElement as HTMLElement;
-    const rect = wrap.getBoundingClientRect();
-    const t = (evt.target as SVGCircleElement).getBoundingClientRect();
-    card.style.left = `${Math.min(rect.width - 252, Math.max(8, t.left - rect.left + 10))}px`;
-    card.style.top = `${Math.min(rect.height - 150, Math.max(8, t.top - rect.top + 10))}px`;
-    card.hidden = false;
-  }
+  const cards = attachPointCard({ svg, card, siteFor: (c) => shown[Number(c.getAttribute('data-i'))] ?? null });
 
-  layer.addEventListener('click', (e) => {
-    const i = (e.target as Element).getAttribute('data-i');
-    if (i !== null) { e.preventDefault(); e.stopPropagation(); showCard(+i, e); }
-  });
-  layer.addEventListener('pointerover', (e) => {
-    if ((e as PointerEvent).pointerType !== 'mouse') return;
-    const i = (e.target as Element).getAttribute('data-i');
-    if (i !== null) showCard(+i, e);
-  });
-  document.addEventListener('click', (e) => { if (!card.contains(e.target as Node) && !(e.target as Element).closest('g.points')) card.hidden = true; });
   toggles.forEach((b) => b.addEventListener('click', () => {
     b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
     draw();

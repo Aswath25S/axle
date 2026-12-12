@@ -26,8 +26,11 @@ const order: Record<string, number> = { large: 0, mid: 1, focus: 2 };
 const points = [...mine].sort((a, b) => order[a.band] - order[b.band]).filter((s) => s.lat !== null).map((s) => ({
   id: s.id, lat: s.lat as number, lon: s.lon as number, r: radiusFor(s.mw, s.band) * 1.4,
   fill: s.band === 'focus' ? '#EF4B45' : s.band === 'mid' ? '#4B5563' : '#C4C8CE',
-  title: `${s.name}, ${s.commune}: ${fmtMW(s.mw, { dp: 2 })} MW`,
+  cluster: s.band === 'focus' && s.tech === 'solar' ? s.cluster_id ?? null : null,
 }));
+// Hover/tap cards on the map (F-034, D-069): the few fields the card shows, keyed by site id.
+const cardData = Object.fromEntries(mine.map((s) => [s.id, { name: s.name, commune: s.commune, dept: s.dept, dept_name: s.dept_name, mw: s.mw, tech: s.tech, band: s.band, score: s.score }]));
+const bandCount = (b: string) => mine.filter((s) => s.band === b && s.lat !== null).length;
 const fills = Object.fromEntries(DEPTS.departments.map((x) => [x.code, x.code === d.code ? '#EAF6FD' : '#F7F8FA']));
 const outline = { [d.code]: '#4FBFF5' };
 const hrefs = Object.fromEntries(DEPTS.departments.filter((x) => x.code !== d.code).map((x) => [x.code, `/departments/${x.code}`]));
@@ -65,22 +68,30 @@ const lead = f.solar_count
   <Section eyebrow="Map" title={`${d.name}'s covered sites`} tight>
     <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
       <div class="lg:col-span-7">
-        <FranceMap id="dept-map" fills={fills} hrefs={hrefs} outline={outline} focusCodes={[d.code]} points={points} label={`Map of ${d.name} with its covered sites`} height={480} />
-        <p class="small muted mt-3">Locations are approximate (commune centre). Coral: 1–5 MW · dark grey: 5–10 MW · light grey: 10 MW+.</p>
+        <FranceMap id="dept-map" fills={fills} hrefs={hrefs} outline={outline} focusCodes={[d.code]} points={points} label={`Map of ${d.name} with its covered sites`} height={480}>
+          <div class="map-card" id="map-card" hidden role="dialog" aria-live="polite"></div>
+        </FranceMap>
+        <script type="application/json" id="dept-sites" set:html={JSON.stringify(cardData)}></script>
+        <ul class="legend mt-3">
+          <li><span class="sw" style="background:var(--coral)"></span>1–5 MW ({fmtInt(bandCount('focus'))})</li>
+          <li><span class="sw" style="background:#4B5563"></span>5–10 MW ({fmtInt(bandCount('mid'))})</li>
+          <li><span class="sw" style="background:#C4C8CE"></span>10 MW+ ({fmtInt(bandCount('large'))})</li>
+        </ul>
+        <p class="small muted mt-2">Hover or tap a site for its details. Locations are approximate (commune centre); click a neighbouring department to open its page.</p>
       </div>
       <div class="lg:col-span-5">
-        <h3 class="h3">Nearby clusters</h3>
-        <p class="small muted mt-2">Groups of 1–5 MW solar sites linked within 15 km (single linkage). Only clusters of 3 or more are listed; a cluster can cross department borders.</p>
+        <h3 class="h3">Clusters with sites in {d.name}</h3>
+        <p class="small muted mt-2">A cluster is a group of 1–5 MW solar sites, each within 15 km of at least one other in the group. Listed: every cluster of 3 or more sites with at least one site in {d.name}. A cluster can sit wholly inside the department or also reach into neighbouring ones; each card says which. The total counts the whole cluster; the MW and communes are this department's only.{d.clusters.length > 0 && ' Hover a cluster to see its sites here on the map.'}</p>
         {d.clusters.length ? (
           <ul class="mt-4 flex flex-col gap-3">
             {d.clusters.slice(0, 8).map((c) => (
-              <li class="card p-4 small">
-                <span style="color:var(--ink);font-weight:600">{fmtInt(c.size)} sites in the cluster</span><span class="muted"> · {fmtInt(c.in_dept)} here, {fmtMW(c.mw)} MW</span>
+              <li class="card p-4 small cluster-card" data-cluster-id={c.id} tabindex="0">
+                <span style="color:var(--ink);font-weight:600">{fmtInt(c.size)} sites in total</span><span class="muted"> · {c.in_dept === c.size ? `all in ${d.name}` : `${fmtInt(c.in_dept)} in ${d.name}, ${fmtInt(c.size - c.in_dept)} in neighbouring departments`} · {fmtMW(c.mw)} MW here</span>
                 <br /><span class="muted">{c.communes.join(', ')}{c.in_dept > c.communes.length ? '…' : ''}</span>
               </li>
             ))}
           </ul>
-        ) : <p class="note mt-4">No clusters of 3 or more 1–5 MW solar sites here.</p>}
+        ) : <p class="note mt-4">No clusters of 3 or more 1–5 MW solar sites have a site in {d.name}.</p>}
       </div>
     </div>
   </Section>
@@ -92,7 +103,7 @@ const lead = f.solar_count
         <thead><tr><th class="num">Rank</th><th>Site</th><th class="num">MW</th><th class="num">Score</th><th class="num">Year</th><th class="num">Cluster</th><th>Rule</th></tr></thead>
         <tbody>
           {top.map((s) => (
-            <tr>
+            <tr data-site-id={s.id}>
               <td class="num" data-label="Rank in dept">{s.rank_in_dept}</td>
               <td class="card-title" data-label="Site"><span style="color:var(--ink);font-weight:500">{s.name}</span>{s.tech === 'wind_onshore' && <span class="chip chip-sm chip-outline ml-1">Wind</span>}<br /><span class="small muted">{s.commune}</span></td>
               <td class="num" data-label="MW"><span class="bar-cell">{fmtMW(s.mw, { dp: 2 })}<span class="slim-bar"><i style={`width:${(s.mw / 5) * 100}%`}></i></span></span></td>
@@ -109,3 +120,31 @@ const lead = f.solar_count
     <p class="small muted mt-6">Register as of {REGISTER_AS_OF_LABEL}. 36 kW–1 MW sites aren't covered by the rule and appear here only as totals.</p>
   </Section>
 </Base>
+
+<script>
+  // Department map interactions (F-034, D-069): site cards on hover/tap, and the map follows the cluster list and
+  // the top-10 table (hover a cluster or a row to see where its sites are).
+  import { attachPointCard, type CardSite } from '../../lib/mapPoints';
+  const svg = document.getElementById('dept-map') as unknown as SVGSVGElement | null;
+  const card = document.getElementById('map-card');
+  const data = JSON.parse(document.getElementById('dept-sites')?.textContent ?? '{}') as Record<string, CardSite>;
+  if (svg && card) {
+    const cards = attachPointCard({ svg, card, siteFor: (c) => data[c.dataset.id ?? ''] ?? null, deptLink: false });
+    const circles = [...svg.querySelectorAll<SVGCircleElement>('g.points circle')];
+    const follow = (sel: string, match: (el: HTMLElement) => SVGCircleElement[], showCard: boolean) => {
+      document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+        const on = () => {
+          const hits = match(el);
+          if (showCard && hits.length === 1) cards.show(hits[0]);
+          else cards.highlight(hits);
+        };
+        el.addEventListener('pointerenter', on);
+        el.addEventListener('focusin', on);
+        el.addEventListener('pointerleave', cards.hide);
+        el.addEventListener('focusout', cards.hide);
+      });
+    };
+    follow('[data-cluster-id]', (el) => circles.filter((c) => c.dataset.cluster === el.dataset.clusterId), false);
+    follow('tr[data-site-id]', (el) => circles.filter((c) => c.dataset.id === el.dataset.siteId), true);
+  }
+</script>

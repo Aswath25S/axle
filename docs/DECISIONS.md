@@ -166,3 +166,21 @@ Newest entries at the bottom of each milestone section.
     - Chart titles name their subject.
   - Internal eyebrows "Add-on 2 · Sizing" and "Add-on 3 · Partners & channels" became "Flexibility" and "Routes to these sites".
   - Vague section titles on /flexibility and /routes were made explicit.
+- **D-068 · More space between nav items** (F-032). The gap is 28 px from 1180 px wide and 44 px from 1360 px (it was 20 px).
+- **D-069 · Map points share one hover behaviour; department maps are interactive** (F-033, F-034).
+  - `lib/mapPoints.ts` handles site points on /sites-1-5mw and department maps:
+    - hovering a point outlines it, dims the rest and shows a site card;
+    - leaving the point or the map hides the card;
+    - a click or tap pins it until a click elsewhere or Escape;
+    - coming back to the page from the browser cache resets it.
+  - This fixes the card staying on screen after the mouse left the map. The Home map's card now opens on keyboard focus only, not on the focus a mouse click gives, and resets when the page comes back from the cache.
+  - Department maps:
+    - hover or tap cards for every site;
+    - a legend with counts per band;
+    - hovering a cluster lights up its sites;
+    - hovering a top-10 row shows that site on the map.
+- **D-070 · Department clusters explained** (F-035). "Nearby clusters" is now "Clusters with sites in {department}". The text says:
+  - what a cluster is;
+  - that every cluster of 3+ with at least one site in the department is listed, whether it lies wholly inside it or also reaches into neighbouring departments;
+  - that the total counts the whole cluster, while the MW and communes are this department's.
+  - Each card says "all in {department}" or "{n} in {department}, {m} in neighbouring departments".

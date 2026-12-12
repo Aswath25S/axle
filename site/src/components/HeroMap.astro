@@ -89,11 +89,14 @@ const dots = points
     stage.addEventListener('pointerleave', hide);
     stage.addEventListener('focusin', (e) => {
       const a = (e.target as Element).closest('a[data-name]');
-      if (!a) return;
+      // Keyboard focus only: a mouse click also focuses the link, and that card would outlive the hover (F-033).
+      if (!a || !a.matches(':focus-visible')) return;
       show(a);
       const r = a.getBoundingClientRect();
       place(r.left + r.width / 2, r.top + r.height / 2);
     });
     stage.addEventListener('focusout', hide);
+    // Back/forward from the browser cache restores the page as it was left; start with no card.
+    window.addEventListener('pageshow', (e) => { if (e.persisted) hide(); });
   });
 </script>

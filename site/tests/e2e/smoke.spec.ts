@@ -98,3 +98,18 @@ test('1–5 MW: after 1 March 2027 the H1 stops counting down', async ({ page })
   await page.goto('/');
   await expect(page.locator('[data-countdown]')).toContainText(/in force since 1 march 2027/i);
 });
+
+test('Maps: a hovered site card goes away when the mouse leaves the map (F-033)', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'mouse hover only');
+  for (const [url, svg] of [['/sites-1-5mw', '#sites-map'], ['/departments/13', '#dept-map']]) {
+    await page.goto(url);
+    const pt = page.locator(`${svg} g.points circle`).nth(3);
+    await expect.poll(async () => page.locator(`${svg} g.points circle`).count()).toBeGreaterThan(3);
+    await pt.scrollIntoViewIfNeeded();
+    await pt.hover({ force: true });
+    await expect(page.locator('#map-card')).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(page.locator('#map-card')).toBeHidden();
+    await expect(page.locator(`${svg} g.points.has-active`)).toHaveCount(0);
+  }
+});
