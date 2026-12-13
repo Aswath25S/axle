@@ -70,16 +70,28 @@ const statusLabel: Record<string, [string, string]> = {
 
         <h2 id="before-after">Before and after</h2>
         <div class="not-prose mt-6 grid gap-6 md:grid-cols-2" style="font-size:16px">
+          {/* F-068 (D-096): the site and MW counts lead each card, and the After card says what is new. */}
           <CompareCard title="Before: 10 MW and above" tag="Until 30 Nov 2026">
+            <div class="ba-stats">
+              <p><span class="ba-num tabular">{fmtInt(before)}</span><span class="ba-lbl">sites</span></p>
+              <p><span class="ba-num tabular">{fmtMW(b.large.mw, { dp: 0 })}</span><span class="ba-lbl">MW</span></p>
+            </div>
+            <p class="ba-delta muted">Only the largest sites could be ordered to stop.</p>
             <div class="dot-panel"><div class="dot-grid" role="img" aria-label={`${dotsBefore} of ${dotsAfter} dots filled: ${fmtInt(before)} sites covered`}>{Array.from({ length: dotsAfter }, (_, i) => <span class:list={['dot', i < dotsBefore && 'prev']}></span>)}</div></div>
-            <Fragment slot="caption"><strong style="color:var(--ink)">{fmtInt(before)}</strong> sites ({fmtMW(b.large.mw, { dp: 0 })} MW) <ScopeNote /></Fragment>
+            <Fragment slot="caption"><ScopeNote /></Fragment>
           </CompareCard>
           <CompareCard title="After: 1 MW and above" tag="From 1 Dec 2026 / 1 Mar 2027" highlight>
+            <div class="ba-stats">
+              <p><span class="ba-num tabular">{fmtInt(after)}</span><span class="ba-lbl">sites</span></p>
+              <p><span class="ba-num tabular">{fmtMW(b.focus.mw + b.mid.mw + b.large.mw, { dp: 0 })}</span><span class="ba-lbl">MW</span></p>
+            </div>
+            <p class="ba-delta"><strong>+{fmtInt(after - before)} sites</strong> and <strong>+{fmtMW(b.focus.mw + b.mid.mw, { dp: 0 })} MW</strong> newly in scope, {(after / before).toFixed(1)}× as many sites.</p>
             <div class="dot-panel"><div class="dot-grid" role="img" aria-label={`${dotsAfter} of ${dotsAfter} dots filled: ${fmtInt(after)} sites covered`}>{Array.from({ length: dotsAfter }, (_, i) => <span class:list={['dot', i < dotsBefore ? 'prev' : 'on']}></span>)}</div></div>
-            <Fragment slot="caption"><strong style="color:var(--ink)">{fmtInt(after)}</strong> sites ({fmtMW(b.focus.mw + b.mid.mw + b.large.mw, { dp: 0 })} MW) <ScopeNote /></Fragment>
+            <Fragment slot="caption"><ScopeNote /></Fragment>
           </CompareCard>
         </div>
-        <p class="small muted mt-3" style="font-size:14px">1 dot = {fmtInt(N)} sites. Solar and onshore-wind sites in mainland France, in service.<Info what="Individual sites in the national register at or above each threshold (≥ 10 MW before; ≥ 1 MW after). Counts by size only: the register has no contract-type field." {...reg} /></p>
+        <p class="small muted mt-3 ba-key" style="font-size:14px"><span><span class="dot prev"></span>Covered before (10 MW and above)</span><span><span class="dot on"></span>Newly covered (1–10 MW)</span></p>
+        <p class="small muted mt-1" style="font-size:14px">1 dot = {fmtInt(N)} sites. Solar and onshore-wind sites in mainland France, in service.<Info what="Individual sites in the national register at or above each threshold (≥ 10 MW before; ≥ 1 MW after). Counts by size only: the register has no contract-type field." {...reg} /></p>
 
         <h2 id="timeline">Timeline</h2>
         <RuleTimeline items={tl} />

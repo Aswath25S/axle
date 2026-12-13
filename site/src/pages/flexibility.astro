@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import ChartPanel from '../components/ChartPanel.astro';
 import Info from '../components/Info.astro';
+import FlexBandCard from '../components/FlexBandCard.astro';
 import { HEADLINE, FLEX, PROFILES, BRANDS, prov, REGISTER_AS_OF_LABEL } from '../lib/data';
 import { fmtMW, fmtPct, fmtInt, hourLabel, MONTHS_LONG } from '../lib/format';
 import { COLORS, BAND_LABEL } from '../lib/chartStyle';
@@ -80,78 +81,43 @@ const termRows = order.flatMap((b) => [
   </Hero>
 
   <!-- F-060: the sign-up controls and the MW they give sit side by side; the totals stay in view (sticky) while the
-       sliders move. Phones: totals first, then the controls. -->
+       sliders move. Phones: totals first, then the controls.
+       F-069/F-070 (D-097, D-098): each band card shows input (share that signs up) → output (flexible MW), the total
+       panel breaks the total down by band, and the ceiling is gone. -->
   <section class="page-band pb-16 md:pb-20" id="controls">
     <div class="container-x flex-calc">
-      <aside class="flex-totals" aria-label="MW at the current settings">
+      <aside class="flex-totals" aria-label="Flexible MW at the current settings">
         <div class="card p-6 md:p-8" style="border-color:var(--coral)">
-          <p class="eyebrow">At current settings · {hl.label}</p>
+          <p class="eyebrow">Flexible MW · {hl.label}</p>
           <p class="mt-3"><span class="stat-value tabular" id="flex-total">{fmtMW(fd.total_mw, { dp: 0 })}</span> <span class="stat-unit">MW</span>
-            <Info what={`Solar MW Axle could aggregate at the selected sign-up rates, at the ${hl.profile === 'p90' ? 'P90 (sunny day)' : 'mean'} profile for ${MONTHS_LONG[hl.month - 1]}, ${hourLabel(hl.hour)} local time. installed MW × output profile × export share × reach × capture, summed over bands.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} kind="model" /></p>
-          <p class="mt-2"><span class="mono tabular" style="color:var(--coral-strong);font-size:15px" id="flex-focus">{fmtMW(fd.focus_mw, { dp: 0 })} MW</span> <span class="small muted">from 1–5 MW sites (<span id="flex-focus-share">{fmtPct(fd.total_mw ? fd.focus_mw / fd.total_mw : 0)}</span>)</span></p>
-          <div class="mt-4 h-2 rounded-full overflow-hidden" style="background:var(--grey-1)" aria-hidden="true"><div id="flex-focus-bar" style={`height:100%;background:var(--coral);width:${fd.total_mw ? (fd.focus_mw / fd.total_mw) * 100 : 0}%`}></div></div>
-        </div>
-        <div class="card p-6 md:p-8">
-          <p class="eyebrow">Ceiling · if everyone joined</p>
-          <p class="mt-3"><span class="stat-value tabular" style="color:var(--muted)" id="flex-ceiling">{fmtMW(fd.ceiling_mw, { dp: 0 })}</span> <span class="stat-unit">MW</span>
-            <Info what="Same calculation with reach and capture set to 100% for every band. Export share still applies." source="Pipeline (register × PVGIS × assumptions)" kind="model" /></p>
-          <p class="small muted mt-2">Your settings capture <strong id="flex-ceiling-share" style="color:var(--ink)">{fmtPct(fd.ceiling_mw ? fd.total_mw / fd.ceiling_mw : 0, 1)}</strong> of it. Solar only; wind is listed but not sized.</p>
-          {/* F-063 (D-091): why the sliders never reach the ceiling. */}
-          <p class="small muted mt-3 pt-3" style="border-top:1px solid var(--line)" id="flex-max-note">Every slider at its 50% maximum gives <strong id="flex-max" style="color:var(--ink)">—</strong> MW, not the ceiling: the ceiling assumes every site joins (100%), and <span id="flex-max-reach">only part of the commercial and home market can be reached</span>.</p>
+            <Info what={`Solar MW Axle could aggregate at the selected sign-up rates, at the ${hl.profile === 'p90' ? 'P90 (sunny day)' : 'mean'} profile for ${MONTHS_LONG[hl.month - 1]}, ${hourLabel(hl.hour)} local time. installed MW × output profile × export share × reach × share that signs up, summed over bands.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} kind="model" /></p>
+          <p class="small muted mt-2">Solar output Axle could ask to stop, if the share of sites you set signs up. The sum of the five bands.</p>
+          <div class="flex-stack mt-5" id="flex-stack" aria-hidden="true">
+            {order.map((b) => <span data-stack={b} style={`background:${COLORS[b]};width:${fd.total_mw ? ((fd.by_band[b] ?? 0) / fd.total_mw) * 100 : 0}%`}></span>)}
+          </div>
+          <ul class="flex-breakdown mt-4">
+            {order.map((b) => (
+              <li data-row={b}>
+                <span class="sw" style={`background:${COLORS[b]}`}></span>
+                <span class:list={['flex-1', b === 'focus' && 'font-medium']} style={b === 'focus' ? 'color:var(--coral-strong)' : ''}>{BAND_LABEL[b]}</span>
+                <span class="mono tabular" id={`tot-${b}`}>{fmtMW(fd.by_band[b], { dp: 0 })} MW</span>
+              </li>
+            ))}
+          </ul>
+          <p class="small muted mt-4">Solar only; wind is listed but not sized.</p>
         </div>
       </aside>
       <div class="flex-controls">
         <span class="eyebrow">Sign-up rates</span>
         <h2 class="h3">Set how many sites join</h2>
-        <p class="small muted mt-2">Each band: installed solar MW from the register, a capture slider (share of reachable capacity that signs up) and the MW it adds {hl.label}. Every slider value is an assumption.</p>
+        <p class="mt-2 max-w-2xl">For each size band, choose the share of sites that sign up with Axle. The card shows the flexible MW those sites give at {hl.label}, and the panel adds the bands up.</p>
         <div class="mt-6 grid gap-6">
-          {order.map((b) => {
-            const card = (
-              <div class:list={['card p-6', b === 'focus' && 'card-focus']} style={b === 'focus' ? 'border-color:var(--coral)' : ''} data-band-card={b}>
-                <div class="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 class="h3" style={b === 'focus' ? 'color:var(--coral-strong)' : ''}>{BAND_LABEL[b]}</h3>
-                  <p class="mono tabular" style="font-size:13px;color:var(--ink)"><span id={`mw-${b}`}>{fmtMW(fd.by_band[b], { dp: 0 })}</span> MW <span class="muted">{hl.label}</span></p>
-                </div>
-                <p class="small muted mt-1">{fmtMW(FLEX.installed_mw[b], { dp: 0 })} MW installed solar<Info what={`Installed solar capacity in the ${BAND_LABEL[b]} band, mainland France (register, puisMaxInstallee, AC).`} {...reg} />. {bandNote[b]}</p>
-                <div class="slider-row mt-4">
-                  <label for={`cap-${b}`} class="field-label flex items-center gap-2">Capture<span class="chip chip-assumption chip-sm">Assumption</span><Info what={FLEX.capture[b]?.rationale ?? ''} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /></label>
-                  <input type="range" class="range" id={`cap-${b}`} data-cap={b} min="0" max="50" step="1" value={init.capture[b]} style={`--fill:${(init.capture[b] / 50) * 100}%`} />
-                  <output for={`cap-${b}`} class="slider-value" id={`cap-${b}-out`}>{init.capture[b]}%</output>
-                </div>
-                <p class="small mt-3">
-                  {b === 'home' ? (
-                    <>Reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(FLEX.reach.home?.value)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what="Sum of the home inverter-brand shares of the selected brands. Default: brands whose French launch with Axle covers home solar, which is SolaX only. SolaX is not in Hello Watt's top ten, so its share sits inside the 'Other' remainder; the default counts all of 'Other', so it is an upper bound. SolarEdge and APsystems are French partners for other uses (business sites, home batteries) and are not counted." source="Hello Watt; axle.energy blog; APsystems" sourceUrl="/routes" kind="data" />. <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
-                  ) : (
-                    <>Reach <strong style="color:var(--ink)">{fmtPct(FLEX.reach[b]?.value)}</strong><Info what={FLEX.reach[b]?.rationale ?? ''} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /> · <span class="muted">{b === 'commercial' ? 'no public brand data for commercial inverters' : 'reached directly or through EPC/O&M firms'}</span></>
-                  )}
-                </p>
-              </div>
-            );
-            return b === 'focus' ? card : null;
-          })}
+          <FlexBandCard band="focus" installed={FLEX.installed_mw.focus} note={bandNote.focus} capture={init.capture.focus} captureWhy={FLEX.capture.focus?.rationale ?? ''} reach={FLEX.reach.focus?.value} reachWhy={FLEX.reach.focus?.rationale ?? ''} reachNote="reached directly or through EPC/O&M firms" mw={fd.by_band.focus} moment={hl.label} reg={reg} />
           <details class="disclosure" open>
             <summary>Rest of the market: 5–10 MW, 10 MW+, commercial and homes</summary>
-            <div class="mt-6 grid gap-6 md:grid-cols-2">
+            <div class="mt-6 grid gap-6">
               {order.filter((b) => b !== 'focus').map((b) => (
-                <div class="card p-6" data-band-card={b}>
-                  <div class="flex flex-wrap items-baseline justify-between gap-3">
-                    <h3 class="h3">{BAND_LABEL[b]}</h3>
-                    <p class="mono tabular" style="font-size:13px;color:var(--ink)"><span id={`mw-${b}`}>{fmtMW(fd.by_band[b], { dp: 0 })}</span> MW</p>
-                  </div>
-                  <p class="small muted mt-1">{fmtMW(FLEX.installed_mw[b], { dp: 0 })} MW installed solar<Info what={`Installed solar capacity in the ${BAND_LABEL[b]} band, mainland France (register).`} {...reg} />. {bandNote[b]}</p>
-                  <div class="slider-row mt-4">
-                    <label for={`cap-${b}`} class="field-label flex items-center gap-2">Capture<span class="chip chip-assumption chip-sm">Assumption</span><Info what={FLEX.capture[b]?.rationale ?? ''} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /></label>
-                    <input type="range" class="range" id={`cap-${b}`} data-cap={b} min="0" max="50" step="1" value={init.capture[b]} style={`--fill:${(init.capture[b] / 50) * 100}%`} />
-                    <output for={`cap-${b}`} class="slider-value" id={`cap-${b}-out`}>{init.capture[b]}%</output>
-                  </div>
-                  <p class="small mt-3">
-                    {b === 'home' ? (
-                      <>Reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(FLEX.reach.home?.value)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what="Sum of the home inverter-brand shares of the selected brands. Default: brands whose French launch with Axle covers home solar, which is SolaX only. SolaX is not in Hello Watt's top ten, so its share sits inside the 'Other' remainder; the default counts all of 'Other', so it is an upper bound. SolarEdge and APsystems are French partners for other uses (business sites, home batteries) and are not counted." source="Hello Watt; axle.energy blog; APsystems" sourceUrl="/routes" kind="data" />. <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
-                    ) : (
-                      <>Reach <strong style="color:var(--ink)">{fmtPct(FLEX.reach[b]?.value)}</strong><Info what={FLEX.reach[b]?.rationale ?? ''} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /></>
-                    )}
-                  </p>
-                </div>
+                <FlexBandCard band={b} installed={FLEX.installed_mw[b]} note={bandNote[b]} capture={init.capture[b]} captureWhy={FLEX.capture[b]?.rationale ?? ''} reach={FLEX.reach[b]?.value} reachWhy={FLEX.reach[b]?.rationale ?? ''} reachNote={b === 'commercial' ? 'no public brand data for commercial inverters' : undefined} mw={fd.by_band[b]} moment={hl.label} frNames={frNames} reg={reg} />
               ))}
             </div>
           </details>
@@ -227,7 +193,7 @@ const termRows = order.flatMap((b) => [
 <script is:inline type="application/json" id="flex-init" set:html={JSON.stringify(init)}></script>
 
 <script>
-  import { flexByBand, sumBands, ceilingParams, homeReach, SIZED_BANDS, type FlexParams, type Profiles, type ProfileKind } from '../lib/flex';
+  import { flexByBand, sumBands, homeReach, SIZED_BANDS, type FlexParams, type Profiles, type ProfileKind } from '../lib/flex';
   import { fromQuery, writeUrl, clamp } from '../lib/urlstate';
   import { fmtMW, fmtPct, hourLabel } from '../lib/format';
   import { COLORS, BAND_LABEL } from '../lib/chartStyle';
@@ -259,25 +225,28 @@ const termRows = order.flatMap((b) => [
   }
 
   // ---- headline + band cards -------------------------------------------------------------
+  // F-069: a short highlight on every number that changed, so it is clear what a slider moved.
+  const last: Record<string, string> = {};
+  function setNum(id: string, text: string) {
+    const e = $(id);
+    if (!e) return;
+    const first = !(id in last);
+    last[id] = text;
+    if (e.textContent === text) return;
+    e.textContent = text;
+    if (!first) { e.classList.remove('is-bump'); void e.offsetWidth; e.classList.add('is-bump'); }
+  }
   function updateHeadline(p: FlexParams) {
     const h = init.headline;
     const by = flexByBand(p, init.profiles, h.profile, h.month, h.hour);
     const total = sumBands(by);
-    const ceil = sumBands(flexByBand(ceilingParams(p), init.profiles, h.profile, h.month, h.hour));
-    const focus = by.focus ?? 0;
-    ($('flex-total') as HTMLElement).textContent = fmtMW(total, { dp: 0 });
-    ($('flex-focus') as HTMLElement).textContent = `${fmtMW(focus, { dp: 0 })} MW`;
-    ($('flex-focus-share') as HTMLElement).textContent = fmtPct(total ? focus / total : 0);
-    ($('flex-focus-bar') as HTMLElement).style.width = `${total ? (focus / total) * 100 : 0}%`;
-    ($('flex-ceiling') as HTMLElement).textContent = fmtMW(ceil, { dp: 0 });
-    ($('flex-ceiling-share') as HTMLElement).textContent = fmtPct(ceil ? total / ceil : 0, 1);
-    // F-063: the most the sliders allow (capture 50% everywhere, same reach and export share), and which bands are only
-    // partly reachable, so the gap to the ceiling explains itself.
-    const maxP: FlexParams = Object.fromEntries(Object.entries(p).map(([b, v]) => [b, { ...v, capture: 0.5 }]));
-    ($('flex-max') as HTMLElement).textContent = fmtMW(sumBands(flexByBand(maxP, init.profiles, h.profile, h.month, h.hour)), { dp: 0 });
-    const partial = B.filter((b) => (p[b]?.reach ?? 1) < 1).map((b) => `${fmtPct(p[b]?.reach ?? 0)} for ${BAND_LABEL[b]}`);
-    ($('flex-max-reach') as HTMLElement).textContent = partial.length ? `reach is only ${partial.join(' and ')}` : 'every band is fully reachable at these settings';
-    for (const b of B) { const el = $(`mw-${b}`); if (el) el.textContent = fmtMW(by[b] ?? 0, { dp: 0 }); }
+    setNum('flex-total', fmtMW(total, { dp: 0 }));
+    for (const b of B) {
+      setNum(`mw-${b}`, fmtMW(by[b] ?? 0, { dp: 0 }));
+      setNum(`tot-${b}`, `${fmtMW(by[b] ?? 0, { dp: 0 })} MW`);
+      const seg = document.querySelector<HTMLElement>(`[data-stack="${b}"]`);
+      if (seg) seg.style.width = `${total ? ((by[b] ?? 0) / total) * 100 : 0}%`;
+    }
     const reach = p.home?.reach ?? 0;
     document.querySelectorAll('#reach-home').forEach((el) => (el.textContent = fmtPct(reach)));
     const extra = (state.brands as string[]).filter((x) => !init.frPartners.includes(x));

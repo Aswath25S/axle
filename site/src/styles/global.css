@@ -2494,3 +2494,177 @@ details.disclosure.is-closing > summary::after {
 .brand-table .status-cell .chip {
   white-space: nowrap;
 }
+
+/* ---------- Flexibility band cards and total breakdown (F-069, F-070) ----------
+   Input (share that signs up) → output (flexible MW), both large; the total panel lists each band's MW and a stacked
+   bar, so moving a slider visibly changes one card, one row and the total. */
+.band-card {
+  padding: 24px;
+  border-left: 4px solid var(--band);
+}
+.band-card.card-focus {
+  border-color: var(--coral);
+  border-left-width: 4px;
+}
+.band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.band-io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+  align-items: end;
+}
+@media (min-width: 640px) {
+  .band-io {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px;
+  }
+}
+.band-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.band-pct {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--ink);
+  min-width: 3.2ch;
+  text-align: right;
+}
+.band-out {
+  min-width: 11ch;
+  text-align: right;
+}
+@media (max-width: 639px) {
+  .band-out {
+    text-align: left;
+  }
+}
+.band-mw {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.card-focus .band-mw {
+  color: var(--coral-strong);
+}
+.band-ctx {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.flex-stack {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--grey-1);
+}
+.flex-stack span {
+  height: 100%;
+  transition: width 240ms var(--ease);
+}
+.flex-breakdown {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.flex-breakdown li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flex-breakdown .sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
+}
+.is-bump {
+  animation: num-bump 700ms var(--ease);
+}
+@keyframes num-bump {
+  0% {
+    background: rgba(79, 191, 245, 0.28);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-bump {
+    animation: none;
+  }
+  .flex-stack span {
+    transition: none;
+  }
+}
+
+/* ---------- /rule before and after (F-068) ---------- */
+.ba-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 28px;
+  margin-top: 4px;
+}
+.ba-stats p {
+  margin: 0;
+}
+@media (max-width: 479px) {
+  .ba-num {
+    font-size: 30px !important;
+  }
+}
+.ba-num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.compare-card.hl .ba-num {
+  color: var(--blue-strong, #0870a6);
+}
+.ba-lbl {
+  margin-left: 6px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.ba-delta {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.ba-delta strong {
+  color: var(--blue-strong, #0870a6);
+}
+.ba-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.ba-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ba-key .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}

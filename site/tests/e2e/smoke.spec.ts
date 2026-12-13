@@ -199,10 +199,21 @@ test('Flexibility: on a laptop the 1–5 MW slider and the total share one view 
   await expect(page.locator('#flex-total')).toBeInViewport();
 });
 
-test('Flexibility: the ceiling card says what every slider at 50% gives (F-063)', async ({ page }) => {
-  await page.goto('/flexibility?cap_focus=50&cap_mid=50&cap_large=50&cap_commercial=50&cap_home=50');
-  await expect(page.locator('#flex-max')).toHaveText((await page.locator('#flex-total').textContent()) as string);
-  await expect(page.locator('#flex-max-note')).toContainText('reach is only');
+test('Flexibility: a band slider changes its card, its row in the total and the total; no ceiling (F-069, F-070)', async ({ page }) => {
+  await page.goto('/flexibility');
+  const total = await page.locator('#flex-total').textContent();
+  const card = await page.locator('#mw-mid').textContent();
+  await page.locator('#cap-mid').fill('40');
+  await expect(page.locator('#mw-mid')).not.toHaveText(card as string);
+  await expect(page.locator('#tot-mid')).toHaveText(`${await page.locator('#mw-mid').textContent()} MW`);
+  await expect(page.locator('#flex-total')).not.toHaveText(total as string);
+  await expect(page.getByText('if everyone joined', { exact: false })).toHaveCount(0);
+});
+
+test('Rule: before and after lead with sites and MW (F-068)', async ({ page }) => {
+  await page.goto('/rule');
+  await expect(page.locator('.compare-card .ba-num')).toHaveCount(4);
+  await expect(page.locator('.ba-delta strong').first()).toContainText(/^\+[\d,]+ sites$/);
 });
 
 test('About: the builder links are listed with captions (F-057)', async ({ page }) => {

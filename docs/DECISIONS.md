@@ -240,3 +240,19 @@ Newest entries at the bottom of each milestone section.
 - **D-093 · "Rest of the market" open on first visit** (F-065), so all five bands' sliders are visible next to the sticky totals.
 - **D-094 · Routes brand table less cramped** (F-066). The published range sits under the share instead of beside it, type and status stay on one line each, and the share header wraps. This frees width for the brand and status columns.
 - **D-095 · Installer section explains its metric** (F-067). Retitled "Where one installer partner would reach the most homes". The intro says what the map counts (RGE installers per 1,000 home installations), why fewer means more homes per installer, and what the coral outline means. A "Homes per installer" column (home installations ÷ installers, a direct ratio of the shown counts) was added. The local-reach premise is labelled an assumption.
+- **D-096 · /rule before and after lead with the numbers** (F-068).
+  - Each card now opens with the site count and MW in large type (blue in the After card).
+  - The After card adds what is new: "+3,301 sites and +15,569 MW newly in scope, 2.8× as many sites". The 15,569 MW is the 1–5 MW plus 5–10 MW bands.
+  - A key under the grids says black = covered before, blue = newly covered.
+- **D-097 · Flexibility band cards: input → output** (F-069). Each band is one `FlexBandCard`.
+  - "Sites that sign up" (formerly "Capture") slider with a large % on the left; that band's flexible MW, large, on the right.
+  - Installed MW and reach go in a footer line.
+  - The rest-of-market bands are full-width, one per row, with a coloured left edge matching the total panel.
+  - Changed numbers flash briefly (off under reduced motion), so it is clear what a slider moved.
+- **D-098 · Ceiling removed from Flexibility** (F-070). This deviates from SPEC §7 and §8 ("ceiling line", "next to it, the ceiling"), at the builder's request: visitors aimed for it and it slowed understanding.
+  - The total panel now shows the total, a stacked bar, and each band's MW.
+  - The ceiling stays in the pipeline export (`flex_default.ceiling_mw`) and in the parity test, so it can come back.
+  - D-091's "every slider at 50%" note went with the card.
+- **D-099 · Hover prefetch** (F-071).
+  - A production build paints pages in about 40 ms, with no long tasks. The lag felt on `astro dev` comes from unbundled modules (21–37 requests a page against 7–13 in a build).
+  - Astro prefetch is now on for every link (`prefetchAll`, hover strategy), so a page's HTML is fetched while the pointer is on its link: production click→load is about 50 ms.

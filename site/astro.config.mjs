@@ -32,6 +32,8 @@ export default defineConfig({
   integrations: [feedbackAgent()],
   vite: { plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
+  // F-071 (D-099): fetch a page when its link is hovered or focused, so the click itself is near-instant.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // /pipeline was merged into /sites-1-5mw (feedback F-031, D-066); old links land on its map.
   redirects: { '/pipeline': '/sites-1-5mw#map' },
 });
