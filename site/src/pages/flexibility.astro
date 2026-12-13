@@ -96,6 +96,8 @@ const termRows = order.flatMap((b) => [
           <p class="mt-3"><span class="stat-value tabular" style="color:var(--muted)" id="flex-ceiling">{fmtMW(fd.ceiling_mw, { dp: 0 })}</span> <span class="stat-unit">MW</span>
             <Info what="Same calculation with reach and capture set to 100% for every band. Export share still applies." source="Pipeline (register × PVGIS × assumptions)" kind="model" /></p>
           <p class="small muted mt-2">Your settings capture <strong id="flex-ceiling-share" style="color:var(--ink)">{fmtPct(fd.ceiling_mw ? fd.total_mw / fd.ceiling_mw : 0, 1)}</strong> of it. Solar only; wind is listed but not sized.</p>
+          {/* F-063 (D-091): why the sliders never reach the ceiling. */}
+          <p class="small muted mt-3 pt-3" style="border-top:1px solid var(--line)" id="flex-max-note">Every slider at its 50% maximum gives <strong id="flex-max" style="color:var(--ink)">—</strong> MW, not the ceiling: the ceiling assumes every site joins (100%), and <span id="flex-max-reach">only part of the commercial and home market can be reached</span>.</p>
         </div>
       </aside>
       <div class="flex-controls">
@@ -127,7 +129,7 @@ const termRows = order.flatMap((b) => [
             );
             return b === 'focus' ? card : null;
           })}
-          <details class="disclosure">
+          <details class="disclosure" open>
             <summary>Rest of the market: 5–10 MW, 10 MW+, commercial and homes</summary>
             <div class="mt-6 grid gap-6 md:grid-cols-2">
               {order.filter((b) => b !== 'focus').map((b) => (
@@ -269,6 +271,12 @@ const termRows = order.flatMap((b) => [
     ($('flex-focus-bar') as HTMLElement).style.width = `${total ? (focus / total) * 100 : 0}%`;
     ($('flex-ceiling') as HTMLElement).textContent = fmtMW(ceil, { dp: 0 });
     ($('flex-ceiling-share') as HTMLElement).textContent = fmtPct(ceil ? total / ceil : 0, 1);
+    // F-063: the most the sliders allow (capture 50% everywhere, same reach and export share), and which bands are only
+    // partly reachable, so the gap to the ceiling explains itself.
+    const maxP: FlexParams = Object.fromEntries(Object.entries(p).map(([b, v]) => [b, { ...v, capture: 0.5 }]));
+    ($('flex-max') as HTMLElement).textContent = fmtMW(sumBands(flexByBand(maxP, init.profiles, h.profile, h.month, h.hour)), { dp: 0 });
+    const partial = B.filter((b) => (p[b]?.reach ?? 1) < 1).map((b) => `${fmtPct(p[b]?.reach ?? 0)} for ${BAND_LABEL[b]}`);
+    ($('flex-max-reach') as HTMLElement).textContent = partial.length ? `reach is only ${partial.join(' and ')}` : 'every band is fully reachable at these settings';
     for (const b of B) { const el = $(`mw-${b}`); if (el) el.textContent = fmtMW(by[b] ?? 0, { dp: 0 }); }
     const reach = p.home?.reach ?? 0;
     document.querySelectorAll('#reach-home').forEach((el) => (el.textContent = fmtPct(reach)));

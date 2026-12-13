@@ -194,9 +194,15 @@ test('Flexibility: on a laptop the 1–5 MW slider and the total share one view 
   await page.goto('/flexibility');
   await expect(page.locator('#cap-focus')).toBeInViewport();
   await expect(page.locator('#flex-total')).toBeInViewport();
-  await page.locator('details.disclosure').first().locator('summary').click();
+  await expect(page.locator('details.disclosure').first()).toHaveAttribute('open', ''); // F-065: open on first visit
   await page.locator('#cap-home').scrollIntoViewIfNeeded();
   await expect(page.locator('#flex-total')).toBeInViewport();
+});
+
+test('Flexibility: the ceiling card says what every slider at 50% gives (F-063)', async ({ page }) => {
+  await page.goto('/flexibility?cap_focus=50&cap_mid=50&cap_large=50&cap_commercial=50&cap_home=50');
+  await expect(page.locator('#flex-max')).toHaveText((await page.locator('#flex-total').textContent()) as string);
+  await expect(page.locator('#flex-max-note')).toContainText('reach is only');
 });
 
 test('About: the builder links are listed with captions (F-057)', async ({ page }) => {

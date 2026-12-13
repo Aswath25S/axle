@@ -61,11 +61,9 @@ const STATUS: Record<string, [string, string]> = {
   partner_elsewhere: ['Partner elsewhere', 'chip-outline'],
   not_partner: ['No public partnership', 'chip-grey'],
 };
-const shareText = (b: Brand) => {
-  if (b.share === null) return '—';
-  const r = b.range && (b.range[0] !== b.range[1]) ? ` (${fmt1(b.range[0] * 100)}–${fmt1(b.range[1] * 100)}%)` : '';
-  return `${fmtPct(b.share)}${r}`;
-};
+// F-066: the published range sits under the share, not beside it, so the column stays narrow.
+const shareText = (b: Brand) => (b.share === null ? '—' : fmtPct(b.share));
+const shareRange = (b: Brand) => (b.share !== null && b.range && b.range[0] !== b.range[1] ? `${fmt1(b.range[0] * 100)}–${fmt1(b.range[1] * 100)}%` : '');
 const enphase = fact('enphase_vpp');
 const solaredgeCI = fact('axle_solaredge_fr_ci');
 
@@ -106,8 +104,8 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
         <button type="button" class="btn btn-secondary btn-sm" id="brands-clear" disabled>Clear selection</button>
       </div>
       <p class="small muted mt-2">Tick brands to see how far they would extend Axle's reach. Your selection is kept in the link and carries over to <a class="prose-link" id="flex-link" href="/flexibility">Flexibility</a>.</p>
-      <div class="mt-4" style="overflow-x:auto;position:relative"><table class="data-table cards" id="brand-table">
-        <thead><tr><th><span class="sr-only">Select</span></th><th>Brand</th><th class="num">Share of home inverters</th><th>Type</th><th>Status with Axle</th></tr></thead>
+      <div class="mt-4" style="overflow-x:auto;position:relative"><table class="data-table cards brand-table" id="brand-table">
+        <thead><tr><th><span class="sr-only">Select</span></th><th>Brand</th><th class="num th-wrap">Share of home inverters</th><th>Type</th><th>Status with Axle</th></tr></thead>
         <tbody>
           {brands.map((b) => {
             const [label, cls] = STATUS[b.status] ?? STATUS.not_partner;
@@ -117,9 +115,9 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
               <tr>
                 <td data-label="Select">{bucket ? <span class="small muted">—</span> : <input type="checkbox" class="brand-cb" value={b.id} aria-label={`Select ${b.name}`} checked={locked} disabled={locked} style="width:18px;height:18px;accent-color:#0870A6" />}</td>
                 <td class="card-title" data-label="Brand">{b.name}{b.in_other && <span class="small muted"> · not a brand: everything outside the top ten</span>}</td>
-                <td class="num" data-label="Share">{shareText(b)}</td>
-                <td data-label="Type">{b.type ?? '—'}</td>
-                <td data-label="Status">{bucket ? <span class="small muted">mixed</span> : <span class:list={['chip chip-sm', cls]}>{label}</span>}{b.status_source_url && !bucket && <Info what={b.status_note ?? `Partner status from Axle Energy's public pages (${axleSrc?.retrieved ?? 'Dec 2026'}).`} source="Axle Energy public blog and website" sourceUrl={b.status_source_url} kind="fact" align="right" />}</td>
+                <td class="num" data-label="Share"><span class="share-val">{shareText(b)}{shareRange(b) && <span class="share-range" title="Range across the two published samples">{shareRange(b)}</span>}</span></td>
+                <td class="type-cell" data-label="Type">{b.type ?? '—'}</td>
+                <td class="status-cell" data-label="Status">{bucket ? <span class="small muted">mixed</span> : <span class:list={['chip chip-sm', cls]}>{label}</span>}{b.status_source_url && !bucket && <Info what={b.status_note ?? `Partner status from Axle Energy's public pages (${axleSrc?.retrieved ?? 'Dec 2026'}).`} source="Axle Energy public blog and website" sourceUrl={b.status_source_url} kind="fact" align="right" />}</td>
               </tr>
             );
           })}
@@ -146,8 +144,11 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
     </div>
   </Section>
 
-  <Section eyebrow="B · Homes through installers" title="Where an installer channel would matter most" tight id="installers">
-    <p class="mt-4 max-w-3xl">These are the departments where an installer channel would matter most: many home installations, few certified PV installers per 1,000 of them.</p>
+  {/* F-067 (D-095): say what is measured (installers per 1,000 home installations) and why it matters (fewer installers =
+       more homes per installer, so one installer partner covers more of the local market). */}
+  <Section eyebrow="B · Homes through installers" title="Where one installer partner would reach the most homes" tight id="installers">
+    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so signing them up is a second way to reach homes, next to inverter brands. The map counts certified (RGE) PV installers for every 1,000 home installations in each department. The fewer installers there are, the more homes each one looks after, so one installer partner there covers more of the local market.</p>
+    <p class="mt-3 max-w-3xl">Departments outlined in coral are where this matters most: many home installations (top quarter of departments) and few installers for them (below the median). <Chip variant="assumption" small title="Not backed by a source">Assumption</Chip> Installers mostly work near their registered address.</p>
     <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
       <div class="lg:col-span-7">
         <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} outline={outline} label="Map of RGE PV installers per 1,000 home solar installations by department; flagged departments outlined in coral" />
@@ -155,7 +156,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
       </div>
       <div class="lg:col-span-5 flex flex-col gap-6">
         <div class="card p-6">
-          <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /></p>
+          <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /><span class="small muted" style="display:block;font-family:var(--font-sans);text-transform:none;letter-spacing:0;margin-top:4px">Lighter blue = fewer installers, so more homes for each one.</span></p>
           <ul class="legend mt-4 flex-col !items-start">
             {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l}</li>)}
             <li><span class="sw" style="background:#fff;border:2px solid #EF4B45;border-radius:2px"></span>Flagged ({fmtInt(flagged.length)}): top quarter for home installations (≥ {fmtInt(INSTALLERS.thresholds.home_top_quartile)}) and below the median installers per 1,000 ({fmt1(INSTALLERS.thresholds.per_1000_median)})</li>
@@ -165,7 +166,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
     </div>
     <h3 class="h3 mt-12">Top 15 departments by home installations</h3>
     <table class="data-table cards mt-4">
-      <thead><tr><th>Department</th><th class="num">Home installations</th><th class="num">PV installers</th><th class="num">Per 1,000</th><th>Flag</th></tr></thead>
+      <thead><tr><th>Department</th><th class="num">Home installations</th><th class="num">PV installers</th><th class="num">Per 1,000</th><th class="num">Homes per installer</th><th>Flag</th></tr></thead>
       <tbody>
         {top15.map((d) => (
           <tr>
@@ -173,6 +174,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
             <td class="num" data-label="Home installations">{fmtInt(d.home_installations)}</td>
             <td class="num" data-label="PV installers">{fmtInt(d.pv_installers)}</td>
             <td class="num" data-label="Per 1,000">{d.per_1000 === null ? '—' : fmt1(d.per_1000)}</td>
+            <td class="num" data-label="Homes per installer">{d.pv_installers ? fmtInt(d.home_installations / d.pv_installers) : '—'}</td>
             <td data-label="Flag">{d.flag ? <span class="chip chip-sm chip-coral">Gap</span> : <span class="small muted">—</span>}</td>
           </tr>
         ))}

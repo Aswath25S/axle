@@ -4,7 +4,8 @@
 // F-062: the duration grows with the distance travelled, and the curve starts gently, so a tall panel (the
 // assumptions table is ~1,350 px) unrolls instead of filling the screen in the first frames.
 const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-const duration = (px: number) => Math.round(Math.min(700, Math.max(260, 220 + px * 0.35)));
+// F-064: a little quicker (220–450 ms).
+const duration = (px: number) => Math.round(Math.min(450, Math.max(220, 200 + px * 0.2)));
 
 export function initDisclosures(root: ParentNode = document): void {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,10 +29,13 @@ export function initDisclosures(root: ParentNode = document): void {
           { opacity: opening ? 0.6 : 1, offset: opening ? 0.35 : 0.65 },
           { height: `${to}px`, opacity: opening ? 1 : 0 },
         ],
-        { duration: duration(Math.abs(to - from)), easing: EASE },
+        { duration: duration(Math.abs(to - from)), easing: EASE, fill: 'forwards' },
       );
-      anim.onfinish = () => { body.style.overflow = ''; anim = null; done(); };
-      anim.oncancel = () => { body.style.overflow = ''; };
+      // F-064: the finish event arrives a frame late. Without fill: 'forwards' that frame showed the panel at full
+      // height again just before it closed; now the end state holds until done() has run, then the effect is dropped.
+      const a = anim;
+      a.onfinish = () => { done(); a.cancel(); body.style.overflow = ''; if (anim === a) anim = null; };
+      a.oncancel = () => { if (anim === a) body.style.overflow = ''; };
     };
 
     summary.addEventListener('click', (e) => {
