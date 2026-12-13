@@ -113,6 +113,8 @@ const termRows = order.flatMap((b) => [
         <p class="mt-2 max-w-2xl">For each size band, choose the share of sites that sign up with Axle. The card shows the flexible MW those sites give at {hl.label}, and the panel adds the bands up.</p>
         <div class="mt-6 grid gap-6">
           <FlexBandCard band="focus" installed={FLEX.installed_mw.focus} note={bandNote.focus} capture={init.capture.focus} captureWhy={FLEX.capture.focus?.rationale ?? ''} reach={FLEX.reach.focus?.value} reachWhy={FLEX.reach.focus?.rationale ?? ''} reachNote="reached directly or through EPC/O&M firms" mw={fd.by_band.focus} moment={hl.label} reg={reg} />
+          {/* F-072 (D-100): what "reach" means, and why the sliders stop at 50%. */}
+          <p class="small muted max-w-2xl"><strong style="color:var(--ink)">Reach</strong>, under each card, is the share of the band Axle can get to at all: every site of 1 MW and up, assumed, through the site or the firms that build and maintain it; {fmtPct(FLEX.reach.commercial?.value)} of commercial sites (36 kW–1 MW); homes only through partner inverter brands. The slider is the share of those reachable sites that sign up. It stops at 50%, because this demo doesn't model more than half of a band signing up.</p>
           <details class="disclosure" open>
             <summary>Rest of the market: 5–10 MW, 10 MW+, commercial and homes</summary>
             <div class="mt-6 grid gap-6">

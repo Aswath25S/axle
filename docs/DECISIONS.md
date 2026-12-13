@@ -256,3 +256,9 @@ Newest entries at the bottom of each milestone section.
 - **D-099 · Hover prefetch** (F-071).
   - A production build paints pages in about 40 ms, with no long tasks. The lag felt on `astro dev` comes from unbundled modules (21–37 requests a page against 7–13 in a build).
   - Astro prefetch is now on for every link (`prefetchAll`, hover strategy), so a page's HTML is fetched while the pointer is on its link: production click→load is about 50 ms.
+- **D-100 · Reach and the 50% slider limit explained on Flexibility** (F-072).
+  - Each card's footer now reads "Axle can reach {x}% of it".
+  - A note under the 1–5 MW card (placed there so the slider stays above the fold, D-088) says what reach is. Every site of 1 MW and up is assumed reachable, through the site or its EPC/O&M firms; commercial sites at the seeded share; homes only through partner inverter brands.
+  - The same note says the slider is the share of reachable sites that sign up, and that it stops at 50% because this demo doesn't model more than half of a band signing up. The 0–50% range comes from SPEC §8 (/flexibility); no source sets it.
+- **D-101 · "Installer gap" named and defined** (F-073). The Routes installer section now uses one name for the coral-outlined departments: intro, legend, map titles, the table column (was "Flag") and a line under the table that defines "Gap" with both thresholds.
+- **D-102 · About: shorter "Why I built this"** (F-074). Cut after "a real problem in Axle's market"; ends "Looking forward to discussing it."

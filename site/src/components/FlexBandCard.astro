@@ -46,9 +46,9 @@ const homeWhy = "Sum of the home inverter-brand shares of the selected brands. D
   <p class="small muted band-ctx">
     {fmtMW(installed, { dp: 0 })} MW installed<Info what={`Installed solar capacity in the ${BAND_LABEL[b]} band, mainland France (register, puisMaxInstallee, AC).`} {...reg} />
     {b === 'home' ? (
-      <> · reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(reach)}</strong> <span id="reach-home-label">via current French partners ({frNames})</span><Info what={homeWhy} source="Hello Watt; axle.energy blog; APsystems" sourceUrl="/routes" kind="data" /> · <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
+      <> · Axle can reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(reach)}</strong> of it <span id="reach-home-label">via current French partners ({frNames})</span><Info what={homeWhy} source="Hello Watt; axle.energy blog; APsystems" sourceUrl="/routes" kind="data" /> · <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
     ) : (
-      <> · reach <strong style="color:var(--ink)">{fmtPct(reach)}</strong><Info what={reachWhy} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" />{reachNote && <> · {reachNote}</>}</>
+      <> · Axle can reach <strong style="color:var(--ink)">{fmtPct(reach)}</strong> of it<Info what={reachWhy} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" />{reachNote && <> · {reachNote}</>}</>
     )}
   </p>
 </div>
