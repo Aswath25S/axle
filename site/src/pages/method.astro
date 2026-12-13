@@ -82,13 +82,13 @@ const W = FLEX.score_weights;
   </Section>
 
   <Section eyebrow="Data sources" title="What went in" tight id="sources">
-    <table class="data-table cards mt-8">
+    <table class="data-table cards cards-grid mt-8">
       <thead><tr><th>Source</th><th>Used for</th><th>As of</th><th>Licence</th></tr></thead>
       <tbody>
         {META.sources.map((s) => (
           <tr>
             <td class="card-title" data-label="Source"><a class="prose-link" href={s.url} target="_blank" rel="noopener">{s.short ?? s.name}</a></td>
-            <td data-label="Used for">{s.used_for}</td>
+            <td class="wide" data-label="Used for">{s.used_for}</td>
             <td data-label="As of" class="mono" style="font-size:12px">{fmtDate(s.as_of ?? s.retrieved)}{s.as_of && <span class="muted block">retrieved {fmtDate(s.retrieved)}</span>}</td>
             <td data-label="Licence">{s.licence_url ? <a class="prose-link" href={s.licence_url} target="_blank" rel="noopener">{s.licence}</a> : s.licence}</td>
           </tr>
@@ -112,10 +112,10 @@ const W = FLEX.score_weights;
     <div class="mt-8 grid gap-8 lg:grid-cols-2">
       <div class="min-w-0">
         <h3 class="h3">Size bands and rule status</h3>
-        <div style="overflow-x:auto"><table class="data-table mt-4">
+        <div style="overflow-x:auto"><table class="data-table cards cards-grid mt-4">
           <thead><tr><th>Band</th><th>Installed capacity</th><th>Rule status</th></tr></thead>
           <tbody>
-            {order.map((b) => <tr><td style="color:var(--ink)">{HEADLINE.bands[b].label}</td><td class="small">{bandRange[b]}</td><td class="small">{HEADLINE.bands[b].rule_status}</td></tr>)}
+            {order.map((b) => <tr><td class="card-title" style="color:var(--ink)" data-label="Band">{HEADLINE.bands[b].label}</td><td class="small" data-label="Installed capacity">{bandRange[b]}</td><td class="small" data-label="Rule status">{HEADLINE.bands[b].rule_status}</td></tr>)}
           </tbody>
         </table></div>
         <p class="small muted mt-3">Capacity is the register's <code class="code">puisMaxInstallee</code> (kW, reported as AC). The rule is written in MWc for solar.</p>
@@ -149,7 +149,7 @@ const W = FLEX.score_weights;
         <li>Contract type is unknown: the register has no contract field, so counts are "in scope by size", not confirmed coverage.</li>
         <li>Locations are approximate: commune centres, with a small offset where sites share a commune.</li>
         <li>Output is modelled with PVGIS, not measured at any site.</li>
-        <li>Flexibility is a range driven by assumptions (export share, reach, capture), not a forecast.</li>
+        <li>Flexibility is a range driven by assumptions (export share, share Axle captures), not a forecast.</li>
         <li>Inverter brand shares come from samples of app users, homes only, national only.</li>
         <li>Partner status is based on public announcements read on {fmtDate(META.sources.find((s) => s.id === 'axle_public')?.retrieved ?? META.snapshot_date)}.</li>
         <li>Open legal questions on the rule remain (see <a href="/rule">The rule</a>).</li>

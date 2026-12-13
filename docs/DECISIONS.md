@@ -278,3 +278,26 @@ Newest entries at the bottom of each milestone section.
 - **D-108 · Installer map metrics and smooth page changes** (F-080).
   - **Metric buttons:** four buttons above the installer map: homes per installer (default), home installations, PV installers, installers per 1,000 homes. These are the table's metrics. Each recolours the map with its own quintile classes (darker = more of it), with a 260 ms fill fade, and swaps the legend title, the "darker =" line and the class labels. A department's hover title lists all four values.
   - **Page changes:** same-site navigations now cross-fade over 180 ms (`@view-transition { navigation: auto }`). The header has its own transition name, so it stays still. It is off under reduced motion; browsers without support switch instantly. With hover prefetch (D-099), opening a department from the map takes about 55 ms in a build.
+- **D-109 · Mobile polish: the laptop refinements carried to phones** (builder request after the web round). No change to data or copy meaning; laptop layout unchanged except where noted.
+  - **ⓘ icons** never wrap onto a line of their own: a small runtime helper (`lib/infoGlue.ts`) keeps each icon with the word or chip before it. It skips flex and grid parents, where the icon already sits beside the text.
+  - **Stat tiles** sit two to a row under 640 px (Home, departments).
+  - **Ranked site cards** (1–5 MW list, department top 10) are compact: name and rank on top, then department, then MW, score, built and neighbours side by side (about 120 px a card instead of about 280).
+  - **Flexibility:**
+    - Band cards put the segment and the MW it adds on one line, with the slider below.
+    - Under 1024 px a bottom bar shows the total and the band stack while the sliders are on screen and the totals card is not.
+    - Month chips sit in two rows of six.
+    - The day chart is drawn at its shown width, so its labels stay 12 px.
+  - **Routes:**
+    - The two dot-grid cards sit side by side under 768 px.
+    - Brand cards show the box, name and share on one line (about 100 px a card instead of about 200). Tapping anywhere on a brand row ticks it, on laptops too.
+    - A bottom bar shows the reach and the added MW while the brand list is on screen.
+    - The installer table becomes 2 × 2 cards with a "Sort by" menu that drives the same sort as the column headers. The sorted number is highlighted. This supersedes D-106's "no sort on phones".
+    - On touch, the first tap on an installer-map department shows its four numbers and an "Open … →" link; a second tap, or the link, opens the page.
+    - The metric buttons form a 2 × 2 grid.
+  - **1–5 MW page:**
+    - The four profile charts have phone-sized versions; bar labels sit above the bars.
+    - The filters take four rows instead of six. On laptops the filter row uses fitted column widths, so "Neighbours ≥" no longer wraps.
+    - Fix (all widths): the count read "1,789 sites sites match"; it now reads "1,789 sites match".
+  - **Method and the Flexibility assumptions table:** text-heavy card tables put each label above its value, left-aligned, two to a row. The size-band table is now cards too. The limits line says "share Axle captures" (D-104 wording).
+  - **Departments:** tapping a cluster outlines its sites and brings the map into view; the copy says "Hover or tap".
+  - **Home:** the "1–5 MW" heading no longer breaks after the dash.

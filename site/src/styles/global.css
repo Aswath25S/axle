@@ -2721,3 +2721,481 @@ th[aria-sort='ascending'] .sort-ind::after {
     transition: none;
   }
 }
+
+/* =====================================================================================================================
+   Mobile polish (D-109): the laptop refinements carried to phones.
+   ===================================================================================================================== */
+.info-glue {
+  white-space: nowrap;
+}
+.info-glue .info-pop {
+  white-space: normal;
+}
+/* In stat labels the icon, not the glue span, carries the gap and the vertical centring. */
+.stat-label > span > .info-glue {
+  margin-left: 0;
+  vertical-align: baseline;
+}
+.stat-label .info-glue > .info {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+@media (max-width: 639px) {
+  /* Stat tiles two per row, so Home and department pages don't scroll through one number per screen. */
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .stat {
+    padding: 18px 0;
+  }
+  .stats > .stat:last-child,
+  .stats > .stat:nth-child(odd):nth-last-child(2) {
+    border-bottom: 0;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .stat-value {
+    font-size: 32px;
+  }
+  .stat-note {
+    font-size: 12px;
+  }
+
+  /* Ranked site cards (1–5 MW list, department top 10): name and rank on top, department below, then the four numbers
+     side by side, instead of one label per line (~120 px a card instead of ~280). */
+  .data-table.cards.site-cards tr:not(.why-row) {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 10px;
+    padding: 14px 16px 12px;
+  }
+  .site-cards tr:not(.why-row) > td {
+    grid-column: 1 / -1;
+    display: block;
+    text-align: left;
+    padding: 2px 0;
+  }
+  .site-cards tr:not(.why-row) > td::before {
+    display: none;
+  }
+  .site-cards tr:not(.why-row) > td[data-label^='Rank'] {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: auto;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .site-cards tr:not(.why-row) > td[data-label^='Rank']::before {
+    display: inline;
+    content: '#';
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .site-cards tr:not(.why-row) > td.card-title {
+    padding-right: 48px;
+    font-size: 15px;
+  }
+  .site-cards tr:not(.why-row) > td[data-label='Department'] {
+    font-size: 14px;
+  }
+  .site-cards tr:not(.why-row) > td[data-label='MW'],
+  .site-cards tr:not(.why-row) > td[data-label='Score'],
+  .site-cards tr:not(.why-row) > td[data-label='Built'],
+  .site-cards tr:not(.why-row) > td[data-label^='Neighbours'] {
+    grid-column: auto;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .site-cards tr:not(.why-row) > td[data-label='MW']::before,
+  .site-cards tr:not(.why-row) > td[data-label='Score']::before,
+  .site-cards tr:not(.why-row) > td[data-label='Built']::before,
+  .site-cards tr:not(.why-row) > td[data-label^='Neighbours']::before {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+  }
+  .site-cards tr:not(.why-row) > td[data-label^='Neighbours']::before {
+    content: 'Neighbours';
+    letter-spacing: 0.02em;
+  }
+  .site-cards .bar-cell {
+    justify-content: flex-start;
+  }
+  .site-cards .slim-bar {
+    display: none;
+  }
+
+  /* Flexibility: segment name and the MW it adds on one line, the slider full width under them. */
+  .band-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'seg out' 'in in';
+    gap: 10px 16px;
+    padding: 16px 18px;
+  }
+  .band-seg {
+    grid-area: seg;
+  }
+  .band-in {
+    grid-area: in;
+  }
+  .band-out {
+    grid-area: out;
+    text-align: right !important;
+  }
+  .band-mw {
+    font-size: 28px;
+  }
+}
+
+/* Bottom bar (Flexibility total, Routes reach): phones and tablets, while the controls it answers are in view. */
+.mobile-dock {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .mobile-dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px 12px;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 10px 16px 12px;
+    background: #fff;
+    border: 1px solid var(--coral);
+    border-radius: var(--radius-card);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+    transform: translateY(calc(100% + 40px));
+    visibility: hidden;
+    transition: transform 240ms var(--ease), visibility 0s linear 240ms;
+  }
+  .mobile-dock.is-on {
+    transform: none;
+    visibility: visible;
+    transition: transform 240ms var(--ease), visibility 0s;
+  }
+  .mobile-dock-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 0;
+  }
+  .mobile-dock-num {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .mobile-dock-num .stat-unit {
+    font-size: 13px;
+  }
+  .mobile-dock-stack {
+    grid-column: 1 / -1;
+    height: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-dock,
+  .mobile-dock.is-on {
+    transition: none;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Flexibility: twelve month chips in two rows of six, the two day types side by side. */
+  .month-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .month-chips .chip,
+  .profile-chips .chip {
+    justify-content: center;
+    padding-inline: 4px;
+    letter-spacing: 0.06em;
+  }
+  .metric-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .metric-chips .chip {
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    height: auto;
+    padding: 7px 6px;
+    letter-spacing: 0.06em;
+  }
+  .profile-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .profile-chips .chip {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    height: auto;
+    padding-block: 7px;
+  }
+}
+.mobile-dock-extra {
+  margin-left: 10px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--coral-strong, #c8322d);
+}
+
+/* Routes: a brand's whole row (laptop) or card (phone) ticks it. */
+#brand-table tr.brand-row {
+  cursor: pointer;
+}
+
+/* Routes installer map: the phone tap card (department numbers, then a link). */
+.map-dept.is-picked {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.dept-tap-card .dtc-name {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.dtc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0;
+}
+.dtc-row dt {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.dtc-row dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dtc-row.is-active dd {
+  color: var(--blue-strong);
+  font-weight: 600;
+}
+.dtc-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  /* Routes: the two dot grids side by side, so both fit on one screen with the brand list right under them. */
+  .routes-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .routes-cards .compare-card {
+    padding: 14px;
+    gap: 8px;
+  }
+  .routes-cards .compare-card.hl {
+    padding: 13px;
+  }
+  .routes-cards .compare-tag {
+    position: static;
+    align-self: flex-start;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .routes-cards .compare-card.hl .compare-tag {
+    padding: 3px 6px;
+  }
+  .routes-cards .compare-card .compare-title {
+    padding-right: 0;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .routes-cards .dot-panel {
+    padding: 8px;
+    margin: 2px 0;
+  }
+  .routes-cards .dot-grid {
+    gap: 3px;
+  }
+  .routes-cards .compare-card > p.small {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Routes brand cards: tick box, name and share on one line, type under the name, status chip below (~100 px a card). */
+  .data-table.cards.brand-cards tr {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .data-table.cards.brand-cards td {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+  .data-table.cards.brand-cards td::before {
+    display: none;
+  }
+  .data-table.cards.brand-cards td[data-label='Select'] {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+    line-height: 0;
+  }
+  .data-table.cards.brand-cards td[data-label='Select'] input {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .data-table.cards.brand-cards td.card-title {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 16px;
+  }
+  .data-table.cards.brand-cards td.card-title .small {
+    display: block;
+    font-weight: 400;
+  }
+  .data-table.cards.brand-cards td[data-label='Share'] {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: start;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .data-table.cards.brand-cards td[data-label='Share'] .share-range {
+    font-weight: 400;
+  }
+  .data-table.cards.brand-cards td.type-cell {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .data-table.cards.brand-cards td.type-cell::before {
+    display: inline;
+    content: 'Type';
+    font-size: 10px;
+    margin-right: 6px;
+  }
+  .data-table.cards.brand-cards td.status-cell {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  /* Routes installer cards: department on top, the four numbers in a 2 × 2 grid with their labels above. */
+  .data-table.cards.installer-cards tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    padding: 14px 16px;
+  }
+  .data-table.cards.installer-cards td {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table.cards.installer-cards td::before {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+  .data-table.cards.installer-cards td.card-title {
+    grid-column: 1 / -1;
+    font-size: 16px;
+  }
+  .data-table.cards.installer-cards td.card-title::before {
+    display: none;
+  }
+  .installer-sort {
+    max-width: 340px;
+  }
+  .data-table.cards.installer-cards td.is-sorted:not(.card-title) {
+    color: var(--blue-strong);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Text-heavy card tables (Method sources and size bands, Flexibility assumptions): each label above its value, left
+     aligned, two to a row; long values (.wide) take the full row. Right-aligned paragraphs read poorly. */
+  .data-table.cards.cards-grid tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 14px 16px;
+  }
+  .data-table.cards.cards-grid td {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+  .data-table.cards.cards-grid td::before {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-bottom: 3px;
+  }
+  .data-table.cards.cards-grid td.card-title,
+  .data-table.cards.cards-grid td.wide {
+    grid-column: 1 / -1;
+  }
+  .data-table.cards.cards-grid td.card-title::before {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .list-controls-row {
+    padding: 18px;
+  }
+}

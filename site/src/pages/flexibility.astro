@@ -89,6 +89,15 @@ const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b
           <p class="small muted mt-4">Solar only; wind is listed but not sized.</p>
         </div>
       </aside>
+      {/* D-109: phones and tablets show the total in a bar at the bottom while the sliders are on screen and the totals
+           card is not, so moving a lower slider still shows the total change. A visual copy: screen readers use the card. */}
+      <div class="mobile-dock" id="flex-dock" aria-hidden="true">
+        <span class="mobile-dock-label">Flexible MW · {hl.label}</span>
+        <span class="mobile-dock-num"><span class="tabular" id="dock-total">{fmtMW(fd.total_mw, { dp: 0 })}</span> <span class="stat-unit">MW</span></span>
+        <div class="flex-stack mobile-dock-stack">
+          {order.map((b) => <span data-dock-stack={b} style={`background:${COLORS[b]};width:${fd.total_mw ? ((fd.by_band[b] ?? 0) / fd.total_mw) * 100 : 0}%`}></span>)}
+        </div>
+      </div>
       <div class="flex-controls">
         <span class="eyebrow">Your scenario</span>
         <h2 class="h3">How much of each segment Axle captures</h2>
@@ -112,10 +121,10 @@ const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b
   </section>
 
   <Section eyebrow="Through the day" title="How the flexibility changes through the day" tight id="day">
-    <div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Month">
+    <div class="mt-6 flex flex-wrap items-center gap-2 month-chips" role="group" aria-label="Month">
       {MONTHS_LONG.map((m, i) => <button type="button" class="chip chip-toggle" data-month={i + 1} aria-pressed={i + 1 === hl.month ? 'true' : 'false'}>{m.slice(0, 3)}</button>)}
     </div>
-    <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Profile">
+    <div class="mt-3 flex flex-wrap gap-2 profile-chips" role="group" aria-label="Profile">
       <button type="button" class="chip chip-toggle" data-kind="p90" aria-pressed={hl.profile === 'p90' ? 'true' : 'false'}>Sunny day (P90)</button>
       <button type="button" class="chip chip-toggle" data-kind="mean" aria-pressed={hl.profile === 'mean' ? 'true' : 'false'}>Typical day (mean)</button>
     </div>
@@ -150,14 +159,14 @@ const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b
     <p class="small muted mt-3 max-w-3xl">flex MW = installed MW × output profile × export share × share Axle captures. Installed MW and the profile are data; the rest are assumptions you can change above.</p>
     <details class="disclosure mt-6">
       <summary>Show the assumptions table</summary>
-      <table class="data-table cards mt-4">
+      <table class="data-table cards cards-grid mt-4">
         <thead><tr><th>Term</th><th>Band</th><th class="num">Default</th><th>Type</th><th>Why</th></tr></thead>
         <tbody>
-          {order.map((b) => <tr><td data-label="Term">Installed MW</td><td data-label="Band">{BAND_LABEL[b]}</td><td class="num" data-label="Default">{fmtMW(FLEX.installed_mw[b], { dp: 0 })}</td><td data-label="Type"><span class="chip chip-sm chip-outline">Data</span></td><td data-label="Why">Register, solar, mainland, in service ({REGISTER_AS_OF_LABEL}).</td></tr>)}
-          <tr><td data-label="Term">Output profile</td><td data-label="Band">All</td><td class="num" data-label="Default">{hl.profile === 'p90' ? 'P90' : 'Mean'}</td><td data-label="Type"><span class="chip chip-sm chip-outline">Data</span></td><td data-label="Why">PVGIS hourly output {years}, 30° south, 14% losses, capacity-weighted by department.</td></tr>
-          {captureRows.map((r) => <tr><td data-label="Term">Share Axle captures</td><td data-label="Band">{BAND_LABEL[r.band]}</td><td class="num" data-label="Default">{r.v}%</td><td data-label="Type"><span class="chip chip-sm chip-assumption">Assumption</span></td><td data-label="Why">{r.why}</td></tr>)}
-          {termRows.map((r) => <tr><td data-label="Term">{r.term}</td><td data-label="Band">{BAND_LABEL[r.band]}</td><td class="num" data-label="Default">{r.v?.value === null || r.v?.value === undefined ? 'from brands' : fmtPct(r.v.value)}</td><td data-label="Type"><span class:list={['chip chip-sm', r.v?.label === 'assumption' ? 'chip-assumption' : 'chip-outline']}>{r.v?.label === 'assumption' ? 'Assumption' : 'Data'}</span></td><td data-label="Why">{r.v?.rationale}</td></tr>)}
-          <tr><td data-label="Term">Headline moment</td><td data-label="Band">All</td><td class="num" data-label="Default">{MONTHS_LONG[hl.month - 1].slice(0, 3)} {hourLabel(hl.hour)}</td><td data-label="Type"><span class="chip chip-sm chip-assumption">Assumption</span></td><td data-label="Why">{hl.label}: a typical midday surplus moment.</td></tr>
+          {order.map((b) => <tr><td data-label="Term">Installed MW</td><td data-label="Band">{BAND_LABEL[b]}</td><td class="num" data-label="Default">{fmtMW(FLEX.installed_mw[b], { dp: 0 })}</td><td data-label="Type"><span class="chip chip-sm chip-outline">Data</span></td><td class="wide" data-label="Why">Register, solar, mainland, in service ({REGISTER_AS_OF_LABEL}).</td></tr>)}
+          <tr><td data-label="Term">Output profile</td><td data-label="Band">All</td><td class="num" data-label="Default">{hl.profile === 'p90' ? 'P90' : 'Mean'}</td><td data-label="Type"><span class="chip chip-sm chip-outline">Data</span></td><td class="wide" data-label="Why">PVGIS hourly output {years}, 30° south, 14% losses, capacity-weighted by department.</td></tr>
+          {captureRows.map((r) => <tr><td data-label="Term">Share Axle captures</td><td data-label="Band">{BAND_LABEL[r.band]}</td><td class="num" data-label="Default">{r.v}%</td><td data-label="Type"><span class="chip chip-sm chip-assumption">Assumption</span></td><td class="wide" data-label="Why">{r.why}</td></tr>)}
+          {termRows.map((r) => <tr><td data-label="Term">{r.term}</td><td data-label="Band">{BAND_LABEL[r.band]}</td><td class="num" data-label="Default">{r.v?.value === null || r.v?.value === undefined ? 'from brands' : fmtPct(r.v.value)}</td><td data-label="Type"><span class:list={['chip chip-sm', r.v?.label === 'assumption' ? 'chip-assumption' : 'chip-outline']}>{r.v?.label === 'assumption' ? 'Assumption' : 'Data'}</span></td><td class="wide" data-label="Why">{r.v?.rationale}</td></tr>)}
+          <tr><td data-label="Term">Headline moment</td><td data-label="Band">All</td><td class="num" data-label="Default">{MONTHS_LONG[hl.month - 1].slice(0, 3)} {hourLabel(hl.hour)}</td><td data-label="Type"><span class="chip chip-sm chip-assumption">Assumption</span></td><td class="wide" data-label="Why">{hl.label}: a typical midday surplus moment.</td></tr>
         </tbody>
       </table>
     </details>
@@ -217,14 +226,29 @@ const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b
     for (const b of B) {
       setNum(`mw-${b}`, fmtMW(by[b] ?? 0, { dp: 0 }));
       setNum(`tot-${b}`, `${fmtMW(by[b] ?? 0, { dp: 0 })} MW`);
-      const seg = document.querySelector<HTMLElement>(`[data-stack="${b}"]`);
-      if (seg) seg.style.width = `${total ? ((by[b] ?? 0) / total) * 100 : 0}%`;
+      const w = `${total ? ((by[b] ?? 0) / total) * 100 : 0}%`;
+      document.querySelectorAll<HTMLElement>(`[data-stack="${b}"], [data-dock-stack="${b}"]`).forEach((seg) => (seg.style.width = w));
+    }
+    setNum('dock-total', fmtMW(total, { dp: 0 }));
+  }
+
+  // D-109: the bottom total bar shows while the sliders are in view and the totals card is not (CSS hides it on laptops).
+  {
+    const dock = $('flex-dock');
+    const card = document.querySelector('.flex-totals .card');
+    const controls = document.querySelector('.flex-controls');
+    if (dock && card && controls && 'IntersectionObserver' in window) {
+      let cardOn = true, controlsOn = false;
+      const sync = () => dock.classList.toggle('is-on', !cardOn && controlsOn);
+      new IntersectionObserver(([e]) => { cardOn = e.isIntersecting; sync(); }).observe(card);
+      new IntersectionObserver(([e]) => { controlsOn = e.isIntersecting; sync(); }, { rootMargin: '0px 0px -120px 0px' }).observe(controls);
     }
   }
 
   // ---- day chart (hand-built SVG: stacked areas) -----------------------------------------
   let W = 760;
-  const H = 320, ML = 52, MR = 12, MT = 28, MB = 34;
+  let H = 320, ML = 52;
+  const MR = 12, MT = 28, MB = 34;
   const svg = $('day-chart') as unknown as SVGSVGElement;
   const tip = $('day-tip') as HTMLElement;
   const NS = 'http://www.w3.org/2000/svg';
@@ -253,7 +277,11 @@ const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b
       for (let h = 0; h < 24; h++) cum[h] += hourly[h][b] ?? 0;
       return { b, lo, hi: [...cum] };
     });
-    W = (($('day-wrap') as HTMLElement).clientWidth || 760) < 560 ? 400 : 760;
+    // D-109: on phones the chart is drawn at its shown width, so its 12 px labels stay 12 px instead of shrinking.
+    const cw = ($('day-wrap') as HTMLElement).clientWidth || 760;
+    W = cw < 560 ? Math.max(280, Math.round(cw)) : 760;
+    H = cw < 560 ? 260 : 320;
+    ML = cw < 560 ? 46 : 52;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const step = W < 600 ? 6 : 3;
     const ymax = niceMax(Math.max(...cum) * 1.05);
@@ -302,7 +330,7 @@ const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b
     tip.style.top = '8px';
   }
   let lastW = 0;
-  window.addEventListener('resize', () => { const w = ($('day-wrap') as HTMLElement).clientWidth; if ((w < 560) !== (lastW < 560)) { lastW = w; drawDay(params()); } });
+  window.addEventListener('resize', () => { const w = ($('day-wrap') as HTMLElement).clientWidth; if ((w < 560) !== (lastW < 560) || (w < 560 && Math.abs(w - lastW) > 16)) { lastW = w; drawDay(params()); } });
   lastW = ($('day-wrap') as HTMLElement).clientWidth;
   svg.addEventListener('pointermove', showTip);
   svg.addEventListener('pointerdown', showTip);

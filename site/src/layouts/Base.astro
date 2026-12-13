@@ -42,7 +42,9 @@ const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
     <Footer />
     <script>
       import { initDisclosures } from '../lib/disclosure';
+      import { glueInfoIcons } from '../lib/infoGlue';
       initDisclosures();
+      glueInfoIcons();
       // ⓘ tooltips: toggle on click/tap, close on Escape or outside click.
       function closeAll(except?: Element) {
         document.querySelectorAll<HTMLButtonElement>('[data-info-btn][aria-expanded="true"]').forEach((b) => {

@@ -56,6 +56,30 @@ const opChart = renderPlot({
   marks: [Plot.barX(opTop, { x: 'n', y: 'op', fill: COLORS.focus, insetTop: 4, insetBottom: 4 }),
           Plot.text(opTop, { x: 'n', y: 'op', text: (d: { n: number }) => fmtInt(d.n), dx: 6, textAnchor: 'start', fill: COLORS.ink })],
 });
+// Phone variants (D-109): drawn at about the width they are shown at, so axis text stays ~11 px instead of shrinking to
+// ~6 px. Bar charts put each label above its bar, so long region and operator names don't eat the bar width.
+const WS = 320;
+const histSm = renderPlot({
+  width: WS, height: 220, marginLeft: 36, marginRight: 8, marginBottom: 36,
+  x: { label: 'Capacity (MW) →', domain: [1, 5], ticks: [1, 2, 3, 4, 5] },
+  y: { label: '↑ Sites', grid: true, ticks: 4 },
+  marks: [Plot.rectY(fs, Plot.binX({ y: 'count' }, { x: 'mw', thresholds: Array.from({ length: 17 }, (_, i) => 1 + i * 0.25), fill: COLORS.focus, inset: 0.5 } as never)), Plot.ruleY([0], { stroke: COLORS.line })],
+});
+const labelledBars = <T extends Record<string, unknown>>(data: T[], key: keyof T & string) => renderPlot({
+  width: WS, height: 8 + data.length * 38, marginLeft: 0, marginRight: 44, marginTop: 4, marginBottom: 4,
+  x: { axis: null }, y: { axis: null, domain: data.map((d) => d[key] as string), paddingInner: 0, paddingOuter: 0 },
+  marks: [Plot.barX(data, { x: 'n', y: key, fill: COLORS.focus, insetTop: 20, insetBottom: 4 }),
+          Plot.text(data, { x: 0, y: key, text: key, dy: -9, textAnchor: 'start', fill: COLORS.ink }),
+          Plot.text(data, { x: 'n', y: key, text: (d: { n: number }) => fmtInt(d.n), dx: 6, dy: 8, textAnchor: 'start', fill: COLORS.ink })],
+});
+const regionChartSm = labelledBars(byRegion, 'region');
+const yearChartSm = renderPlot({
+  width: WS, height: 220, marginLeft: 36, marginRight: 8, marginBottom: 32,
+  x: { label: null, domain: yearData.map((d) => d.y), tickFormat: (d: string) => (d === 'Unknown' ? '?' : +d % 5 === 0 ? d : ''), tickSize: 0, tickRotate: 0 },
+  y: { label: '↑ Sites', grid: true, ticks: 4 },
+  marks: [Plot.barY(yearData, { x: 'y', y: 'n', fill: (d: { y: string }) => (d.y === 'Unknown' ? COLORS.mid : COLORS.focus), inset: 0.5 }), Plot.ruleY([0], { stroke: COLORS.line })],
+});
+const opChartSm = labelledBars(opTop, 'op');
 const regions = [...new Set(focus.map((s) => s.region))].sort((a, b) => a.localeCompare(b, 'fr'));
 const depts = [...new Map(focus.map((s) => [s.dept, s.dept_name])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
 const W0 = FLEX.score_weights;
@@ -130,19 +154,19 @@ const bands = HEADLINE.bands;
     <p class="subhead mt-4">Their size, region, age and grid operator, from the national register.</p>
     <div class="mt-10 grid gap-6 lg:grid-cols-2">
       <ChartPanel title="How big are the 1–5 MW sites?" finding={sizeTitle} sub={`Solar sites by installed capacity, 0.25 MW bins, register as of ${REGISTER_AS_OF_LABEL}`} {...reg} source="RTE national register">
-        <Fragment set:html={hist} />
+        <div set:html={hist} class="hidden sm:block"></div><div set:html={histSm} class="sm:hidden"></div>
         <table slot="table" class="sr-only"><caption>Solar 1–5 MW sites by capacity</caption><tbody><tr><th>Median MW</th><td>{fmtMW([...fs].sort((a, b) => a.mw - b.mw)[Math.floor(fs.length / 2)]?.mw)}</td></tr><tr><th>Sites</th><td>{fs.length}</td></tr></tbody></table>
       </ChartPanel>
       <ChartPanel title="Which regions have the most?" finding={`${byRegion[0]?.region} leads`} sub="Solar 1–5 MW sites by region (count)" {...reg} source="RTE national register">
-        <Fragment set:html={regionChart} />
+        <div set:html={regionChart} class="hidden sm:block"></div><div set:html={regionChartSm} class="sm:hidden"></div>
         <table slot="table" class="sr-only"><caption>Sites by region</caption><tbody>{byRegion.map((d) => <tr><th>{d.region}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
       <ChartPanel title="When were they built?" finding={yearTitle} sub="Solar 1–5 MW sites by commissioning year; '?' = no date in the register" {...reg} source="RTE national register">
-        <Fragment set:html={yearChart} />
+        <div set:html={yearChart} class="hidden sm:block"></div><div set:html={yearChartSm} class="sm:hidden"></div>
         <table slot="table" class="sr-only"><caption>Sites by commissioning year</caption><tbody>{yearData.map((d) => <tr><th>{d.y}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
       <ChartPanel title="Which grid operator connects them?" finding={`${opTop[0]?.op} connects most`} sub="Solar 1–5 MW sites by grid operator (count)" {...reg} source="RTE national register">
-        <Fragment set:html={opChart} />
+        <div set:html={opChart} class="hidden sm:block"></div><div set:html={opChartSm} class="sm:hidden"></div>
         <table slot="table" class="sr-only"><caption>Sites by grid operator</caption><tbody>{opTop.map((d) => <tr><th>{d.op}</th><td>{d.n}</td></tr>)}</tbody></table>
       </ChartPanel>
     </div>
@@ -173,12 +197,12 @@ const bands = HEADLINE.bands;
         </div>
         <div class="list-controls-row">
           <span class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)">Filters</span>
-          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            <label class="field lg:col-span-2"><span class="field-label">Search</span><input class="input" id="f-q" type="search" placeholder="Site, commune, department" autocomplete="off" /></label>
+          <div class="mt-4 grid grid-cols-2 grid-flow-row-dense gap-3 sm:grid-flow-row sm:gap-4 lg:grid-cols-[1.7fr_1.1fr_1.35fr_1fr_0.75fr_1fr]">
+            <label class="field col-span-2 lg:col-span-1"><span class="field-label">Search</span><input class="input" id="f-q" type="search" placeholder="Site, commune, department" autocomplete="off" /></label>
             <label class="field"><span class="field-label">Region</span><select class="select" id="f-region"><option value="">All regions</option>{regions.map((r) => <option value={r}>{r}</option>)}</select></label>
-            <label class="field"><span class="field-label">Department</span><select class="select" id="f-dept"><option value="">All departments</option>{depts.map(([c, n]) => <option value={c}>{c} · {n}</option>)}</select></label>
+            <label class="field col-span-2 sm:col-span-1"><span class="field-label">Department</span><select class="select" id="f-dept"><option value="">All departments</option>{depts.map(([c, n]) => <option value={c}>{c} · {n}</option>)}</select></label>
             <label class="field"><span class="field-label">Technology</span><select class="select" id="f-tech"><option value="solar">Solar</option><option value="wind_onshore">Onshore wind</option><option value="all">Solar + wind</option></select></label>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 col-span-2 sm:col-span-1 lg:contents">
               <label class="field"><span class="field-label">Min MW</span><input class="input" id="f-minmw" type="number" min="1" max="5" step="0.1" value="1" inputmode="decimal" /></label>
               <label class="field"><span class="field-label">Neighbours ≥</span><select class="select" id="f-cl"><option value="0">Any</option><option value="1">1 site</option><option value="3">3 sites</option><option value="5">5 sites</option><option value="10">10 sites</option></select></label>
             </div>
@@ -187,7 +211,7 @@ const bands = HEADLINE.bands;
       </div>
       <div class="mt-8 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="small" aria-live="polite"><strong id="list-count" style="color:var(--ink)">…</strong> <span class="muted" id="list-count-sub">sites match</span> <ScopeNote /></p>
+          <p class="small" aria-live="polite"><strong id="list-count" style="color:var(--ink)">…</strong> <span class="muted" id="list-count-sub">match</span> <ScopeNote /></p>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn btn-primary btn-sm" id="dl-filtered">Download filtered CSV</button>
             <a class="btn btn-secondary btn-sm" href="/data/sites.csv" download={CSV_NAME}>Full CSV</a>

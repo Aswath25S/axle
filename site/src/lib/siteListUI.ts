@@ -154,6 +154,8 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     state.page = pg.page;
     const count = $('list-count');
     if (count) count.textContent = `${fmtInt(filtered.length)} site${filtered.length === 1 ? '' : 's'}`;
+    const sub = $('list-count-sub');
+    if (sub) sub.textContent = filtered.length === 1 ? 'matches' : 'match';
     const label = $('pg-label');
     if (label) label.textContent = `Page ${pg.page} of ${pg.pages}`;
     ($('pg-prev') as HTMLButtonElement | null)?.toggleAttribute('disabled', pg.page <= 1);
@@ -161,7 +163,7 @@ export async function initSiteList(opts: ListOptions): Promise<void> {
     if (!filtered.length) {
       table.innerHTML = `<div class="card p-8 mt-2"><p style="color:var(--ink)"><strong>No sites match these filters.</strong></p><p class="small muted mt-2">Try lowering the minimum MW, clearing the search, or choosing "Any" cluster size.</p></div>`;
     } else {
-      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards site-table"><colgroup><col class="c-rank"><col class="c-site"><col class="c-dept"><col class="c-mw"><col class="c-score"><col class="c-year"><col class="c-nb"></colgroup><thead><tr><th class="num">Rank</th><th>Site</th><th>Department</th><th class="num">MW</th><th class="num">Score</th><th class="num">Built</th><th class="num" title="Other solar sites of 1 MW or more within 15 km (the score's cluster input)">Neighbours ≤ 15 km</th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, state)).join('')}</tbody></table></div>`;
+      table.innerHTML = `<div style="overflow-x:auto;position:relative"><table class="data-table cards site-table site-cards"><colgroup><col class="c-rank"><col class="c-site"><col class="c-dept"><col class="c-mw"><col class="c-score"><col class="c-year"><col class="c-nb"></colgroup><thead><tr><th class="num">Rank</th><th>Site</th><th>Department</th><th class="num">MW</th><th class="num">Score</th><th class="num">Built</th><th class="num" title="Other solar sites of 1 MW or more within 15 km (the score's cluster input)">Neighbours ≤ 15 km</th></tr></thead><tbody>${pg.rows.map((r, i) => rowHtml(r, i, state)).join('')}</tbody></table></div>`;
     }
     table.setAttribute('aria-busy', 'false');
     writeUrl(state, defaults);

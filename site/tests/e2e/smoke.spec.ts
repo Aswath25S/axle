@@ -242,3 +242,62 @@ test('About: the builder links are listed with captions (F-057)', async ({ page 
   for (const label of ['Website', 'LinkedIn', 'GitHub', 'Email', 'The role']) await expect(page.locator('.about-links dt', { hasText: label })).toBeVisible();
   await expect(page.getByText('Stack and data')).toHaveCount(0);
 });
+
+// ---- Mobile polish (D-109) ----
+const phone = (page: import('@playwright/test').Page) => (page.viewportSize()?.width ?? 0) < 640;
+
+test('Routes: tapping a brand card ticks it; the reach bar follows on phones (D-109)', async ({ page, hasTouch }) => {
+  await page.goto('/routes');
+  const name = page.locator('#brand-table tr.brand-row', { hasText: 'Huawei' }).locator('td.card-title');
+  if (hasTouch) await name.tap();
+  else await name.click();
+  await expect(page.locator('.brand-cb[value="huawei"]')).toBeChecked();
+  await expect(page).toHaveURL(/brands=huawei/);
+  test.skip(!phone(page), 'the bottom reach bar is for phones and tablets');
+  await page.locator('#brand-table tr', { hasText: 'Sofar' }).scrollIntoViewIfNeeded();
+  await expect(page.locator('#reach-dock')).toHaveClass(/is-on/);
+  await expect(page.locator('#dock-reach')).toHaveText(await page.locator('#reach-selected').innerText());
+});
+
+test('Routes: on phones a sort menu orders the installer cards (D-109)', async ({ page }) => {
+  await page.goto('/routes');
+  test.skip(!phone(page), 'laptops sort with the column headings');
+  await expect(page.locator('.installer-sort .sm-btn')).toBeVisible();
+  await page.selectOption('#installer-sort', 'hpi:ascending');
+  const v = await page.$$eval('#installer-table tbody tr', (r) => r.map((x) => Number(x.dataset.hpi)));
+  expect(v).toEqual([...v].sort((a, b) => a - b));
+});
+
+test('Routes: on touch the first tap on a department shows its numbers, not its page (D-109)', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'mouse users get the plain link');
+  await page.goto('/routes');
+  await page.locator('#installer-map .map-dept[data-code="13"]').tap();
+  await expect(page.locator('#installer-card')).toBeVisible();
+  await expect(page.locator('#installer-card')).toContainText('Bouches-du-Rhône');
+  await expect(page).toHaveURL(/\/routes/);
+  await page.locator('#installer-card a').tap();
+  await expect(page).toHaveURL(/\/departments\/13/);
+});
+
+test('Flexibility: on phones the total stays in a bottom bar while the lower sliders move (D-109)', async ({ page }) => {
+  await page.goto('/flexibility');
+  test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'laptops keep the totals card beside the sliders');
+  await page.locator('#cap-home').scrollIntoViewIfNeeded();
+  await page.locator('#cap-home').fill('5');
+  await expect(page.locator('#flex-dock')).toHaveClass(/is-on/);
+  await expect(page.locator('#dock-total')).toHaveText(await page.locator('#flex-total').innerText());
+});
+
+test('No ⓘ icon wraps onto a line of its own on phones (D-109)', async ({ page }) => {
+  for (const path of ['/', '/rule', '/sites-1-5mw', '/routes']) {
+    await page.goto(path);
+    const alone = await page.$$eval('.info-glue', (gs) => gs.filter((g) => g.getBoundingClientRect().height > 40).length);
+    expect(alone, path).toBe(0);
+  }
+});
+
+test('1–5 MW list: the count reads "N sites match" (D-109)', async ({ page }) => {
+  await page.goto('/sites-1-5mw');
+  await expect(page.locator('#list-count')).toHaveText(/^[\d,]+ sites$/);
+  await expect(page.locator('#list-count-sub')).toHaveText('match');
+});

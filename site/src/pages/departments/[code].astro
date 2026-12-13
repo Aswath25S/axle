@@ -80,7 +80,7 @@ const lead = f.solar_count
       </div>
       <div class="lg:col-span-5">
         <h3 class="h3">Clusters with sites in {d.name}</h3>
-        <p class="small muted mt-2">A cluster is a group of 1–5 MW solar sites, each within 15 km of at least one other in the group. Listed: every cluster of 3 or more sites with at least one site in {d.name}. A cluster can sit wholly inside the department or also reach into neighbouring ones; each card says which. The total counts the whole cluster; the MW and communes are this department's only.{d.clusters.length > 0 && ' Hover a cluster to see its sites here on the map.'}</p>
+        <p class="small muted mt-2">A cluster is a group of 1–5 MW solar sites, each within 15 km of at least one other in the group. Listed: every cluster of 3 or more sites with at least one site in {d.name}. A cluster can sit wholly inside the department or also reach into neighbouring ones; each card says which. The total counts the whole cluster; the MW and communes are this department's only.{d.clusters.length > 0 && ' Hover or tap a cluster to see its sites on the map.'}</p>
         {d.clusters.length ? (
           <ul class="mt-4 flex flex-col gap-3">
             {d.clusters.slice(0, 8).map((c) => (
@@ -98,7 +98,7 @@ const lead = f.solar_count
   <Section eyebrow="Top 10" title="1–5 MW sites to approach first" tight>
     <p class="small muted mt-3">Default weights (size 0.4, sun 0.3, cluster 0.3). Score ranks who to approach first. It's not a revenue estimate.</p>
     {top.length ? (
-      <div class="mt-6" style="overflow-x:auto;position:relative"><table class="data-table cards">
+      <div class="mt-6" style="overflow-x:auto;position:relative"><table class="data-table cards site-cards">
         <thead><tr><th class="num">Rank</th><th>Site</th><th class="num">MW</th><th class="num">Score</th><th class="num">Built</th><th class="num" title="Other solar sites of 1 MW or more within 15 km (the score's cluster input)">Neighbours ≤ 15 km</th></tr></thead>
         <tbody>
           {top.map((s) => (
@@ -136,10 +136,21 @@ const lead = f.solar_count
           if (showCard && hits.length === 1) cards.show(hits[0]);
           else cards.highlight(hits);
         };
-        el.addEventListener('pointerenter', on);
+        // Mouse: highlight while hovered. Touch (mobile polish, D-109): a tap keeps the highlight and brings the map
+        // into view, since the map sits above these cards on a phone.
+        el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
+        el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') cards.hide(); });
         el.addEventListener('focusin', on);
-        el.addEventListener('pointerleave', cards.hide);
         el.addEventListener('focusout', cards.hide);
+        let touch = false;
+        el.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+        el.addEventListener('click', (e) => {
+          if (!touch || (e.target as HTMLElement).closest('a')) return;
+          e.stopPropagation(); // the map card closes on outside clicks; this tap should open it
+          on();
+          const r = svg.getBoundingClientRect();
+          if (r.bottom < 80 || r.top > innerHeight - 80) svg.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        });
       });
     };
     follow('[data-cluster-id]', (el) => circles.filter((c) => c.dataset.cluster === el.dataset.clusterId), false);
