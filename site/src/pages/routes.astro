@@ -103,7 +103,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
         <h3 class="h3">Brands</h3>
         <button type="button" class="btn btn-secondary btn-sm" id="brands-clear" disabled>Clear selection</button>
       </div>
-      <p class="small muted mt-2">Tick brands to see how far they would extend Axle's reach. Your selection is kept in the link and carries over to <a class="prose-link" id="flex-link" href="/flexibility">Flexibility</a>.</p>
+      <p class="small muted mt-2">Tick brands to see how far they would extend Axle's reach. Your selection is kept in the link.</p>
       <div class="mt-4" style="overflow-x:auto;position:relative"><table class="data-table cards brand-table" id="brand-table">
         <thead><tr><th><span class="sr-only">Select</span></th><th>Brand</th><th class="num th-wrap">Share of home inverters</th><th>Type</th><th>Status with Axle</th></tr></thead>
         <tbody>
@@ -147,29 +147,41 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
   {/* F-067 (D-095): say what is measured (installers per 1,000 home installations) and why it matters (fewer installers =
        more homes per installer, so one installer partner covers more of the local market). */}
   <Section eyebrow="B · Homes through installers" title="Where one installer partner would reach the most homes" tight id="installers">
-    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so signing them up is a second way to reach homes, next to inverter brands. The map counts certified (RGE) PV installers for every 1,000 home installations in each department. The fewer installers there are, the more homes each one looks after, so one installer partner there covers more of the local market.</p>
-    <p class="mt-3 max-w-3xl">Departments outlined in coral have an <strong>installer gap</strong>, which is where this matters most: many home installations (top quarter of departments) and few installers for them (below the median). <Chip variant="assumption" small title="Not backed by a source">Assumption</Chip> Installers mostly work near their registered address.</p>
+    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so they are a second way to reach homes, next to inverter brands. The map shows how many certified installers each department has for every 1,000 homes with solar.</p>
+    {/* F-077 (D-105): the installer gap in one plain sentence first, the exact thresholds second. */}
+    <div class="gap-callout mt-6 max-w-3xl">
+      <p><strong>Coral outline = installer gap.</strong> Many homes with solar, few installers to serve them. Each installer there looks after more homes, so one installer partner reaches more of them.</p>
+      <p class="small muted mt-2">Exactly: in the top quarter of departments for homes with solar ({fmtInt(INSTALLERS.thresholds.home_top_quartile)} or more), and below the middle department for installers per 1,000 homes (under {fmt1(INSTALLERS.thresholds.per_1000_median)}).</p>
+    </div>
     <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
       <div class="lg:col-span-7">
         <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} outline={outline} label="Map of RGE PV installers per 1,000 home solar installations by department; departments with an installer gap outlined in coral" />
-        <p class="small muted mt-3">Installers are counted by their registered address; companies work across department lines.</p>
+        <p class="small muted mt-3">Installers are counted by their registered address. <Chip variant="assumption" small title="Not backed by a source">Assumption</Chip> They mostly work nearby, though companies do cross department lines.</p>
       </div>
       <div class="lg:col-span-5 flex flex-col gap-6">
         <div class="card p-6">
           <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /><span class="small muted" style="display:block;font-family:var(--font-sans);text-transform:none;letter-spacing:0;margin-top:4px">Lighter blue = fewer installers, so more homes for each one.</span></p>
           <ul class="legend mt-4 flex-col !items-start">
             {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l}</li>)}
-            <li><span class="sw" style="background:#fff;border:2px solid #EF4B45;border-radius:2px"></span>Installer gap ({fmtInt(flagged.length)}): top quarter for home installations (≥ {fmtInt(INSTALLERS.thresholds.home_top_quartile)}) and below the median installers per 1,000 ({fmt1(INSTALLERS.thresholds.per_1000_median)})</li>
+            <li><span class="sw" style="background:#fff;border:2px solid #EF4B45;border-radius:2px"></span>Installer gap: many homes, few installers ({fmtInt(flagged.length)} departments)</li>
           </ul>
         </div>
       </div>
     </div>
     <h3 class="h3 mt-12">Top 15 departments by home installations</h3>
-    <table class="data-table cards mt-4">
-      <thead><tr><th>Department</th><th class="num">Home installations</th><th class="num">PV installers</th><th class="num">Per 1,000</th><th class="num">Homes per installer</th><th>Installer gap</th></tr></thead>
+    <p class="small muted mt-2">Click a column heading to sort; click again to flip the order.</p>
+    <table class="data-table cards mt-4 sortable" id="installer-table">
+      <thead><tr>
+        <th><button type="button" class="th-sort" data-sort="name" data-type="text">Department<span class="sort-ind" aria-hidden="true"></span></button></th>
+        <th class="num" aria-sort="descending"><button type="button" class="th-sort" data-sort="home">Home installations<span class="sort-ind" aria-hidden="true"></span></button></th>
+        <th class="num"><button type="button" class="th-sort" data-sort="inst">PV installers<span class="sort-ind" aria-hidden="true"></span></button></th>
+        <th class="num"><button type="button" class="th-sort" data-sort="per">Per 1,000<span class="sort-ind" aria-hidden="true"></span></button></th>
+        <th class="num"><button type="button" class="th-sort" data-sort="hpi">Homes per installer<span class="sort-ind" aria-hidden="true"></span></button></th>
+        <th><button type="button" class="th-sort" data-sort="gap">Installer gap<span class="sort-ind" aria-hidden="true"></span></button></th>
+      </tr></thead>
       <tbody>
         {top15.map((d) => (
-          <tr>
+          <tr data-name={d.name} data-home={d.home_installations} data-inst={d.pv_installers} data-per={d.per_1000 ?? ''} data-hpi={d.pv_installers ? Math.round(d.home_installations / d.pv_installers) : ''} data-gap={d.flag ? 1 : 0}>
             <td class="card-title" data-label="Department"><a class="prose-link" href={`/departments/${d.code}`}>{d.code}</a> {d.name}</td>
             <td class="num" data-label="Home installations">{fmtInt(d.home_installations)}</td>
             <td class="num" data-label="PV installers">{fmtInt(d.pv_installers)}</td>
@@ -180,7 +192,7 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
         ))}
       </tbody>
     </table>
-    <p class="small muted mt-3"><span class="chip chip-sm chip-coral">Gap</span> marks an installer gap: at least {fmtInt(INSTALLERS.thresholds.home_top_quartile)} home installations (top quarter of departments) and fewer than {fmt1(INSTALLERS.thresholds.per_1000_median)} PV installers per 1,000 of them (the median). These are the departments outlined in coral on the map.</p>
+    <p class="small muted mt-3"><span class="chip chip-sm chip-coral">Gap</span> = installer gap: many homes with solar, few installers to serve them (the coral outlines on the map).</p>
     <p class="small muted mt-2">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified establishments for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
   </Section>
 
@@ -202,6 +214,8 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
 
 <script>
   import { homeReach } from '../lib/flex';
+  import { initSortableTable } from '../lib/sortTable';
+  initSortableTable(document.getElementById('installer-table') as HTMLTableElement);
   import { fromQuery, writeUrl } from '../lib/urlstate';
   import { fmtPct, fmtMW } from '../lib/format';
 
@@ -229,8 +243,6 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
     (document.getElementById('reach-selected') as HTMLElement).textContent = fmtPct(r);
     const extra = Math.max(0, r - init.reach) * init.homePerReach;
     (document.getElementById('mw-selected') as HTMLElement).textContent = `~${fmtMW(extra, { dp: 0 })} MW`;
-    const q = state.brands.length ? `?brands=${[...state.brands].sort().join(',')}` : '';
-    (document.getElementById('flex-link') as HTMLAnchorElement).href = `/flexibility${q}`;
     writeUrl(state, defaults);
     clear.disabled = state.brands.length === 0;
   }

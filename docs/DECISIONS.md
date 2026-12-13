@@ -262,3 +262,12 @@ Newest entries at the bottom of each milestone section.
   - The same note says the slider is the share of reachable sites that sign up, and that it stops at 50% because this demo doesn't model more than half of a band signing up. The 0–50% range comes from SPEC §8 (/flexibility); no source sets it.
 - **D-101 · "Installer gap" named and defined** (F-073). The Routes installer section now uses one name for the coral-outlined departments: intro, legend, map titles, the table column (was "Flag") and a line under the table that defines "Gap" with both thresholds.
 - **D-102 · About: shorter "Why I built this"** (F-074). Cut after "a real problem in Axle's market"; ends "Looking forward to discussing it."
+- **D-103 · About: "a real problem that Axle faces"** (F-075).
+- **D-104 · Flexibility reduced to size → share captured → MW added** (F-078). This deviates from SPEC §7 and §8 (/flexibility), at the builder's request ("I don't care about the design spec").
+  - **Card:** each segment is one row with its installed MW, an "Axle captures" slider (0–100%; 0.1-point steps under 10%) and the MW it adds.
+  - **Reach** is no longer shown or set on this page. It is folded into the slider's default: share captured = seeded capture × reach (1–5 MW 15%, 5–10 MW 10%, 10 MW+ 5%, commercial 0.5%, homes 0.6%). So the default total is unchanged (1,138 MW) and still matches Home.
+  - **Removed:** band notes, assumption chips on the cards, the reach note (D-100) and the "Rest of the market" disclosure. All five segments are listed.
+  - **Routes link dropped:** Routes no longer carries brands over to Flexibility. Routes still shows its own home-reach MW.
+  - **Kept:** the assumptions table lists "Share Axle captures" per segment, with the reach reason where reach < 100%. Method's formula now reads "× share Axle captures".
+- **D-105 · Installer gap in one sentence** (F-077). A coral-edged callout: "Coral outline = installer gap. Many homes with solar, few installers to serve them…", with the exact thresholds in small print below. The legend reads "Installer gap: many homes, few installers". The address assumption moved to the map caption.
+- **D-106 · Sortable installer table** (F-076). Every column header of the top-15 table is a sort button (numbers high→low first, names A→Z first; a second click flips it), with `aria-sort` and an arrow. Shared helper `lib/sortTable.ts`. It still lists the top 15 departments by home installations; sorting reorders them. On phones the table is shown as cards without headers, so no sort there.

@@ -67,7 +67,7 @@ test('Every count carries an "in scope by size" note on the 1–5 MW page', asyn
   await expect(page.getByText(/in scope by size/i).first()).toBeVisible();
 });
 
-test('Routes: ticking Enphase updates the dot grid, the URL and the home figure on /flexibility', async ({ page }) => {
+test('Routes: ticking Enphase updates the dot grid and the URL', async ({ page }) => {
   await page.goto('/routes');
   const coral = page.locator('#dots-selected .dot.coral');
   await expect(coral).toHaveCount(0);
@@ -75,10 +75,6 @@ test('Routes: ticking Enphase updates the dot grid, the URL and the home figure 
   await expect(page).toHaveURL(/brands=enphase/);
   await expect(coral).toHaveCount(37);
   await expect(page.locator('#reach-selected')).toHaveText('43%');
-  const href = await page.locator('#flex-link').getAttribute('href');
-  expect(href).toBe('/flexibility?brands=enphase');
-  await page.goto(href as string);
-  await expect(page.locator('#reach-home').first()).toHaveText('43%');
 });
 
 test('Flexibility: moving the 1–5 MW capture slider changes the headline', async ({ page }) => {
@@ -194,7 +190,7 @@ test('Flexibility: on a laptop the 1–5 MW slider and the total share one view 
   await page.goto('/flexibility');
   await expect(page.locator('#cap-focus')).toBeInViewport();
   await expect(page.locator('#flex-total')).toBeInViewport();
-  await expect(page.locator('details.disclosure').first()).toHaveAttribute('open', ''); // F-065: open on first visit
+  await expect(page.locator('input[data-cap]')).toHaveCount(5); // F-078: every segment listed, no disclosure
   await page.locator('#cap-home').scrollIntoViewIfNeeded();
   await expect(page.locator('#flex-total')).toBeInViewport();
 });
@@ -214,6 +210,20 @@ test('Rule: before and after lead with sites and MW (F-068)', async ({ page }) =
   await page.goto('/rule');
   await expect(page.locator('.compare-card .ba-num')).toHaveCount(4);
   await expect(page.locator('.ba-delta strong').first()).toContainText(/^\+[\d,]+ sites$/);
+});
+
+test('Routes: the installer table sorts by any column, both ways (F-076)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'table headers are hidden in the phone card layout');
+  await page.goto('/routes');
+  const per = () => page.$$eval('#installer-table tbody tr', (r) => r.map((x) => Number(x.dataset.per)));
+  const btn = page.locator('button.th-sort[data-sort="per"]');
+  await btn.click();
+  let v = await per();
+  expect(v).toEqual([...v].sort((a, b) => b - a));
+  await expect(page.locator('#installer-table th[aria-sort="descending"]')).toContainText('Per 1,000');
+  await btn.click();
+  v = await per();
+  expect(v).toEqual([...v].sort((a, b) => a - b));
 });
 
 test('About: the builder links are listed with captions (F-057)', async ({ page }) => {

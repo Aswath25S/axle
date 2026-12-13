@@ -43,7 +43,7 @@ const fs = shares.find((r) => r.b === 'focus')!;
 const PAGES = [
   { href: '/rule', icon: 'Scale', title: 'The rule', text: 'What changed, who is in scope, the key dates and what is still unsettled.' },
   { href: '/sites-1-5mw', icon: 'ListOrdered', title: '1–5 MW sites', text: 'Every 1–5 MW site on a map of France, what they look like, and a ranked list of which to contact first, with a CSV download.' },
-  { href: '/flexibility', icon: 'Gauge', title: 'Flexibility', text: 'How many MW these sites could add at different sign-up rates, hour by hour.' },
+  { href: '/flexibility', icon: 'Gauge', title: 'Flexibility', text: 'How many MW Axle could add by capturing part of each segment, hour by hour.' },
   { href: '/routes', icon: 'Route', title: 'Routes', text: 'Which inverter brands and installers reach French home solar, and the open gap for 1–5 MW sites.' },
   { href: '/method', icon: 'BookOpen', title: 'Method', text: 'Sources, definitions, validation checks and limits.' },
   { href: '/about', icon: 'UserRound', title: 'About', text: 'Who built this demo, and why.' },
@@ -71,7 +71,7 @@ const PAGES = [
       <div class="stats cols-4">
         <StatTile value={fmtInt(focus.solar_count)} label="1–5 MW solar sites" scope what={`Individual in-service solar installations in mainland France with installed capacity of 1–5 MW. Plus ${fmtInt(focus.wind_count)} onshore-wind sites of 1–5 MW, listed but not sized.`} {...reg} note={`+ ${fmtInt(focus.wind_count)} onshore-wind sites`} />
         <StatTile value={fmtMW(focus.solar_mw, { dp: 0 })} unit="MW" label="1–5 MW solar capacity" scope what={`Sum of installed capacity (puisMaxInstallee, reported as AC) of those solar sites. Onshore wind 1–5 MW adds ${fmtMW(focus.wind_mw, { dp: 0 })} MW.`} {...reg} />
-        <StatTile value={fmtMW(HEADLINE.flex_default.total_mw, { dp: 0 })} unit="MW" label={`Flexibility, ${fd.label}`} kind="model" what={`Solar MW Axle could aggregate at default sign-up rates, at the P90 profile for ${fd.label} (May, 13:00). Model: register capacity × PVGIS output × assumptions.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} />
+        <StatTile value={fmtMW(HEADLINE.flex_default.total_mw, { dp: 0 })} unit="MW" label={`Flexibility, ${fd.label}`} kind="model" what={`Solar MW Axle could aggregate at the default capture shares, at the P90 profile for ${fd.label} (May, 13:00). Model: register capacity × PVGIS output × assumptions.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} />
         <StatTile value={`${HEADLINE.reach_fr_partners_is_upper_bound ? '≤ ' : ''}${fmtPct(HEADLINE.reach_fr_partners)}`} label="Home solar via Axle's current French partners" what="Share of French home inverters (2025 app-user samples) made by brands whose French launch with Axle covers home solar. That is SolaX only; it is not in Hello Watt's top ten, so its share sits inside the 'Other' remainder, which is the most it can be. SolarEdge and APsystems are French partners for business sites and home batteries, not home solar." source="Hello Watt; axle.energy blog; APsystems" sourceUrl="/routes" kind="data" />
       </div>
     </div>

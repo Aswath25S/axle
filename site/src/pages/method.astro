@@ -16,7 +16,7 @@ const steps: { t: string; short: string; detail: string; href?: string; link?: s
   { t: 'Locate', short: 'Commune centre for each site', detail: 'Place each site at the centre of its commune, using official commune codes with fallbacks for merged and former communes. Sites that share a commune get a small offset so their dots don\'t overlap.', href: '/sites-1-5mw#map', link: 'See the map' },
   { t: 'Solar model', short: `PVGIS hourly output, ${years}`, detail: `For each department, PVGIS gives the hourly output of a kW of panels (30° tilt, facing south, 14% losses) over ${years}. That yields an average day and a sunny (P90) day for every month and hour.`, href: '/flexibility#day', link: 'See it on Flexibility' },
   { t: 'Score', short: 'Size, sun and cluster, 0–100', detail: `Each 1–5 MW solar site is scored on size, how sunny its department is, and how many other large solar sites lie within ${FLEX.cluster_radius_km} km. The weights are assumptions you can change.`, href: '/sites-1-5mw#list', link: 'See the ranked list' },
-  { t: 'Size', short: 'MW by band, month and hour', detail: 'Flexible MW = installed MW × output profile × export share × reach × capture. Installed MW and the profile are data; the other three are assumptions with sliders.', href: '/flexibility', link: 'Try the sliders' },
+  { t: 'Size', short: 'MW by band, month and hour', detail: 'Flexible MW = installed MW × output profile × export share × share Axle captures. Installed MW and the profile are data; the share Axle captures is a slider per segment, and export share an advanced setting.', href: '/flexibility', link: 'Try the sliders' },
   { t: 'Routes', short: 'Inverter brands and certified installers', detail: 'Inverter-brand shares from Hello Watt app samples show how much home solar each brand sits on; RGE records count certified PV installers per department. Together they show which channels could reach these sites.', href: '/routes', link: 'See Routes' },
   { t: 'Export', short: 'Static JSON and CSV for this site', detail: 'Hard checks stop the run if anything is inconsistent (duplicate sites, missing locations, totals that don\'t add up). The results are written as static files: no server, no tracking.', href: '/data/sites.csv', link: 'Download the site list' },
 ];
@@ -134,8 +134,8 @@ const W = FLEX.score_weights;
         </div>
         <div class="card p-6">
           <h3 class="h3">Flexibility (MW)</h3>
-          <p class="code mt-4" style="color:var(--ink);overflow-wrap:anywhere">flex[band][month][hour] = installed MW × output profile × export share × reach × capture</p>
-          <p class="small mt-3">Installed MW: register, solar only. Output profile: PVGIS {years}, kW per kW installed, mean or P90, local time, capacity-weighted across departments. Export share, reach and capture: assumptions, each listed on <a class="prose-link" href="/flexibility">Flexibility</a>. The result is MW only; no money values are modelled.</p>
+          <p class="code mt-4" style="color:var(--ink);overflow-wrap:anywhere">flex[band][month][hour] = installed MW × output profile × export share × share Axle captures</p>
+          <p class="small mt-3">Installed MW: register, solar only. Output profile: PVGIS {years}, kW per kW installed, mean or P90, local time, capacity-weighted across departments. Export share and the share Axle captures: assumptions, each listed on <a class="prose-link" href="/flexibility">Flexibility</a>. The default share is the seeded reach × sign-up rate (for example 10% of commercial sites reachable × 5% signing up = 0.5%). The result is MW only; no money values are modelled.</p>
         </div>
       </div>
     </div>

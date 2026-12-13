@@ -1,54 +1,29 @@
 ---
-// One size band on /flexibility (F-069, D-097): the input (share of sites that sign up) on the left, the output it
-// produces (flexible MW at the headline moment) on the right, both large, so it is obvious what a slider changes.
-import Info from './Info.astro';
+// One segment on /flexibility (F-078, D-104): its size, the share Axle captures (slider), and the flexible MW that adds.
+// Nothing else: reach is folded into the share (D-104), notes and assumption chips are gone from the card.
 import { BAND_LABEL, COLORS } from '../lib/chartStyle';
-import { fmtMW, fmtPct } from '../lib/format';
+import { fmtMW } from '../lib/format';
 import type { BandId } from '../lib/types';
-import type { prov } from '../lib/data';
 
-interface Props {
-  band: BandId;
-  installed: number;
-  note: string;
-  capture: number;
-  captureWhy: string;
-  reach: number | null | undefined;
-  reachWhy: string;
-  reachNote?: string;
-  mw: number;
-  moment: string;
-  frNames?: string;
-  reg: ReturnType<typeof prov>;
-}
-const { band: b, installed, note, capture, captureWhy, reach, reachWhy, reachNote, mw, moment, frNames, reg } = Astro.props;
+interface Props { band: BandId; installed: number; capture: number; mw: number }
+const { band: b, installed, capture, mw } = Astro.props;
 const focus = b === 'focus';
-const homeWhy = "Sum of the home inverter-brand shares of the selected brands. Default: brands whose French launch with Axle covers home solar, which is SolaX only. SolaX is not in Hello Watt's top ten, so its share sits inside the 'Other' remainder; the default counts all of 'Other', so it is an upper bound. SolarEdge and APsystems are French partners for other uses (business sites, home batteries) and are not counted.";
+const pctText = (v: number) => (v < 10 ? `${Math.round(v * 10) / 10}%` : `${Math.round(v)}%`);
 ---
 <div class:list={['card band-card', focus && 'card-focus']} data-band-card={b} style={`--band:${COLORS[b as keyof typeof COLORS]}`}>
-  <div class="band-head">
+  <div class="band-seg">
     <h3 class="h3" style={focus ? 'color:var(--coral-strong)' : ''}>{BAND_LABEL[b]}</h3>
-    <p class="small muted">{note}</p>
+    <p class="small muted mt-1"><span class="tabular" style="color:var(--ink)">{fmtMW(installed, { dp: 0 })} MW</span> installed</p>
   </div>
-  <div class="band-io">
-    <div class="band-in">
-      <label for={`cap-${b}`} class="field-label flex items-center gap-2">Sites that sign up<span class="chip chip-assumption chip-sm">Assumption</span><Info what={captureWhy} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" /></label>
-      <div class="band-slider">
-        <input type="range" class="range" id={`cap-${b}`} data-cap={b} min="0" max="50" step="1" value={capture} style={`--fill:${(capture / 50) * 100}%`} />
-        <output for={`cap-${b}`} class="band-pct tabular" id={`cap-${b}-out`}>{capture}%</output>
-      </div>
-    </div>
-    <div class="band-out">
-      <p><span class="band-mw tabular" id={`mw-${b}`}>{fmtMW(mw, { dp: 0 })}</span> <span class="stat-unit">MW</span></p>
-      <p class="small muted">flexible, {moment}</p>
+  <div class="band-in">
+    <label for={`cap-${b}`} class="field-label">Axle captures</label>
+    <div class="band-slider">
+      <input type="range" class="range" id={`cap-${b}`} data-cap={b} min="0" max="100" step="any" value={capture} style={`--fill:${capture}%`} aria-valuetext={pctText(capture)} />
+      <output for={`cap-${b}`} class="band-pct tabular" id={`cap-${b}-out`}>{pctText(capture)}</output>
     </div>
   </div>
-  <p class="small muted band-ctx">
-    {fmtMW(installed, { dp: 0 })} MW installed<Info what={`Installed solar capacity in the ${BAND_LABEL[b]} band, mainland France (register, puisMaxInstallee, AC).`} {...reg} />
-    {b === 'home' ? (
-      <> · Axle can reach <strong style="color:var(--ink)" id="reach-home">{fmtPct(reach)}</strong> of it <span id="reach-home-label">via current French partners ({frNames})</span><Info what={homeWhy} source="Hello Watt; axle.energy blog; APsystems" sourceUrl="/routes" kind="data" /> · <a class="prose-link" id="routes-link" href="/routes">Change brands on Routes →</a></>
-    ) : (
-      <> · Axle can reach <strong style="color:var(--ink)">{fmtPct(reach)}</strong> of it<Info what={reachWhy} kind="assumption" source="Seuil default (data/seed/assumptions.yaml)" />{reachNote && <> · {reachNote}</>}</>
-    )}
-  </p>
+  <div class="band-out">
+    <p><span class="band-mw tabular" id={`mw-${b}`}>{fmtMW(mw, { dp: 0 })}</span> <span class="stat-unit">MW</span></p>
+    <p class="small muted">added</p>
+  </div>
 </div>

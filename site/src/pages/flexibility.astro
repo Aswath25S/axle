@@ -5,32 +5,18 @@ import Section from '../components/Section.astro';
 import ChartPanel from '../components/ChartPanel.astro';
 import Info from '../components/Info.astro';
 import FlexBandCard from '../components/FlexBandCard.astro';
-import { HEADLINE, FLEX, PROFILES, BRANDS, prov, REGISTER_AS_OF_LABEL } from '../lib/data';
+import { HEADLINE, FLEX, PROFILES, prov, REGISTER_AS_OF_LABEL } from '../lib/data';
 import { fmtMW, fmtPct, fmtInt, hourLabel, MONTHS_LONG } from '../lib/format';
 import { COLORS, BAND_LABEL } from '../lib/chartStyle';
 import { renderPlot, Plot } from '../lib/plotServer';
 import type { BandId } from '../lib/types';
 
-const reg = prov('register');
 const pv = prov('pvgis');
 const order: BandId[] = ['focus', 'mid', 'large', 'commercial', 'home'];
 const pct = (v: number | null | undefined) => Math.round((v ?? 0) * 100);
+const eff = (b: BandId) => Math.round((FLEX.capture[b]?.value ?? 0) * (FLEX.reach[b]?.value ?? 0) * 1000) / 10;
 const fd = HEADLINE.flex_default;
 const hl = FLEX.headline;
-const frPartners = BRANDS.fr_partner_ids ?? BRANDS.brands.filter((b) => b.status === 'fr_partner').map((b) => b.id);
-// D-041: SolaX (the only French home-solar partner) sits inside "Other", so the default reach counts "Other" as a ceiling.
-const HIDDEN_NAMES: Record<string, string> = { solax: 'SolaX' };
-const frNames = [
-  ...BRANDS.brands.filter((b) => frPartners.includes(b.id) && b.id !== 'other').map((b) => b.name),
-  ...(BRANDS.reach_fr_partners_hidden ?? []).map((id) => HIDDEN_NAMES[id] ?? id),
-].join(' and ') + (BRANDS.reach_fr_partners_is_upper_bound ? ', at most' : '');
-const bandNote: Record<BandId, string> = {
-  focus: 'Covered from 1 Mar 2027. Assumed: no incumbent aggregator.',
-  mid: 'Can be asked to stop since 1 Dec 2026.',
-  large: 'Already covered before the change.',
-  commercial: 'Not covered by the rule; reachable only by choice.',
-  home: 'Not covered by the rule; reached through inverter brands.',
-};
 
 // Heatmap (build time): 1–5 MW mean output as a share of installed capacity, month × hour.
 const focusMean = PROFILES.bands.focus?.mean ?? [];
@@ -61,23 +47,19 @@ const init = {
   installed: FLEX.installed_mw,
   profiles: PROFILES.bands,
   headline: hl,
-  capture: Object.fromEntries(order.map((b) => [b, pct(FLEX.capture[b]?.value)])),
+  // F-078 (D-104): one slider per segment, the share of its installed MW Axle captures = capture × reach (seed values).
+  capture: Object.fromEntries(order.map((b) => [b, eff(b)])),
   export: Object.fromEntries(order.map((b) => [b, pct(FLEX.export_share[b]?.value)])),
-  reach: Object.fromEntries(order.map((b) => [b, FLEX.reach[b]?.value ?? 0])),
-  brands: BRANDS.brands.map((b) => ({ id: b.id, name: b.name, share: b.share })),
-  frPartners,
-  frNames,
 };
 const termRows = order.flatMap((b) => [
   { term: 'Export share', band: b, v: FLEX.export_share[b] },
-  { term: 'Reach', band: b, v: FLEX.reach[b] },
-  { term: 'Capture', band: b, v: FLEX.capture[b] },
 ]);
+const captureRows = order.map((b) => ({ band: b, v: eff(b), why: [FLEX.capture[b]?.rationale, (FLEX.reach[b]?.value ?? 1) < 1 ? `Only ${Math.round((FLEX.reach[b]?.value ?? 0) * 100)}% of the segment is reachable: ${FLEX.reach[b]?.rationale}` : ''].filter(Boolean).join(' ') }));
 ---
-<Base title="Flexibility" description="Move the sliders to see how many MW Axle could aggregate at different sign-up rates. MW only.">
+<Base title="Flexibility" description="Move the sliders to see how many MW Axle could add by capturing part of each segment. MW only.">
   <Hero eyebrow="Flexibility" compact>
     <Fragment slot="title">How much flexibility the newly controllable sites hold.</Fragment>
-    <Fragment slot="sub">Move the sliders to see how many MW Axle could aggregate at different sign-up rates. MW only. Axle knows its market revenues better than any public model.</Fragment>
+    <Fragment slot="sub">Move the sliders to see how many MW Axle could add by capturing part of each segment. MW only. Axle knows its market revenues better than any public model.</Fragment>
   </Hero>
 
   <!-- F-060: the sign-up controls and the MW they give sit side by side; the totals stay in view (sticky) while the
@@ -90,8 +72,8 @@ const termRows = order.flatMap((b) => [
         <div class="card p-6 md:p-8" style="border-color:var(--coral)">
           <p class="eyebrow">Flexible MW · {hl.label}</p>
           <p class="mt-3"><span class="stat-value tabular" id="flex-total">{fmtMW(fd.total_mw, { dp: 0 })}</span> <span class="stat-unit">MW</span>
-            <Info what={`Solar MW Axle could aggregate at the selected sign-up rates, at the ${hl.profile === 'p90' ? 'P90 (sunny day)' : 'mean'} profile for ${MONTHS_LONG[hl.month - 1]}, ${hourLabel(hl.hour)} local time. installed MW × output profile × export share × reach × share that signs up, summed over bands.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} kind="model" /></p>
-          <p class="small muted mt-2">Solar output Axle could ask to stop, if the share of sites you set signs up. The sum of the five bands.</p>
+            <Info what={`Solar MW Axle could aggregate at the shares you set, at the ${hl.profile === 'p90' ? 'P90 (sunny day)' : 'mean'} profile for ${MONTHS_LONG[hl.month - 1]}, ${hourLabel(hl.hour)} local time. installed MW × output at that hour × export share × share Axle captures, summed over segments.`} source="Pipeline (register × PVGIS × assumptions)" asOf={REGISTER_AS_OF_LABEL} kind="model" /></p>
+          <p class="small muted mt-2">Flexibility Axle adds at {hl.label}, from the share of each segment you set.</p>
           <div class="flex-stack mt-5" id="flex-stack" aria-hidden="true">
             {order.map((b) => <span data-stack={b} style={`background:${COLORS[b]};width:${fd.total_mw ? ((fd.by_band[b] ?? 0) / fd.total_mw) * 100 : 0}%`}></span>)}
           </div>
@@ -108,21 +90,11 @@ const termRows = order.flatMap((b) => [
         </div>
       </aside>
       <div class="flex-controls">
-        <span class="eyebrow">Sign-up rates</span>
-        <h2 class="h3">Set how many sites join</h2>
-        <p class="mt-2 max-w-2xl">For each size band, choose the share of sites that sign up with Axle. The card shows the flexible MW those sites give at {hl.label}, and the panel adds the bands up.</p>
-        <div class="mt-6 grid gap-6">
-          <FlexBandCard band="focus" installed={FLEX.installed_mw.focus} note={bandNote.focus} capture={init.capture.focus} captureWhy={FLEX.capture.focus?.rationale ?? ''} reach={FLEX.reach.focus?.value} reachWhy={FLEX.reach.focus?.rationale ?? ''} reachNote="reached directly or through EPC/O&M firms" mw={fd.by_band.focus} moment={hl.label} reg={reg} />
-          {/* F-072 (D-100): what "reach" means, and why the sliders stop at 50%. */}
-          <p class="small muted max-w-2xl"><strong style="color:var(--ink)">Reach</strong>, under each card, is the share of the band Axle can get to at all: every site of 1 MW and up, assumed, through the site or the firms that build and maintain it; {fmtPct(FLEX.reach.commercial?.value)} of commercial sites (36 kW–1 MW); homes only through partner inverter brands. The slider is the share of those reachable sites that sign up. It stops at 50%, because this demo doesn't model more than half of a band signing up.</p>
-          <details class="disclosure" open>
-            <summary>Rest of the market: 5–10 MW, 10 MW+, commercial and homes</summary>
-            <div class="mt-6 grid gap-6">
-              {order.filter((b) => b !== 'focus').map((b) => (
-                <FlexBandCard band={b} installed={FLEX.installed_mw[b]} note={bandNote[b]} capture={init.capture[b]} captureWhy={FLEX.capture[b]?.rationale ?? ''} reach={FLEX.reach[b]?.value} reachWhy={FLEX.reach[b]?.rationale ?? ''} reachNote={b === 'commercial' ? 'no public brand data for commercial inverters' : undefined} mw={fd.by_band[b]} moment={hl.label} frNames={frNames} reg={reg} />
-              ))}
-            </div>
-          </details>
+        <span class="eyebrow">Your scenario</span>
+        <h2 class="h3">How much of each segment Axle captures</h2>
+        <p class="mt-2 max-w-2xl">Each row is one segment of French solar and its installed size. Set the share Axle captures, and the MW it adds to Axle's flexibility appears next to it.</p>
+        <div class="mt-6 grid gap-4">
+          {order.map((b) => <FlexBandCard band={b} installed={FLEX.installed_mw[b]} capture={init.capture[b]} mw={fd.by_band[b]} />)}
           <details class="disclosure">
             <summary>Advanced: export share</summary>
             <p class="small muted mt-4 max-w-3xl">Share of output that goes to the grid rather than being used on site. Only exported output counts here: curtailing output that is used on site frees nothing for the grid.</p>
@@ -148,7 +120,7 @@ const termRows = order.flatMap((b) => [
       <button type="button" class="chip chip-toggle" data-kind="mean" aria-pressed={hl.profile === 'mean' ? 'true' : 'false'}>Typical day (mean)</button>
     </div>
     <div class="mt-6">
-      <ChartPanel title="Flexibility by hour, stacked by band" sub="MW Axle could offer at the selected sign-up rates, local time (Europe/Paris)." source={`PVGIS ${years} × register × assumptions`} sourceUrl={pv.sourceUrl} kind="model" id="day-panel">
+      <ChartPanel title="Flexibility by hour, stacked by band" sub="MW Axle could offer at the shares you set, local time (Europe/Paris)." source={`PVGIS ${years} × register × assumptions`} sourceUrl={pv.sourceUrl} kind="model" id="day-panel">
         <div class="relative" id="day-wrap">
           <svg id="day-chart" viewBox="0 0 760 320" role="img" aria-label="Stacked area chart of flexibility by hour" style="width:100%;height:auto;display:block"></svg>
           <div class="map-card" id="day-tip" hidden></div>
@@ -175,7 +147,7 @@ const termRows = order.flatMap((b) => [
   </Section>
 
   <Section eyebrow="Assumptions" title="Every assumption behind the MW" tight>
-    <p class="small muted mt-3 max-w-3xl">flex MW = installed MW × output profile × export share × reach × capture. Installed MW and the profile are data; the rest are assumptions you can change above.</p>
+    <p class="small muted mt-3 max-w-3xl">flex MW = installed MW × output profile × export share × share Axle captures. Installed MW and the profile are data; the rest are assumptions you can change above.</p>
     <details class="disclosure mt-6">
       <summary>Show the assumptions table</summary>
       <table class="data-table cards mt-4">
@@ -183,6 +155,7 @@ const termRows = order.flatMap((b) => [
         <tbody>
           {order.map((b) => <tr><td data-label="Term">Installed MW</td><td data-label="Band">{BAND_LABEL[b]}</td><td class="num" data-label="Default">{fmtMW(FLEX.installed_mw[b], { dp: 0 })}</td><td data-label="Type"><span class="chip chip-sm chip-outline">Data</span></td><td data-label="Why">Register, solar, mainland, in service ({REGISTER_AS_OF_LABEL}).</td></tr>)}
           <tr><td data-label="Term">Output profile</td><td data-label="Band">All</td><td class="num" data-label="Default">{hl.profile === 'p90' ? 'P90' : 'Mean'}</td><td data-label="Type"><span class="chip chip-sm chip-outline">Data</span></td><td data-label="Why">PVGIS hourly output {years}, 30° south, 14% losses, capacity-weighted by department.</td></tr>
+          {captureRows.map((r) => <tr><td data-label="Term">Share Axle captures</td><td data-label="Band">{BAND_LABEL[r.band]}</td><td class="num" data-label="Default">{r.v}%</td><td data-label="Type"><span class="chip chip-sm chip-assumption">Assumption</span></td><td data-label="Why">{r.why}</td></tr>)}
           {termRows.map((r) => <tr><td data-label="Term">{r.term}</td><td data-label="Band">{BAND_LABEL[r.band]}</td><td class="num" data-label="Default">{r.v?.value === null || r.v?.value === undefined ? 'from brands' : fmtPct(r.v.value)}</td><td data-label="Type"><span class:list={['chip chip-sm', r.v?.label === 'assumption' ? 'chip-assumption' : 'chip-outline']}>{r.v?.label === 'assumption' ? 'Assumption' : 'Data'}</span></td><td data-label="Why">{r.v?.rationale}</td></tr>)}
           <tr><td data-label="Term">Headline moment</td><td data-label="Band">All</td><td class="num" data-label="Default">{MONTHS_LONG[hl.month - 1].slice(0, 3)} {hourLabel(hl.hour)}</td><td data-label="Type"><span class="chip chip-sm chip-assumption">Assumption</span></td><td data-label="Why">{hl.label}: a typical midday surplus moment.</td></tr>
         </tbody>
@@ -195,32 +168,30 @@ const termRows = order.flatMap((b) => [
 <script is:inline type="application/json" id="flex-init" set:html={JSON.stringify(init)}></script>
 
 <script>
-  import { flexByBand, sumBands, homeReach, SIZED_BANDS, type FlexParams, type Profiles, type ProfileKind } from '../lib/flex';
+  import { flexByBand, sumBands, SIZED_BANDS, type FlexParams, type Profiles, type ProfileKind } from '../lib/flex';
   import { fromQuery, writeUrl, clamp } from '../lib/urlstate';
-  import { fmtMW, fmtPct, hourLabel } from '../lib/format';
+  import { fmtMW, hourLabel } from '../lib/format';
   import { COLORS, BAND_LABEL } from '../lib/chartStyle';
   import type { BandId } from '../lib/types';
 
   const init = JSON.parse((document.getElementById('flex-init') as HTMLElement).textContent as string) as {
     installed: Record<BandId, number>; profiles: Profiles; headline: { month: number; hour: number; profile: ProfileKind; label: string };
-    capture: Record<BandId, number>; export: Record<BandId, number>; reach: Record<BandId, number>;
-    brands: { id: string; name: string; share: number | null }[]; frPartners: string[]; frNames: string;
+    capture: Record<BandId, number>; export: Record<BandId, number>;
   };
   const B = SIZED_BANDS;
-  const defaults: Record<string, string | number | string[]> = { month: init.headline.month, kind: init.headline.profile, brands: [] };
+  const defaults: Record<string, string | number | string[]> = { month: init.headline.month, kind: init.headline.profile };
   for (const b of B) { defaults[`cap_${b}`] = init.capture[b]; defaults[`exp_${b}`] = init.export[b]; }
   const state = fromQuery(location.search, defaults) as Record<string, string | number | string[]>;
   const $ = (id: string) => document.getElementById(id);
 
   function params(): FlexParams {
-    const sel = [...new Set([...init.frPartners, ...(state.brands as string[])])];
     const out: FlexParams = {};
     for (const b of B) {
       out[b] = {
         installed_mw: init.installed[b] ?? 0,
         export_share: clamp(+state[`exp_${b}`], 0, 100) / 100,
-        reach: b === 'home' ? homeReach(init.brands, sel) : init.reach[b],
-        capture: clamp(+state[`cap_${b}`], 0, 50) / 100,
+        reach: 1, // F-078: folded into the share Axle captures
+        capture: clamp(+state[`cap_${b}`], 0, 100) / 100,
       };
     }
     return out;
@@ -249,13 +220,6 @@ const termRows = order.flatMap((b) => [
       const seg = document.querySelector<HTMLElement>(`[data-stack="${b}"]`);
       if (seg) seg.style.width = `${total ? ((by[b] ?? 0) / total) * 100 : 0}%`;
     }
-    const reach = p.home?.reach ?? 0;
-    document.querySelectorAll('#reach-home').forEach((el) => (el.textContent = fmtPct(reach)));
-    const extra = (state.brands as string[]).filter((x) => !init.frPartners.includes(x));
-    const names = init.brands.filter((x) => extra.includes(x.id)).map((x) => x.name).join(', ');
-    document.querySelectorAll('#reach-home-label').forEach((el) => (el.textContent = extra.length ? `via current French partners (${init.frNames}) plus ${names}` : `via current French partners (${init.frNames})`));
-    const q = (state.brands as string[]).length ? `?brands=${[...(state.brands as string[])].sort().join(',')}` : '';
-    document.querySelectorAll<HTMLAnchorElement>('#routes-link').forEach((a) => (a.href = `/routes${q}`));
   }
 
   // ---- day chart (hand-built SVG: stacked areas) -----------------------------------------
@@ -348,8 +312,9 @@ const termRows = order.flatMap((b) => [
   function syncControls() {
     for (const b of B) {
       const s = $(`cap-${b}`) as HTMLInputElement | null;
-      if (s) { s.value = String(state[`cap_${b}`]); s.style.setProperty('--fill', `${(+s.value / 50) * 100}%`); }
-      const o = $(`cap-${b}-out`); if (o) o.textContent = `${state[`cap_${b}`]}%`;
+      const v = +state[`cap_${b}`];
+      if (s) { s.value = String(v); s.style.setProperty('--fill', `${v}%`); s.setAttribute('aria-valuetext', pctText(v)); }
+      const o = $(`cap-${b}-out`); if (o) o.textContent = pctText(v);
       const e = $(`exp-${b}`) as HTMLInputElement | null; if (e && document.activeElement !== e) e.value = String(state[`exp_${b}`]);
     }
     document.querySelectorAll<HTMLButtonElement>('[data-month]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.month! === +state.month)));
@@ -364,7 +329,10 @@ const termRows = order.flatMap((b) => [
     drawDay(p);
     writeUrl(state as never, defaults as never);
   }
-  document.querySelectorAll<HTMLInputElement>('[data-cap]').forEach((s) => s.addEventListener('input', () => { state[`cap_${s.dataset.cap}`] = +s.value; update(); }));
+  // Below 10% the share moves in 0.1 steps, above in whole percents (small segments start under 1%).
+  const snap = (v: number) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+  const pctText = (v: number) => `${snap(v)}%`;
+  document.querySelectorAll<HTMLInputElement>('[data-cap]').forEach((s) => s.addEventListener('input', () => { state[`cap_${s.dataset.cap}`] = snap(+s.value); update(); }));
   document.querySelectorAll<HTMLInputElement>('[data-exp]').forEach((s) => s.addEventListener('input', () => { const v = Number(s.value); if (Number.isFinite(v)) { state[`exp_${s.dataset.exp}`] = clamp(v, 0, 100); update(); } }));
   document.querySelectorAll<HTMLButtonElement>('[data-month]').forEach((c) => c.addEventListener('click', () => { state.month = +c.dataset.month!; update(); }));
   document.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((c) => c.addEventListener('click', () => { state.kind = c.dataset.kind!; update(); }));
