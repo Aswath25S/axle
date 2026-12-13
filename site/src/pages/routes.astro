@@ -71,13 +71,29 @@ const solaredgeCI = fact('axle_solaredge_fr_ci');
 // F-079 (D-107): one metric on the map, homes with solar per PV installer (darker = each installer serves more homes),
 // so no second marker (the old coral "installer gap" outline) is needed.
 const hpiOf = (d: (typeof INSTALLERS.departments)[number]) => (d.pv_installers ? d.home_installations / d.pv_installers : 0);
-const hpi = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, hpiOf(d)]));
-const th = thresholdsFor(Object.values(hpi));
-const fills = Object.fromEntries(Object.entries(hpi).map(([c, v]) => [c, colorFor(v, th)]));
-const titles = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `${d.name} (${d.code}): ${fmtInt(hpiOf(d))} homes per installer (${fmtInt(d.home_installations)} homes with solar, ${fmtInt(d.pv_installers)} PV installers)`]));
+// F-080 (D-108): the four table metrics as map buttons. Each has its own quintile classes; darker = more of it.
+type Dept = (typeof INSTALLERS.departments)[number];
+const METRICS: { key: string; label: string; unit: string; darker: string; value: (d: Dept) => number }[] = [
+  { key: 'hpi', label: 'Homes per installer', unit: 'homes', darker: 'Darker = more homes for each installer, so one installer partner reaches more homes.', value: hpiOf },
+  { key: 'home', label: 'Home installations', unit: 'homes', darker: 'Darker = more homes with solar.', value: (d) => d.home_installations },
+  { key: 'inst', label: 'PV installers', unit: 'installers', darker: 'Darker = more certified PV installers.', value: (d) => d.pv_installers },
+  { key: 'per', label: 'Installers per 1,000 homes', unit: 'per 1,000', darker: 'Darker = more installers for every 1,000 homes with solar.', value: (d) => d.per_1000 ?? 0 },
+];
+const fmtTh = (x: number) => (x >= 10 ? fmtInt(x) : fmt1(x));
+const mapMetrics = METRICS.map((m) => {
+  const vals = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, m.value(d)]));
+  const t = thresholdsFor(Object.values(vals));
+  return {
+    key: m.key, label: m.label, darker: m.darker,
+    fills: Object.fromEntries(Object.entries(vals).map(([c, v]) => [c, colorFor(v, t)])),
+    legend: [`< ${fmtTh(t[0])}`, `${fmtTh(t[0])}–${fmtTh(t[1])}`, `${fmtTh(t[1])}–${fmtTh(t[2])}`, `${fmtTh(t[2])}–${fmtTh(t[3])}`, `≥ ${fmtTh(t[3])}`].map((l) => `${l} ${m.unit}`),
+  };
+});
+const fills = mapMetrics[0].fills;
+const legend = mapMetrics[0].legend;
+const titles = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `${d.name} (${d.code}): ${fmtInt(hpiOf(d))} homes per installer · ${fmtInt(d.home_installations)} homes with solar · ${fmtInt(d.pv_installers)} PV installers · ${d.per_1000 === null ? '—' : fmt1(d.per_1000)} installers per 1,000 homes`]));
 const hrefs = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `/departments/${d.code}`]));
 const top15 = [...INSTALLERS.departments].sort((a, b) => b.home_installations - a.home_installations).slice(0, 15);
-const legend = [`< ${th[0]}`, `${th[0]}–${th[1]}`, `${th[1]}–${th[2]}`, `${th[2]}–${th[3]}`, `≥ ${th[3]}`];
 const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds, homePerReach, reach };
 ---
 <Base title="Routes" description={`${h1} Homes through inverter brands and installers; 1–5 MW sites through the firms that build and maintain them.`}>
@@ -148,17 +164,20 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
   {/* F-067 (D-095): say what is measured (installers per 1,000 home installations) and why it matters (fewer installers =
        more homes per installer, so one installer partner covers more of the local market). */}
   <Section eyebrow="B · Homes through installers" title="Where one installer partner would reach the most homes" tight id="installers">
-    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so they are a second way to reach homes, next to inverter brands. The map shows how many homes with solar there are for each certified installer in a department. <strong>Darker means more homes per installer</strong>, so one installer partner there reaches more homes.</p>
-    <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
+    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so they are a second way to reach homes, next to inverter brands. The map starts on homes with solar for each certified installer: <strong>darker means more homes per installer</strong>, so one installer partner there reaches more homes. Switch the metric with the buttons above the map.</p>
+    <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Map metric">
+      {mapMetrics.map((m, i) => <button type="button" class="chip chip-toggle" data-metric={m.key} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>)}
+    </div>
+    <div class="mt-5 grid gap-8 lg:grid-cols-12 items-start">
       <div class="lg:col-span-7">
-        <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} label="Map of homes with solar per RGE PV installer, by department; darker means more homes per installer" />
+        <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} label="Map of homes with solar per RGE PV installer, by department; darker means more" />
         <p class="small muted mt-3">Installers are counted by their registered address. <Chip variant="assumption" small title="Not backed by a source">Assumption</Chip> They mostly work nearby, though companies do cross department lines.</p>
       </div>
       <div class="lg:col-span-5 flex flex-col gap-6">
         <div class="card p-6">
-          <p class="mono" style="font-size:12px;color:var(--ink)">Homes with solar per PV installer<Info what={`Home (<36 kW) solar installations in the register divided by unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode. Counts only: no company names.`} {...rge} /><span class="small muted" style="display:block;font-family:var(--font-sans);text-transform:none;letter-spacing:0;margin-top:4px">Darker = more homes for each installer.</span></p>
-          <ul class="legend mt-4 flex-col !items-start">
-            {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l} homes</li>)}
+          <p class="mono" style="font-size:12px;color:var(--ink)"><span id="metric-title">Homes per installer</span><Info what={`Home installations: home (<36 kW) solar installations in the register. PV installers: unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode. Homes per installer and installers per 1,000 homes are ratios of the two. Counts only: no company names. Classes are quintiles across the 94 departments.`} {...rge} /><span class="small muted" id="metric-darker" style="display:block;font-family:var(--font-sans);text-transform:none;letter-spacing:0;margin-top:4px">{mapMetrics[0].darker}</span></p>
+          <ul class="legend mt-4 flex-col !items-start" id="metric-legend">
+            {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span><span data-legend={i}>{l}</span></li>)}
           </ul>
         </div>
       </div>
@@ -203,11 +222,30 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
 </Base>
 
 <script is:inline type="application/json" id="routes-init" set:html={JSON.stringify(init)}></script>
+<script is:inline type="application/json" id="map-metrics" set:html={JSON.stringify(mapMetrics.map(({ key, label, darker, fills, legend }) => ({ key, label, darker, fills, legend })))}></script>
 
 <script>
   import { homeReach } from '../lib/flex';
   import { initSortableTable } from '../lib/sortTable';
   initSortableTable(document.getElementById('installer-table') as HTMLTableElement);
+
+  // F-080: metric buttons recolour the installer map (fills fade, see .map-dept) and swap the legend.
+  {
+    const metrics = JSON.parse((document.getElementById('map-metrics') as HTMLElement).textContent as string) as { key: string; label: string; darker: string; fills: Record<string, string>; legend: string[] }[];
+    const svg = document.getElementById('installer-map') as unknown as SVGSVGElement;
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-metric]')];
+    const show = (key: string) => {
+      const m = metrics.find((x) => x.key === key);
+      if (!m) return;
+      svg.querySelectorAll<SVGPathElement>('.map-dept').forEach((p) => p.setAttribute('fill', m.fills[p.dataset.code ?? ''] ?? '#F1F5F8'));
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === key)));
+      (document.getElementById('metric-title') as HTMLElement).textContent = m.label;
+      (document.getElementById('metric-darker') as HTMLElement).textContent = m.darker;
+      document.querySelectorAll<HTMLElement>('[data-legend]').forEach((el) => (el.textContent = m.legend[+el.dataset.legend!] ?? ''));
+      svg.setAttribute('aria-label', `Map of ${m.label.toLowerCase()} by department; darker means more`);
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.metric!)));
+  }
   import { fromQuery, writeUrl } from '../lib/urlstate';
   import { fmtPct, fmtMW } from '../lib/format';
 

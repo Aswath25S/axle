@@ -226,6 +226,17 @@ test('Routes: the installer table sorts by any column, both ways (F-076)', async
   expect(v).toEqual([...v].sort((a, b) => a - b));
 });
 
+test('Routes: metric buttons recolour the installer map and swap the legend (F-080)', async ({ page }) => {
+  await page.goto('/routes');
+  const fills = () => page.$$eval('#installer-map .map-dept', (ps) => ps.map((p) => p.getAttribute('fill')).join());
+  const before = await fills();
+  await page.locator('[data-metric="per"]').click();
+  await expect(page.locator('[data-metric="per"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#metric-title')).toHaveText('Installers per 1,000 homes');
+  await expect(page.locator('[data-legend="0"]')).toContainText('per 1,000');
+  expect(await fills()).not.toBe(before);
+});
+
 test('About: the builder links are listed with captions (F-057)', async ({ page }) => {
   await page.goto('/about');
   for (const label of ['Website', 'LinkedIn', 'GitHub', 'Email', 'The role']) await expect(page.locator('.about-links dt', { hasText: label })).toBeVisible();

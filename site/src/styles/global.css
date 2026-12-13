@@ -2694,3 +2694,30 @@ th[aria-sort='ascending'] .sort-ind::after {
   content: '↑';
   opacity: 1;
 }
+
+/* ---------- Smooth page changes (F-080) ----------
+   Same-site navigations cross-fade (Chrome, Edge, Safari 18.2+; others switch instantly). The header keeps its own
+   view-transition name, so it stays put while the page underneath fades. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease);
+}
+.site-header {
+  view-transition-name: site-header;
+}
+/* The installer map's metric buttons recolour departments with a short fade. */
+#installer-map .map-dept {
+  transition: opacity 150ms var(--ease), fill 260ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  #installer-map .map-dept {
+    transition: none;
+  }
+}
