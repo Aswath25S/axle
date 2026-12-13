@@ -68,14 +68,15 @@ const enphase = fact('enphase_vpp');
 const solaredgeCI = fact('axle_solaredge_fr_ci');
 
 // ---- installers map + table (counts only) -------------------------------------------------------------
-const per = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, d.per_1000 ?? 0]));
-const th = thresholdsFor(Object.values(per));
-const fills = Object.fromEntries(Object.entries(per).map(([c, v]) => [c, colorFor(v, th)]));
-const outline = Object.fromEntries(INSTALLERS.departments.filter((d) => d.flag).map((d) => [d.code, '#EF4B45']));
-const titles = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `${d.name} (${d.code}): ${fmtInt(d.pv_installers)} PV installers, ${fmtInt(d.home_installations)} home installations, ${d.per_1000 === null ? '—' : fmt1(d.per_1000)} per 1,000${d.flag ? ' · installer gap' : ''}`]));
+// F-079 (D-107): one metric on the map, homes with solar per PV installer (darker = each installer serves more homes),
+// so no second marker (the old coral "installer gap" outline) is needed.
+const hpiOf = (d: (typeof INSTALLERS.departments)[number]) => (d.pv_installers ? d.home_installations / d.pv_installers : 0);
+const hpi = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, hpiOf(d)]));
+const th = thresholdsFor(Object.values(hpi));
+const fills = Object.fromEntries(Object.entries(hpi).map(([c, v]) => [c, colorFor(v, th)]));
+const titles = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `${d.name} (${d.code}): ${fmtInt(hpiOf(d))} homes per installer (${fmtInt(d.home_installations)} homes with solar, ${fmtInt(d.pv_installers)} PV installers)`]));
 const hrefs = Object.fromEntries(INSTALLERS.departments.map((d) => [d.code, `/departments/${d.code}`]));
 const top15 = [...INSTALLERS.departments].sort((a, b) => b.home_installations - a.home_installations).slice(0, 15);
-const flagged = INSTALLERS.departments.filter((d) => d.flag);
 const legend = [`< ${th[0]}`, `${th[0]}–${th[1]}`, `${th[1]}–${th[2]}`, `${th[2]}–${th[3]}`, `≥ ${th[3]}`];
 const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds, homePerReach, reach };
 ---
@@ -147,23 +148,17 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
   {/* F-067 (D-095): say what is measured (installers per 1,000 home installations) and why it matters (fewer installers =
        more homes per installer, so one installer partner covers more of the local market). */}
   <Section eyebrow="B · Homes through installers" title="Where one installer partner would reach the most homes" tight id="installers">
-    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so they are a second way to reach homes, next to inverter brands. The map shows how many certified installers each department has for every 1,000 homes with solar.</p>
-    {/* F-077 (D-105): the installer gap in one plain sentence first, the exact thresholds second. */}
-    <div class="gap-callout mt-6 max-w-3xl">
-      <p><strong>Coral outline = installer gap.</strong> Many homes with solar, few installers to serve them. Each installer there looks after more homes, so one installer partner reaches more of them.</p>
-      <p class="small muted mt-2">Exactly: in the top quarter of departments for homes with solar ({fmtInt(INSTALLERS.thresholds.home_top_quartile)} or more), and below the middle department for installers per 1,000 homes (under {fmt1(INSTALLERS.thresholds.per_1000_median)}).</p>
-    </div>
+    <p class="mt-4 max-w-3xl">Installers fit and service home solar, so they are a second way to reach homes, next to inverter brands. The map shows how many homes with solar there are for each certified installer in a department. <strong>Darker means more homes per installer</strong>, so one installer partner there reaches more homes.</p>
     <div class="mt-8 grid gap-8 lg:grid-cols-12 items-start">
       <div class="lg:col-span-7">
-        <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} outline={outline} label="Map of RGE PV installers per 1,000 home solar installations by department; departments with an installer gap outlined in coral" />
+        <FranceMap id="installer-map" fills={fills} titles={titles} hrefs={hrefs} label="Map of homes with solar per RGE PV installer, by department; darker means more homes per installer" />
         <p class="small muted mt-3">Installers are counted by their registered address. <Chip variant="assumption" small title="Not backed by a source">Assumption</Chip> They mostly work nearby, though companies do cross department lines.</p>
       </div>
       <div class="lg:col-span-5 flex flex-col gap-6">
         <div class="card p-6">
-          <p class="mono" style="font-size:12px;color:var(--ink)">PV installers per 1,000 home installations<Info what={`Unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode, per 1,000 home (<36 kW) solar installations in the register. Counts only: no company names.`} {...rge} /><span class="small muted" style="display:block;font-family:var(--font-sans);text-transform:none;letter-spacing:0;margin-top:4px">Lighter blue = fewer installers, so more homes for each one.</span></p>
+          <p class="mono" style="font-size:12px;color:var(--ink)">Homes with solar per PV installer<Info what={`Home (<36 kW) solar installations in the register divided by unique establishments (SIRET) with a current RGE qualification in '${INSTALLERS.domain_label}', by address postcode. Counts only: no company names.`} {...rge} /><span class="small muted" style="display:block;font-family:var(--font-sans);text-transform:none;letter-spacing:0;margin-top:4px">Darker = more homes for each installer.</span></p>
           <ul class="legend mt-4 flex-col !items-start">
-            {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l}</li>)}
-            <li><span class="sw" style="background:#fff;border:2px solid #EF4B45;border-radius:2px"></span>Installer gap: many homes, few installers ({fmtInt(flagged.length)} departments)</li>
+            {legend.map((l, i) => <li><span class="sw" style={`background:${BLUES[i + 1]};border-radius:2px;border:1px solid var(--line)`}></span>{l} homes</li>)}
           </ul>
         </div>
       </div>
@@ -177,23 +172,20 @@ const init = { brands: brands.map((b) => ({ id: b.id, share: b.share })), frIds,
         <th class="num"><button type="button" class="th-sort" data-sort="inst">PV installers<span class="sort-ind" aria-hidden="true"></span></button></th>
         <th class="num"><button type="button" class="th-sort" data-sort="per">Per 1,000<span class="sort-ind" aria-hidden="true"></span></button></th>
         <th class="num"><button type="button" class="th-sort" data-sort="hpi">Homes per installer<span class="sort-ind" aria-hidden="true"></span></button></th>
-        <th><button type="button" class="th-sort" data-sort="gap">Installer gap<span class="sort-ind" aria-hidden="true"></span></button></th>
       </tr></thead>
       <tbody>
         {top15.map((d) => (
-          <tr data-name={d.name} data-home={d.home_installations} data-inst={d.pv_installers} data-per={d.per_1000 ?? ''} data-hpi={d.pv_installers ? Math.round(d.home_installations / d.pv_installers) : ''} data-gap={d.flag ? 1 : 0}>
+          <tr data-name={d.name} data-home={d.home_installations} data-inst={d.pv_installers} data-per={d.per_1000 ?? ''} data-hpi={d.pv_installers ? Math.round(d.home_installations / d.pv_installers) : ''}>
             <td class="card-title" data-label="Department"><a class="prose-link" href={`/departments/${d.code}`}>{d.code}</a> {d.name}</td>
             <td class="num" data-label="Home installations">{fmtInt(d.home_installations)}</td>
             <td class="num" data-label="PV installers">{fmtInt(d.pv_installers)}</td>
             <td class="num" data-label="Per 1,000">{d.per_1000 === null ? '—' : fmt1(d.per_1000)}</td>
             <td class="num" data-label="Homes per installer">{d.pv_installers ? fmtInt(d.home_installations / d.pv_installers) : '—'}</td>
-            <td data-label="Installer gap">{d.flag ? <span class="chip chip-sm chip-coral" title="Top quarter for home installations and below the median installers per 1,000">Gap</span> : <span class="small muted">—</span>}</td>
           </tr>
         ))}
       </tbody>
     </table>
-    <p class="small muted mt-3"><span class="chip chip-sm chip-coral">Gap</span> = installer gap: many homes with solar, few installers to serve them (the coral outlines on the map).</p>
-    <p class="small muted mt-2">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified establishments for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
+    <p class="small muted mt-3">Home installations: register aggregate rows under 36 kW, {reg.asOf}<Info what="Sum of nbInstallations in the register's under-36 kW aggregate rows, solar, by department." {...reg} />. Installers: {rge.source}, {rge.asOf}<Info what="RGE-qualified establishments for solar PV panels; one count per SIRET; current qualifications only." {...rge} />.</p>
   </Section>
 
   <Section eyebrow="C · 1–5 MW sites" title="Reaching 1–5 MW sites through their builders and maintainers" tight id="gap">
