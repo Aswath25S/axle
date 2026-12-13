@@ -18,13 +18,13 @@ const steps: { t: string; short: string; detail: string; href?: string; link?: s
   { t: 'Score', short: 'Size, sun and cluster, 0–100', detail: `Each 1–5 MW solar site is scored on size, how sunny its department is, and how many other large solar sites lie within ${FLEX.cluster_radius_km} km. The weights are assumptions you can change.`, href: '/sites-1-5mw#list', link: 'See the ranked list' },
   { t: 'Size', short: 'MW by band, month and hour', detail: 'Flexible MW = installed MW × output profile × export share × share Axle captures. Installed MW and the profile are data; the share Axle captures is a slider per segment, and export share an advanced setting.', href: '/flexibility', link: 'Try the sliders' },
   { t: 'Routes', short: 'Inverter brands and certified installers', detail: 'Inverter-brand shares from Hello Watt app samples show how much home solar each brand sits on; RGE records count certified PV installers per department. Together they show which channels could reach these sites.', href: '/routes', link: 'See Routes' },
-  { t: 'Export', short: 'Static JSON and CSV for this site', detail: 'Hard checks stop the run if anything is inconsistent (duplicate sites, missing locations, totals that don\'t add up). The results are written as static files: no server, no tracking.', href: '/data/sites.csv', link: 'Download the site list' },
+  { t: 'Export', short: 'Static JSON and CSV for this site', detail: 'Hard checks stop the run if anything is inconsistent (duplicate sites, missing locations, totals that don\'t add up). The results are written as static files: no server.', href: '/data/sites.csv', link: 'Download the site list' },
 ];
 const stack = [
   ['Site', 'Astro (static output), Tailwind CSS, Observable Plot (charts rendered at build time), d3-geo (maps), vanilla TypeScript'],
   ['Pipeline', 'Python with uv, pandas, httpx, pydantic, typer; pytest and vitest check that Python and TypeScript give the same scores'],
   ['Checks', 'Playwright at phone and laptop widths, Lighthouse, automated validation on every build'],
-  ['Hosting', 'Static files only: no server, no tracking, no API keys'],
+  ['Hosting', 'Static files on Vercel: no server, no API keys. Vercel Web Analytics counts page views without cookies or personal data'],
 ];
 const dcac = VALIDATION.soft.find((c) => c.id === 'dcac_sensitivity');
 const order = ['home', 'commercial', 'focus', 'mid', 'large'] as const;

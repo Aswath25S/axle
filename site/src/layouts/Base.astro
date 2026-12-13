@@ -10,12 +10,16 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Analytics from '@vercel/analytics/astro';
 import { IS_MOCK } from '../lib/data';
 import { SITE_NAME } from '../lib/site';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex = false } = Astro.props;
 const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
+// D-110: Vercel Web Analytics (cookieless page views), only in builds made on Vercel, which set VERCEL=1. Local builds,
+// previews and tests carry no analytics script (it would 404 off Vercel).
+const analytics = process.env.VERCEL === '1';
 ---
 <!doctype html>
 <html lang="en">
@@ -40,6 +44,9 @@ const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
       <slot />
     </main>
     <Footer />
+    {/* Pages are built as /page/index.html, so the component reports "/page/"; report the URL visitors see ("/page"). */}
+    {analytics && <script is:inline>window.webAnalyticsBeforeSend=function(e){try{var u=new URL(e.url,location.origin);if(u.pathname.length>1&&u.pathname.slice(-1)==='/'){u.pathname=u.pathname.slice(0,-1);return Object.assign({},e,{url:/^https?:/.test(e.url)?u.href:u.pathname+u.search+u.hash});}}catch(_){}return e;};</script>}
+    {analytics && <Analytics />}
     <script>
       import { initDisclosures } from '../lib/disclosure';
       import { glueInfoIcons } from '../lib/infoGlue';

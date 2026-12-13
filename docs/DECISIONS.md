@@ -301,3 +301,12 @@ Newest entries at the bottom of each milestone section.
   - **Method and the Flexibility assumptions table:** text-heavy card tables put each label above its value, left-aligned, two to a row. The size-band table is now cards too. The limits line says "share Axle captures" (D-104 wording).
   - **Departments:** tapping a cluster outlines its sites and brings the map into view; the copy says "Hover or tap".
   - **Home:** the "1–5 MW" heading no longer breaks after the dash.
+- **D-110 · Vercel Web Analytics; deployable as-is** (builder request). This deviates from SPEC §0 ("no analytics or cookies") and the "leave it off" line in BEFORE_DEPLOY, at the builder's request.
+  - **Analytics:** `@vercel/analytics` `<Analytics />` is in `Base.astro`. It is rendered only when the build runs on Vercel (`VERCEL=1`); off Vercel its script would 404 and break the no-console-error tests. It is cookieless and loads same-origin `/_vercel/insights/script.js`. A small `beforeSend` hook reports `/page` instead of the built `/page/`. It still has to be switched on in the Vercel dashboard. Method's hosting line now says page views are counted without cookies or personal data, instead of "no tracking".
+  - **Deploy config:**
+    - `site/vercel.json` applies when the Root Directory is `site`; a root `vercel.json` applies when it is the repo root. Both use `npm ci` from the lockfile and set immutable caching on `/_astro/*`.
+    - Node is pinned to 24.x (`engines`).
+    - `site` comes from `VERCEL_PROJECT_PRODUCTION_URL`.
+    - A `404.astro` page was added.
+    - `.vercel/` is git-ignored.
+

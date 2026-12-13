@@ -24,8 +24,12 @@ function feedbackAgent() {
   };
 }
 
+// Absolute site URL: Vercel provides the production domain at build time; local builds leave it unset.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 // Fully static output: HTML/CSS/JS + JSON. No adapter, no server code.
 export default defineConfig({
+  site: vercelHost ? `https://${vercelHost}` : undefined,
   output: 'static',
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'auto' },

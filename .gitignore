@@ -40,3 +40,6 @@ site/playwright-report/
 
 # builder notes from feedback-agent (dev only)
 /feedback/
+
+# Vercel CLI link and local build output
+.vercel/

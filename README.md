@@ -24,6 +24,16 @@ npm run test:e2e                    # Playwright smoke, 375 px + 1440 px (needs 
 
 `site/scripts/dev/` holds small Playwright helpers used during development (screenshots, overflow finder).
 
+## Deploy on Vercel
+
+The site is static (no server code, no environment variables); the data in `site/public/data/` is committed, so Vercel needs neither Python nor the pipeline. Node 24 (`engines` in both `package.json` files).
+
+1. Import the GitHub repo into Vercel.
+2. Either set **Root Directory** to `site` (then `site/vercel.json` applies: Astro preset, `npm ci`, `npm run build`, output `dist`), or leave it at the repo root (then the root `vercel.json` installs and builds `site/` and serves `site/dist`). Nothing else to set.
+3. In the project's **Analytics** tab, enable **Web Analytics**. The `<Analytics />` component from `@vercel/analytics` is in `site/src/layouts/Base.astro` and is only rendered in builds made on Vercel (`VERCEL=1`), so local builds, previews and tests carry no analytics script. It counts page views without cookies.
+
+`site` in `astro.config.mjs` is set from Vercel's production domain at build time. Unknown paths get `404.html`.
+
 ## Run the pipeline
 
 ```sh

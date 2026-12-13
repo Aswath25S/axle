@@ -1,0 +1,15 @@
+---
+// Served by Vercel for any unknown path (static output writes 404.html).
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+---
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <Hero eyebrow="404">
+    <Fragment slot="title">This page doesn't exist.</Fragment>
+    <Fragment slot="sub">The link may be old or mistyped. Start from the 1–5 MW sites, or go back to the home page.</Fragment>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="/sites-1-5mw">See the 1–5 MW sites</a>
+      <a class="btn btn-secondary" href="/">Home</a>
+    </div>
+  </Hero>
+</Base>

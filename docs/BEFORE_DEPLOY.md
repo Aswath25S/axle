@@ -94,7 +94,7 @@ These come from SPEC §0 and are easy to break by accident:
 - No names of individuals. Installers appear only as counts by department.
 - Keep the "In scope by size" note next to every count of covered sites.
 - Keep the copy cautious: sites "can be ordered to stop", never "must stop" (see Part 2).
-- Fully static: no server code, no API keys, no tracking.
+- Fully static: no server code, no API keys. The only tracking is Vercel Web Analytics (cookieless page views, D-110).
 - Record any deliberate departure from SPEC.md in `docs/DECISIONS.md` as D-041, D-042 and so on.
 
 ---
@@ -156,28 +156,26 @@ Do these on the finished version, close to deploy day.
 The site is fully static: `output: 'static'`, no adapter and no server code. The data JSON is committed in `site/public/data/`, so Vercel doesn't need Python or the pipeline.
 
 1. Import the GitHub repo into Vercel. Name the project after the site, e.g. `french-solar-curtailment`, not "axle" (D-046).
-2. Set these project settings:
-   - **Root directory:** `site`
-   - **Framework preset:** Astro
-   - **Build command:** `npm run build`
-   - **Output directory:** `dist`
-   - **Environment variables:** none needed
-3. **Before the first deploy, set `site:` in `site/astro.config.mjs`** to the final URL, e.g. `https://<name>.vercel.app`. It isn't set yet, and Astro uses it for canonical and absolute URLs.
+2. Project settings are in the repo (D-110), so the defaults work:
+   - **Root directory:** `site` (uses `site/vercel.json`: Astro preset, `npm ci`, `npm run build`, output `dist`). Leaving it at the repo root also works (root `vercel.json` builds `site/` and serves `site/dist`).
+   - **Node:** 24.x, from `engines` in `package.json`.
+   - **Environment variables:** none needed.
+3. `site:` in `site/astro.config.mjs` is filled from Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`) at build time; nothing to edit. For a custom domain, set it as the production domain in Vercel.
 4. Check the deploy preview:
    - every page loads, with no console errors;
    - the CSV download works;
-   - the map works on a phone.
-   - There is no custom 404 page yet (Vercel shows its default). Add `site/src/pages/404.astro` during polishing if you want one.
+   - the map works on a phone;
+   - an unknown path shows the site's 404 page.
 5. Run Lighthouse on the live URL.
 6. Check the SPEC.md M7 acceptance list:
    - a public URL with no login;
    - static output only, with no functions and no environment variables;
-   - a search of the build finds no keys, and no external fetches other than `/data/`;
+   - a search of the build finds no keys, and no external fetches other than `/data/` and Vercel's own `/_vercel/insights/` (same origin);
    - the snapshot date stamp is correct;
    - `README.md` explains how to re-run the pipeline.
 7. Record the URL and results in `docs/PROGRESS.md`.
 
-Vercel Analytics is off by default. Leave it off: the spec says no tracking.
+**Web Analytics (D-110):** the builder asked for it, overriding the spec's "no analytics". In the Vercel project, open **Analytics → Enable Web Analytics**, then redeploy. The `<Analytics />` component (`@vercel/analytics`) is in `site/src/layouts/Base.astro` and renders only in Vercel builds, so a local `npm run build` has no analytics script. After the first visits, check that page views appear, as `/routes` rather than `/routes/`.
 
 ---
 
